@@ -264,15 +264,31 @@ func TestStudioTemplateIsTheContractTeamWithABoundedPrompt(t *testing.T) {
 	}
 }
 
-// reaper-song (v10, reaper-song-team v1) stays byte-identical in this release
-// (contract §3.3): Music's Home allowlists exactly that declaration.
-func TestReaperSongTemplateStaysByteIdentical(t *testing.T) {
+// reaper-song v11 is v10 with one value changed: the name a new group is
+// offered. Everything else, including reaper-song-team v1 that Music's Home
+// allowlists and both role prompts, stays byte-identical (contract §3.3).
+func TestReaperSongTemplateIsV10WithOnlyTheNewGroupDefaultChanged(t *testing.T) {
+	const (
+		v10Digest  = "71f1cfac411d111d48b41512b4cf54ec70d11ff1c92d6c10d199ba3eb94a88f5"
+		v11Digest  = "4f4a03c106b83cc01ca8f270d0c3663f699214e3f04d4bb7b4a959fdf37758a7"
+		v10Default = `"default_home_name": "Music Production Home"`
+		v11Default = `"default_home_name": "Music Production"`
+	)
 	data, err := os.ReadFile(filepath.Join("..", "..", "blueprints", "reaper-song", "template.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	sum := sha256.Sum256(data)
-	if got := hex.EncodeToString(sum[:]); got != "71f1cfac411d111d48b41512b4cf54ec70d11ff1c92d6c10d199ba3eb94a88f5" {
+	digest := func(data []byte) string {
+		sum := sha256.Sum256(data)
+		return hex.EncodeToString(sum[:])
+	}
+	if got := digest(data); got != v11Digest {
 		t.Fatalf("reaper-song/template.json changed: sha256 %s", got)
+	}
+	if strings.Count(string(data), v11Default) != 1 {
+		t.Fatal("the new-group default is not declared exactly once")
+	}
+	if got := digest([]byte(strings.Replace(string(data), v11Default, v10Default, 1))); got != v10Digest {
+		t.Fatalf("v11 differs from v10 beyond the new-group default: sha256 %s", got)
 	}
 }

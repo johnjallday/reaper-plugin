@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 
 	"github.com/johnjallday/reaper-plugin/internal/reaper"
@@ -35,6 +36,7 @@ func runService() int {
 	addTool(server, "project.facts.read", "Read tempo, length, track count and, only when asked, track names and markers from project files the host names, read-only.", func(ctx context.Context, input reaper.Envelope[reaper.ProjectFactsInput]) (reaper.ProjectFactsResult, error) {
 		return service.ProjectFacts(ctx, input.Input)
 	})
+	addProjectRecentsTool(server, service)
 	addTool(server, "runtime.prerequisites", "Check REAPER prerequisites.", func(ctx context.Context, input reaper.Envelope[reaper.EmptyInput]) (reaper.ReadyResult, error) {
 		return service.Runtime().Prerequisites(ctx, input.Context), nil
 	})
@@ -153,6 +155,39 @@ func runService() int {
 		return 1
 	}
 	return 0
+}
+
+// addProjectRecentsTool registers project.recents.read without the typed
+// wrapper. The wrapper answers arguments that do not fit the schema with the
+// validator's own text, which can quote the offending value; every invalid call
+// of this operation gets one fixed text instead, and success is the declared
+// output and nothing else.
+func addProjectRecentsTool(server *sdkmcp.Server, service *reaper.Service) {
+	server.AddTool(&sdkmcp.Tool{
+		Name:        reaper.ProjectRecentsOperation,
+		Description: "Compare locations the host names by keyed digest with the recent-projects list REAPER last wrote, read-only.",
+		InputSchema: json.RawMessage(reaper.ProjectRecentsCallSchema),
+	}, func(ctx context.Context, request *sdkmcp.CallToolRequest) (*sdkmcp.CallToolResult, error) {
+		var arguments json.RawMessage
+		if request != nil && request.Params != nil {
+			arguments = request.Params.Arguments
+		}
+		answer, err := service.ProjectRecents(ctx, arguments)
+		if err != nil {
+			return &sdkmcp.CallToolResult{
+				IsError: true,
+				Content: []sdkmcp.Content{&sdkmcp.TextContent{Text: reaper.ErrProjectRecentsRequest.Error()}},
+			}, nil
+		}
+		encoded, err := json.Marshal(answer)
+		if err != nil {
+			return nil, reaper.ErrProjectRecentsRequest
+		}
+		return &sdkmcp.CallToolResult{
+			StructuredContent: json.RawMessage(encoded),
+			Content:           []sdkmcp.Content{&sdkmcp.TextContent{Text: string(encoded)}},
+		}, nil
+	})
 }
 
 type actionList struct {

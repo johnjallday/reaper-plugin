@@ -188,7 +188,7 @@
     "policy": "required",
     "assistant_project_id": "reaper-song-team",
     "missing_home": "offer_create",
-    "default_home_name": "Music Production Home"
+    "default_home_name": "Music Production"
   },
   "standalone_composition": {
     "schema_version": 2,

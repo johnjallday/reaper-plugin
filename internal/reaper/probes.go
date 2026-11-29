@@ -102,6 +102,7 @@ type platformProber interface {
 	ProjectVerifier
 	ProfileProbe
 	StudioProbe
+	RecentsProbe
 }
 
 type ProbeSet struct {
@@ -112,9 +113,10 @@ type ProbeSet struct {
 	Verifier    ProjectVerifier
 	Profile     ProfileProbe
 	Studio      StudioProbe
+	Recents     RecentsProbe
 }
 
 func NewPlatformProbeSet(roots RunnerRootResolver) ProbeSet {
 	probe := newPlatformProbe(roots)
-	return ProbeSet{Application: probe, WebRemote: probe, Transport: probe, Runner: probe, Verifier: probe, Profile: probe, Studio: probe}
+	return ProbeSet{Application: probe, WebRemote: probe, Transport: probe, Runner: probe, Verifier: probe, Profile: probe, Studio: probe, Recents: probe}
 }
