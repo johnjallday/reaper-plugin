@@ -2,8 +2,9 @@
 
 Guidance for an agent session working in this repository. It is authoritative
 for building, testing, versioning and releasing the plugin, and for the
-boundary with Ori. Start the session inside a worktree of this repository so
-this file and `.claude/settings.json` apply.
+boundary with Ori. Standalone builders start in a worktree of this repository.
+A paired Ori builder must read this file too; its command permissions come
+from the Ori session, not this repo's `.claude/settings.json`.
 
 ## What this repository is
 
@@ -51,9 +52,13 @@ nothing reaches an agent without one.
   that Ori's harness specs stage. Leave it alone.
 - `tasks/` is ignored. Checklists (`tasks/tasks-<feature>.md`), findings and
   evidence live there and never land in a commit.
-- This repository is never added to an Ori session with `/add-dir`, and an
-  Ori builder never edits this checkout. A session here never edits Ori or
-  the Music Project Management package.
+- The Ori feature's Claude builder may edit **only this plugin's prepared
+  feature worktree** when the approved plan names `reaper-plugin` for paired
+  editing, the handoff permits it, and the feature-local profile grants exactly
+  that registered path on the matching `feature/<name>` branch. Verify the
+  path, branch and sole writer on resume. Never add the source checkout,
+  parent directory, released candidate or installed plugin. A standalone
+  builder here still edits neither Ori nor the Music Project Management package.
 - `go.work` is ignored here on purpose. If a Go command complains about a
   workspace it found in a parent directory, run it with `GOWORK=off`.
 
@@ -156,8 +161,9 @@ from here.
 When a feature spans repositories, the Ori integration owner writes the
 `Cross-Repository Contract` section of the Ori task list (host features,
 versions, releases, candidate path, order) and tells this session which fields
-changed. This session keeps its own `tasks/tasks-<feature>.md` and does not
-read the Ori checklist.
+changed. Keep this repo's checklist, commits, validation and PR separate,
+including when one paired builder owns both sides. A standalone builder here
+uses its own checklist, not the Ori checklist.
 
 ## How Ori tests a candidate
 
