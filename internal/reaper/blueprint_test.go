@@ -108,7 +108,7 @@ type reaperSongTemplate struct {
 	} `json:"assistant_project"`
 }
 
-func TestReaperSongBlueprintV10ReferencesIndependentHomeAndDeclaresStandaloneCustomization(t *testing.T) {
+func TestReaperSongBlueprintV11ReferencesIndependentHomeAndDeclaresStandaloneCustomization(t *testing.T) {
 	root := filepath.Join("..", "..")
 	manifestData, err := os.ReadFile(filepath.Join(root, ".ori-plugin", "plugin.json")) // #nosec G304 -- fixed repository fixture
 	if err != nil {
@@ -134,7 +134,7 @@ func TestReaperSongBlueprintV10ReferencesIndependentHomeAndDeclaresStandaloneCus
 		t.Fatalf("blueprints = %+v", manifest.Blueprints)
 	}
 	blueprint := manifest.Blueprints[0]
-	if blueprint.ID != "reaper-song" || blueprint.Version != 10 ||
+	if blueprint.ID != "reaper-song" || blueprint.Version != 11 ||
 		blueprint.Manifest != "blueprints/reaper-song/template.json" ||
 		blueprint.Skeleton != "blueprints/reaper-song/project" ||
 		!slices.Equal(blueprint.Capabilities, []string{"reaper-live-control"}) {
@@ -151,7 +151,7 @@ func TestReaperSongBlueprintV10ReferencesIndependentHomeAndDeclaresStandaloneCus
 	}
 	if template.GroupRequirement.SchemaVersion != 2 || template.GroupRequirement.Policy != "required" ||
 		template.GroupRequirement.AssistantProjectID != "reaper-song-team" || template.GroupRequirement.MissingHome != "offer_create" ||
-		template.GroupRequirement.DefaultHomeName != "Music Production Home" {
+		template.GroupRequirement.DefaultHomeName != "Music Production" {
 		t.Fatalf("group requirement = %+v", template.GroupRequirement)
 	}
 	// v10 staffs one project role. The standalone variant carries exactly that

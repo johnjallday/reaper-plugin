@@ -26,7 +26,10 @@ private MCP stdio service Ori installs. Around it:
 The service only talks to REAPER's Web Remote on localhost, writes only under
 `~/.ori-reaper/`, and reads project files only when Ori names them, read-only
 (`project.facts.read`: each named file by absolute path with `O_NOFOLLOW`,
-nothing beside it, no path or name logged). Every new operation needs a
+nothing beside it, no path or name logged). It reads REAPER's recent-projects
+list only for `project.recents.read`, which only Ori itself calls: from the one
+fixed `reaper.ini`, entries up to `numrecent` only, compared by keyed digest, with
+no recorded path returned, logged, opened or probed. Every new operation needs a
 declared input and output schema, policy and timeout class in the manifest;
 nothing reaches an agent without one.
 

@@ -98,7 +98,7 @@ declarations are read-only in Ori.
 
 ## Ori Workspace Surface development
 
-The first supported service artifact is **macOS arm64**. Version **0.12.1** uses
+The first supported service artifact is **macOS arm64**. Version **0.13.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio) plus an Ori version that advertises
 `project_facts_v1`, the one host feature 0.12.0 added: the first Ori release
@@ -155,6 +155,47 @@ Remote, writes nothing and logs no path or name. It is called by Ori itself
 and is not offered to agents. It needs the Ori release that advertises the
 host feature `project_facts_v1`; an Ori without it refuses this plugin version
 whole, before registration, and keeps the release it has.
+
+### Recent projects for a Music Home (`project.recents.read`)
+
+0.13.0 adds one private, read-only operation that lets Ori order a Home's own
+projects the way REAPER last listed them. Ori calls it itself, after the Home's
+owner chose **Refresh from REAPER**; it is not offered to agents, and nothing in
+either manifest, a blueprint, a surface or a skill names it outside its
+declaration, so an Ori that does not know it has no way to reach it. It needs no
+new host feature, and `profile.read` consent does not cover it.
+
+No path crosses the wire. Ori sends a fresh 16-byte `nonce` and 1 to 256 distinct
+`candidate_keys`, each the HMAC-SHA256 (keyed by the nonce, lowercase hex) of one
+exact absolute path it already knows. The answer is:
+
+- `complete: true` with `indices` into that same call, newest recorded position
+  first, each at most once. No indices means that no compared location is in the
+  list; it does not mean there are no recent projects.
+- `complete: false` with no indices when the list could not be read whole and
+  unambiguously. It does not say why.
+
+A call that is not valid, or that carries any workspace, project, data folder or
+scope, is refused with one fixed text.
+
+The list is read only from REAPER's own configuration: beside a trusted
+application bundle when a `reaper.ini` there makes it portable, otherwise the
+per-user one. When more than one of those exists, none is read. No link is
+followed, the file must be a regular one of at most 2 MiB that stays the same
+file throughout the read, and nothing is written or logged. No project that the
+list names is opened, looked up or probed, and Web Remote is not used.
+
+What the file means was observed on REAPER 7.83, by hand, in throwaway macOS
+accounts: `numrecent` in `[reaper]` is the length of the list, `recent01` to that
+number in `[Recent]` are its entries, and the highest number is the newest. Slots
+above the count are leftovers, for example after **Clear list**, and are never
+compared or returned. A missing, repeated or unusual count, a gap, a repeated
+entry or unexpected numbering is `complete: false`. Recorded bytes are compared
+exactly; REAPER recorded an accented name in decomposed form, so Ori sends both
+Unicode forms of such a name. The list changed on disk while REAPER was running,
+with no save or quit, but no delay is promised. A position or a refresh time is
+not proof that a project was opened, edited or saved: restarting REAPER after
+**Clear list** put cleared entries back.
 
 ### REAPER Studio resource catalog (`studio.sources.read`, `studio.inventory.read`)
 
@@ -251,14 +292,18 @@ in the Home's review dialog. Ori's reviewed floor for this plugin stays 0.9.0;
 on 0.9.0 a Home says "Update the REAPER plugin to read templates" and otherwise
 works.
 
-Reaper Song blueprint v10 retains the v8 **Tempo** (40–240 BPM, default 120) and
+Reaper Song blueprint v11 offers a new group the name **Music Production**
+(**Music Production Home** through v10) and changes nothing else. The name is
+only a default for a new group; an existing group keeps its name and place.
+
+Blueprint v11 retains the v8 **Tempo** (40–240 BPM, default 120) and
 **Time signature** (4/4, 3/4, or 6/8, default 4/4) in Ori's Create Workspace
 Details step, and writes them into the scaffolded session file's `TEMPO` line.
 There is no free-text input, and substitution reaches only the one file the
 blueprint listed in `inputs.apply_to`. Musical key stays out of creation: the
 first starter task offers it, and the `.rpp` format has no key field anyway.
 
-Blueprint v10 and quest version 4 keep the v9 ownership split. REAPER declares
+Blueprint v11 and quest version 4 keep the v9 ownership split. REAPER declares
 only `reaper-song-team`: one project-local **REAPER Assistant** that handles
 everything REAPER-related for the project, from session setup, tracks, routing,
 and mixing questions to arrangement planning and Project Tidy. The Producer, Mix
@@ -270,7 +315,7 @@ exact plugin, `reaper-song` blueprint, team ID, schema, and version, so the
 published Home needs no change. REAPER declares no Home roles, stages,
 reflection, Portfolio Manager defaults, or the `music-project-management` skill.
 
-Music Production Home remains **Required** for the original grouped blueprint.
+The Music Home remains **Required** for the original grouped blueprint.
 Ori reviews exact create-or-reuse behavior and binds both installed providers;
 folder names and ordinary parentage grant no membership or authority. Either
 package can be installed first, but grouped creation remains unavailable until
@@ -287,10 +332,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.12.1` release artifact is 9,459,650 bytes with SHA-256
-`5be4328ab818f4dfeba9cc8187d147dfaa0628c37bbf48221f39555b0dbd6877`.
+The `v0.13.0` release artifact is 9,476,562 bytes with SHA-256
+`082c52ab953dac9dea77afa0e70911b35b6918dcc1e850e12c9733973ba723f6`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.12.1` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.13.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -299,10 +344,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.12.1
+make release-package VERSION=v0.13.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.12.1` tag
+Packaging is local and does not publish. Pushing the approved `v0.13.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

@@ -1,5 +1,43 @@
 # Release notes
 
+## 0.13.0 — Recent projects for a Music Home
+
+- New private, read-only service operation **`project.recents.read`** (`fast`,
+  4,096 bytes, no scopes, closed schemas). Ori calls it itself after a Home's
+  owner chose **Refresh from REAPER**, to order the Home's own projects the way
+  REAPER last listed them. Nothing else in the manifests, blueprints, surfaces or
+  skills names it: it is not offered to agents and is in no portable MCP
+  configuration. `profile.read` consent does not cover it.
+- No path crosses the wire. Ori sends a fresh nonce and 1 to 256 distinct
+  HMAC-SHA256 keys of exact paths it already knows; the answer is `complete` and
+  the indices of the keys found, newest recorded position first. `complete: true`
+  with no indices means that no compared location is in the list, not that there
+  are no recent projects. A list that cannot be read whole and unambiguously is
+  `complete: false` with no indices. Invalid calls, and calls that carry any
+  workspace, project, data folder or scope, get one fixed text.
+- The list is read from the one fixed `reaper.ini` of the installation the profile
+  read reports, through real folders and no links; more than one existing
+  configuration, or a file that changes during the read, is not an answer. No
+  project the list names is opened, looked up or probed, Web Remote is not used,
+  and nothing is written or logged.
+- The meaning of the list was observed on **REAPER 7.83** only, by hand, in
+  throwaway macOS accounts: entries are `recent01` to `numrecent`, the highest
+  number is the newest, and slots above the count are leftovers that are never
+  compared. The list changed on disk while REAPER ran, with no delay promised.
+  Lists of ten or more projects, opening from Finder, and other versions were not
+  observed.
+- Reaper Song blueprint **v11** offers a new group the name **Music Production**
+  (Music Production Home through v10). Nothing else in the template changes;
+  existing groups keep their name and place. `reaper-song-team` v1,
+  `reaper-studio` v1, the `reaper_setup` quest (schema 1, version **4**), the
+  protocol and the eight required host features are unchanged.
+- Plugin/service version: **0.13.0**; protocol **1**; quest version **4**;
+  macOS arm64 only. Deterministic release artifact: **9,476,562 bytes**;
+  SHA-256 `082c52ab953dac9dea77afa0e70911b35b6918dcc1e850e12c9733973ba723f6`.
+- Works with Music Project Management **v0.1.0** or newer for songs, as before;
+  REAPER Studio needs **v0.4.0** or newer. Ori raises its reviewed floor
+  separately, once this release exists.
+
 ## 0.12.1 — Ask Ori retired
 
 - Live Control no longer shows an Ask Ori entry. Ori retired its Ask Ori

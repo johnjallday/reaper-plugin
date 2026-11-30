@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "reaper-plugin",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "protocol": {
     "min": 1,
     "max": 1
@@ -217,10 +217,10 @@
           "arch": "arm64",
           "source": {
             "kind": "https",
-            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.12.1/reaper-plugin_v0.12.1_darwin_arm64"
+            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.13.0/reaper-plugin_v0.13.0_darwin_arm64"
           },
-          "sha256": "5be4328ab818f4dfeba9cc8187d147dfaa0628c37bbf48221f39555b0dbd6877",
-          "size": 9459650
+          "sha256": "082c52ab953dac9dea77afa0e70911b35b6918dcc1e850e12c9733973ba723f6",
+          "size": 9476562
         }
       ],
       "operations": [
@@ -3938,6 +3938,60 @@
           "timeout_class": "long",
           "policy": "read_only",
           "scopes": []
+        },
+        {
+          "id": "project.recents.read",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "nonce": {
+                "type": "string",
+                "minLength": 32,
+                "maxLength": 32
+              },
+              "candidate_keys": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 256,
+                "items": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                }
+              }
+            },
+            "required": [
+              "nonce",
+              "candidate_keys"
+            ],
+            "additionalProperties": false
+          },
+          "output_schema": {
+            "type": "object",
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "indices": {
+                "type": "array",
+                "maxItems": 256,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
+                }
+              }
+            },
+            "required": [
+              "complete",
+              "indices"
+            ],
+            "additionalProperties": false
+          },
+          "max_output_bytes": 4096,
+          "timeout_class": "fast",
+          "policy": "read_only",
+          "scopes": []
         }
       ]
     }
@@ -3945,7 +3999,7 @@
   "blueprints": [
     {
       "id": "reaper-song",
-      "version": 10,
+      "version": 11,
       "manifest": "blueprints/reaper-song/template.json",
       "skeleton": "blueprints/reaper-song/project",
       "capabilities": [
