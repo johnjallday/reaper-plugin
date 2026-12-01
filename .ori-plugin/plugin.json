@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "reaper-plugin",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "protocol": {
     "min": 1,
     "max": 1
@@ -217,10 +217,10 @@
           "arch": "arm64",
           "source": {
             "kind": "https",
-            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.13.0/reaper-plugin_v0.13.0_darwin_arm64"
+            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.14.0/reaper-plugin_v0.14.0_darwin_arm64"
           },
-          "sha256": "082c52ab953dac9dea77afa0e70911b35b6918dcc1e850e12c9733973ba723f6",
-          "size": 9476562
+          "sha256": "145f13282667d2aac2c16221c3c3f51dc367e5a91f99b54c2827fee84e9f84b2",
+          "size": 9476786
         }
       ],
       "operations": [
@@ -3765,7 +3765,7 @@
           "scopes": []
         },
         {
-          "id": "project.facts.read",
+          "id": "sheet.fill",
           "input_schema": {
             "type": "object",
             "properties": {
@@ -3774,8 +3774,22 @@
                 "minimum": 1,
                 "maximum": 1
               },
-              "names": {
-                "type": "boolean"
+              "columns": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "tempo_bpm",
+                    "tempo_varies",
+                    "length_seconds",
+                    "track_count",
+                    "track_names",
+                    "markers"
+                  ],
+                  "maxLength": 64
+                }
               },
               "max_file_bytes": {
                 "type": "integer",
@@ -3819,7 +3833,7 @@
             },
             "required": [
               "schema_version",
-              "names",
+              "columns",
               "max_file_bytes",
               "files"
             ],
@@ -3855,69 +3869,96 @@
                       ],
                       "maxLength": 16
                     },
-                    "tempo_bpm": {
-                      "type": "number",
-                      "minimum": 0,
-                      "maximum": 960
-                    },
-                    "tempo_varies": {
-                      "type": "boolean"
-                    },
-                    "length_seconds": {
-                      "type": "number",
-                      "minimum": 0,
-                      "maximum": 360000
-                    },
-                    "track_count": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 10000
-                    },
-                    "tracks": {
-                      "type": "array",
-                      "maxItems": 128,
-                      "items": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 80
-                      }
-                    },
-                    "tracks_left_out": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 1048576
-                    },
-                    "markers": {
-                      "type": "array",
-                      "maxItems": 128,
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string",
-                            "maxLength": 80
-                          },
-                          "at": {
-                            "type": "number",
-                            "minimum": 0,
-                            "maximum": 360000
-                          },
-                          "end": {
-                            "type": "number",
-                            "minimum": 0,
-                            "maximum": 360000
-                          }
+                    "cells": {
+                      "type": "object",
+                      "properties": {
+                        "tempo_bpm": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 960
                         },
-                        "required": [
-                          "at"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "markers_left_out": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 1048576
+                        "tempo_varies": {
+                          "type": "boolean"
+                        },
+                        "length_seconds": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 360000
+                        },
+                        "track_count": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 10000
+                        },
+                        "track_names": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "maxItems": 128,
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              }
+                            },
+                            "left_out": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1048576
+                            }
+                          },
+                          "required": [
+                            "items",
+                            "left_out"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "markers": {
+                          "type": "object",
+                          "properties": {
+                            "items": {
+                              "type": "array",
+                              "maxItems": 128,
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "text": {
+                                    "type": "string",
+                                    "maxLength": 80
+                                  },
+                                  "at": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 360000
+                                  },
+                                  "end": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 360000
+                                  }
+                                },
+                                "required": [
+                                  "text",
+                                  "at"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "left_out": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1048576
+                            }
+                          },
+                          "required": [
+                            "items",
+                            "left_out"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -3999,7 +4040,7 @@
   "blueprints": [
     {
       "id": "reaper-song",
-      "version": 11,
+      "version": 12,
       "manifest": "blueprints/reaper-song/template.json",
       "skeleton": "blueprints/reaper-song/project",
       "capabilities": [
@@ -4022,17 +4063,32 @@
     "blueprint_inputs_v1",
     "home_profile_v1",
     "resource_workspaces_v1",
-    "project_facts_v1"
+    "home_sheet_v1"
   ],
   "home_profile_facts": {
     "service_id": "reaper-service",
     "operation": "profile.read"
   },
-  "project_facts": {
+  "sheet_fill": {
+    "schema_version": 1,
     "service_id": "reaper-service",
-    "operation": "project.facts.read",
+    "operation": "sheet.fill",
     "formats": [
       "reaper"
+    ],
+    "skill": "reaper-sheet-fill",
+    "home": {
+      "provider_plugin_id": "music-project-management",
+      "program_id": "music-producer-assistant",
+      "sheet_schema_version": 1
+    },
+    "columns": [
+      "tempo_bpm",
+      "tempo_varies",
+      "length_seconds",
+      "track_count",
+      "track_names",
+      "markers"
     ]
   },
   "resource_catalog": {

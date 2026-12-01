@@ -123,9 +123,9 @@ func TestReaperSongBlueprintV11ReferencesIndependentHomeAndDeclaresStandaloneCus
 	// missing either feature must refuse this contribution before registration.
 	// home_profile_v1 gates the `home_profile_facts` key the same way (0.10.0),
 	// and resource_workspaces_v1 gates the reaper-studio blueprint and the
-	// resource_catalog key (0.11.0), and project_facts_v1 gates the
-	// project_facts key (0.12.0).
-	if !slices.Equal(manifest.RequiresHostFeatures, []string{"independent_program_homes_v1", "specialist_setup_journey_v1", "setup_quests_v2", "template_group_requirements_v1", "blueprint_inputs_v1", "home_profile_v1", "resource_workspaces_v1", "project_facts_v1"}) {
+	// resource_catalog key (0.11.0), and home_sheet_v1 gates the sheet_fill key
+	// (0.14.0), in the place project_facts_v1 had from 0.12.0.
+	if !slices.Equal(manifest.RequiresHostFeatures, []string{"independent_program_homes_v1", "specialist_setup_journey_v1", "setup_quests_v2", "template_group_requirements_v1", "blueprint_inputs_v1", "home_profile_v1", "resource_workspaces_v1", "home_sheet_v1"}) {
 		t.Fatalf("requires_host_features = %v", manifest.RequiresHostFeatures)
 	}
 	// reaper-song stays first; the Studio blueprint (TestStudioResourceCatalog
@@ -134,7 +134,7 @@ func TestReaperSongBlueprintV11ReferencesIndependentHomeAndDeclaresStandaloneCus
 		t.Fatalf("blueprints = %+v", manifest.Blueprints)
 	}
 	blueprint := manifest.Blueprints[0]
-	if blueprint.ID != "reaper-song" || blueprint.Version != 11 ||
+	if blueprint.ID != "reaper-song" || blueprint.Version != 12 ||
 		blueprint.Manifest != "blueprints/reaper-song/template.json" ||
 		blueprint.Skeleton != "blueprints/reaper-song/project" ||
 		!slices.Equal(blueprint.Capabilities, []string{"reaper-live-control"}) {
@@ -198,7 +198,7 @@ func TestReaperSongBlueprintV11ReferencesIndependentHomeAndDeclaresStandaloneCus
 	}
 	// The team keeps schema 1, version 1 so the published Music Project
 	// Management Home (which authorizes team version 1 only) still admits it; the
-	// role set itself is what v10 changes.
+	// role set itself is what v10 changes, and v12 only adds a skill to it.
 	if len(project.Roles) != 1 || project.Roles[0].ID != "reaper-assistant" || project.Roles[0].Label != "REAPER Assistant" ||
 		!project.Roles[0].Required || !project.Roles[0].Primary {
 		t.Fatalf("assistant project roles = %+v", project.Roles)

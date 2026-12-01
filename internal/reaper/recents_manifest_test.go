@@ -123,7 +123,7 @@ func TestNothingReferencesProjectRecents(t *testing.T) {
 
 	// No new top-level key, host feature or protocol came with it.
 	keys := sortedKeys(manifest)
-	if !slices.Equal(keys, []string{"blueprints", "capabilities", "home_profile_facts", "name", "project_facts", "protocol", "requires_host_features", "resource_catalog", "schema_version", "services", "setup_quests", "version"}) {
+	if !slices.Equal(keys, []string{"blueprints", "capabilities", "home_profile_facts", "name", "protocol", "requires_host_features", "resource_catalog", "schema_version", "services", "setup_quests", "sheet_fill", "version"}) {
 		t.Errorf("manifest keys = %v", keys)
 	}
 	if features, _ := manifest["requires_host_features"].([]any); len(features) != 8 {

@@ -98,14 +98,14 @@ declarations are read-only in Ori.
 
 ## Ori Workspace Surface development
 
-The first supported service artifact is **macOS arm64**. Version **0.13.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.14.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
-newer (`v0.4.0` or newer for REAPER Studio) plus an Ori version that advertises
-`project_facts_v1`, the one host feature 0.12.0 added: the first Ori release
-that reads song facts through the plugin. The required host features are
+newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
+plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
+added in the place of `project_facts_v1`: the first Ori release with Home sheets. The required host features are
 `independent_program_homes_v1`, `specialist_setup_journey_v1`,
 `setup_quests_v2`, `template_group_requirements_v1`, `blueprint_inputs_v1`,
-`home_profile_v1`, `resource_workspaces_v1`, and `project_facts_v1`, eight,
+`home_profile_v1`, `resource_workspaces_v1`, and `home_sheet_v1`, eight,
 the most Ori accepts. Older hosts must refuse this
 contract rather than ignore its ownership or placement rules. An Ori build
 without `independent_program_homes_v1` cannot safely resolve the separately
@@ -113,47 +113,49 @@ owned Home, an Ori build without `blueprint_inputs_v1` would reject the typed
 `inputs` block, an Ori build without `home_profile_v1` does not know the
 `home_profile_facts` key, an Ori build without `resource_workspaces_v1`
 knows neither the `resource_catalog` key nor a resource team, and an Ori build
-without `project_facts_v1` does not know the `project_facts` key. Each
+without `home_sheet_v1` does not know the `sheet_fill` key. Each
 condition therefore fails before partial registration; such a host keeps the
-release it has (0.11.0 for a host with REAPER Studio support, 0.10.1 before it).
+release it has (0.13.0 for a host that reads project facts, 0.11.0 for one with
+REAPER Studio support, 0.10.1 before it).
 
-### Project facts for Ori (`project.facts.read`)
+### Filling a Home's sheet for Ori (`sheet.fill`)
 
-0.12.0 moves reading song facts out of Ori and into the plugin. Ori used to
-parse `.rpp` files itself with this application's keywords written into it; it
-now calls one read-only service operation, `project.facts.read`, named in the
-manifest's top-level `project_facts` key with the format IDs it covers
-(`reaper`), and stops parsing project files. Ori still decides which folders
-are songs, which files to read and whether names may be read; it checks every
-value the plugin returns and saves the result. For the same file the plugin
-answers exactly what Ori's own reader answered.
+A Music Production Home declares a sheet: columns for what is inside each song.
+This plugin fills them from REAPER projects. Ori calls one read-only service
+operation, `sheet.fill`, named in the manifest's top-level `sheet_fill` key with
+the format it covers (`reaper`), the Home whose sheet it fills, the columns, and
+the skill the Home's REAPER Assistant is given when it runs a fill
+(`reaper-sheet-fill`). It replaces `project.facts.read`, over the same reader.
+Ori decides which folders are songs, which files to read and whether names may be
+read; it checks every value the plugin returns and saves the result.
 
 One call names up to eight files by absolute path, with the size Ori's listing
-saw, and says whether names were approved. For each file the answer is one of:
+saw, and the columns to fill. For each file the answer is one of:
 
-- `read`, with `tempo_bpm` (the project's base tempo to one decimal, 0 when
+- `read`, with a cell for each requested column that has a value: `tempo_bpm`
+  (the project's base tempo to one decimal, left out with `tempo_varies` when
   unknown), `tempo_varies` (a tempo-map point differs from it at one decimal),
   `length_seconds` (the latest end of any media item, to three decimals) and `track_count`
   (top-level tracks, 0 when over 10,000);
-- only when names were approved, also `tracks` (track names) and `markers`
-  (markers, and regions with their `end`), in project order, each at most 128
-  entries and 12,288 bytes of escaped name text, with `tracks_left_out` and
-  `markers_left_out` counting what did not fit. A name is cleaned of control
+- only when a column that holds names is asked for, `track_names` and `markers`
+  (markers, and regions with their `end`), each a list in project order of at most
+  128 items and 12,288 bytes of escaped name text, with `left_out` counting what
+  did not fit. A name is cleaned of control
   and direction-changing characters, cut to 80 characters, and dropped when it
-  is shaped like a file path. With numbers only, no name of any kind is sent;
+  is shaped like a file path. Without such a column, no name of any kind is sent;
 - `too_large` (over the size Ori allows, or a line over 256 KiB), `unreadable`
   (not a project REAPER saved: binary content, a wrong first line, a block left
   open, nesting deeper than 64, or content after the project closed) or
   `failed` (not opened or read, not a regular file, a size other than the
-  listed one, a relative path, or a format other than `reaper`; Ori tries a
-  failed file again later).
+  listed one, a relative path, or a format other than `reaper`; the run may try a
+  failed file again).
 
 It opens each named file and nothing else, by its path with `O_NOFOLLOW`, so a
 symbolic link is `failed` rather than followed; it opens no audio, no file the
 project refers to and no sibling. It needs no running REAPER, never touches Web
 Remote, writes nothing and logs no path or name. It is called by Ori itself
 and is not offered to agents. It needs the Ori release that advertises the
-host feature `project_facts_v1`; an Ori without it refuses this plugin version
+host feature `home_sheet_v1`; an Ori without it refuses this plugin version
 whole, before registration, and keeps the release it has.
 
 ### Recent projects for a Music Home (`project.recents.read`)
@@ -292,11 +294,13 @@ in the Home's review dialog. Ori's reviewed floor for this plugin stays 0.9.0;
 on 0.9.0 a Home says "Update the REAPER plugin to read templates" and otherwise
 works.
 
-Reaper Song blueprint v11 offers a new group the name **Music Production**
-(**Music Production Home** through v10) and changes nothing else. The name is
+Reaper Song blueprint v12 lists the sheet fill skill on the REAPER Assistant's
+role and changes nothing else. Blueprint v11 offers a new group the name
+**Music Production** (**Music Production Home** through v10) and changes nothing
+else. The name is
 only a default for a new group; an existing group keeps its name and place.
 
-Blueprint v11 retains the v8 **Tempo** (40–240 BPM, default 120) and
+Blueprint v12 retains the v8 **Tempo** (40–240 BPM, default 120) and
 **Time signature** (4/4, 3/4, or 6/8, default 4/4) in Ori's Create Workspace
 Details step, and writes them into the scaffolded session file's `TEMPO` line.
 There is no free-text input, and substitution reaches only the one file the
@@ -332,10 +336,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.13.0` release artifact is 9,476,562 bytes with SHA-256
-`082c52ab953dac9dea77afa0e70911b35b6918dcc1e850e12c9733973ba723f6`.
+The `v0.14.0` release artifact is 9,476,786 bytes with SHA-256
+`145f13282667d2aac2c16221c3c3f51dc367e5a91f99b54c2827fee84e9f84b2`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.13.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.14.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -344,10 +348,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.13.0
+make release-package VERSION=v0.14.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.13.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.14.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

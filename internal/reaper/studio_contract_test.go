@@ -174,7 +174,7 @@ func TestStudioResourceCatalogDeclarationIsTheContractVector(t *testing.T) {
 	}
 	// 8 of the 8 allowed; resource_workspaces_v1 gates every Studio key, so an
 	// older Ori refuses the whole contribution and keeps 0.10.1.
-	if !slices.Equal(features, []string{"independent_program_homes_v1", "specialist_setup_journey_v1", "setup_quests_v2", "template_group_requirements_v1", "blueprint_inputs_v1", "home_profile_v1", "resource_workspaces_v1", "project_facts_v1"}) {
+	if !slices.Equal(features, []string{"independent_program_homes_v1", "specialist_setup_journey_v1", "setup_quests_v2", "template_group_requirements_v1", "blueprint_inputs_v1", "home_profile_v1", "resource_workspaces_v1", "home_sheet_v1"}) {
 		t.Fatalf("requires_host_features = %v", features)
 	}
 }
@@ -264,15 +264,17 @@ func TestStudioTemplateIsTheContractTeamWithABoundedPrompt(t *testing.T) {
 	}
 }
 
-// reaper-song v11 is v10 with one value changed: the name a new group is
-// offered. Everything else, including reaper-song-team v1 that Music's Home
-// allowlists and both role prompts, stays byte-identical (contract §3.3).
-func TestReaperSongTemplateIsV10WithOnlyTheNewGroupDefaultChanged(t *testing.T) {
+// reaper-song v12 is v11 with one thing added: the skill of a sheet fill on the
+// assistant's role. v11 was v10 with the name a new group is offered changed.
+// Everything else, including reaper-song-team v1 that Music's Home allowlists
+// and the role prompt, stays byte-identical (contract §3.3).
+func TestReaperSongTemplateIsV11WithOnlyTheFillSkillAdded(t *testing.T) {
 	const (
 		v10Digest  = "71f1cfac411d111d48b41512b4cf54ec70d11ff1c92d6c10d199ba3eb94a88f5"
 		v11Digest  = "4f4a03c106b83cc01ca8f270d0c3663f699214e3f04d4bb7b4a959fdf37758a7"
 		v10Default = `"default_home_name": "Music Production Home"`
 		v11Default = `"default_home_name": "Music Production"`
+		v12Skill   = ",\n          \"reaper-sheet-fill\""
 	)
 	data, err := os.ReadFile(filepath.Join("..", "..", "blueprints", "reaper-song", "template.json"))
 	if err != nil {
@@ -282,13 +284,14 @@ func TestReaperSongTemplateIsV10WithOnlyTheNewGroupDefaultChanged(t *testing.T) 
 		sum := sha256.Sum256(data)
 		return hex.EncodeToString(sum[:])
 	}
-	if got := digest(data); got != v11Digest {
-		t.Fatalf("reaper-song/template.json changed: sha256 %s", got)
+	if strings.Count(string(data), v12Skill) != 1 || strings.Count(string(data), v11Default) != 1 {
+		t.Fatal("the fill skill or the new-group default is not declared exactly once")
 	}
-	if strings.Count(string(data), v11Default) != 1 {
-		t.Fatal("the new-group default is not declared exactly once")
+	v11 := strings.Replace(string(data), v12Skill, "", 1)
+	if got := digest([]byte(v11)); got != v11Digest {
+		t.Fatalf("v12 differs from v11 beyond the fill skill: sha256 %s", got)
 	}
-	if got := digest([]byte(strings.Replace(string(data), v11Default, v10Default, 1))); got != v10Digest {
+	if got := digest([]byte(strings.Replace(v11, v11Default, v10Default, 1))); got != v10Digest {
 		t.Fatalf("v11 differs from v10 beyond the new-group default: sha256 %s", got)
 	}
 }
