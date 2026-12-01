@@ -4040,7 +4040,7 @@
   "blueprints": [
     {
       "id": "reaper-song",
-      "version": 11,
+      "version": 12,
       "manifest": "blueprints/reaper-song/template.json",
       "skeleton": "blueprints/reaper-song/project",
       "capabilities": [

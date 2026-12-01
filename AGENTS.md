@@ -19,7 +19,7 @@ private MCP stdio service Ori installs. Around it:
 | `.ori-plugin/plugin.json` | The Ori manifest: capability, surfaces, service, artifact, blueprint, setup quest |
 | `.claude-plugin/plugin.json` | Portable identity for Claude and Codex |
 | `blueprints/reaper-song/` | The Reaper Song project blueprint (`template.json`) |
-| `skills/` | Portable skills: `reaper-web-remote`, `reaper-session-setup`, `reaper-project-tidy` |
+| `skills/` | Portable skills: `reaper-web-remote`, `reaper-session-setup`, `reaper-project-tidy`, `reaper-studio-catalog`; `reaper-sheet-fill` is for Ori's fill runs |
 | `ui/live-control/`, `ui/project-tidy/` | The two Workspace Surfaces (plain ES modules with Node tests) |
 | `protocol/workspace-surface-v1/` | Wire-contract fixtures shared with Ori |
 | `scripts/` | Artifact build, release packaging, verification, live smoke |
