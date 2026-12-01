@@ -1,5 +1,40 @@
 # Release notes
 
+## 0.14.0 — Filling a Home's sheet
+
+- New read-only service operation **`sheet.fill`** (`long`, 262,144 bytes, no
+  scopes, closed schemas) fills the columns of a Music Production Home's sheet
+  from the REAPER projects Ori names: tempo, whether it varies, length, track
+  count and, only when a column that holds them is asked for, track names and
+  markers. Ori calls it itself; it is not offered to agents. The files, the
+  reader, its bounds and what counts as too large, unreadable or failed are those
+  of `project.facts.read`; what changes is that the call names columns and the
+  answer is cells. A tempo the project does not give is left out, and a requested
+  list is always there, even empty.
+- The manifest's top-level **`sheet_fill`** names the operation, the format
+  (`reaper`), the Home whose sheet it fills, the six columns and the skill a run
+  is given. It replaces **`project_facts`** and the operation
+  **`project.facts.read`**, which are removed.
+- New skill **`reaper-sheet-fill`** on the REAPER Assistant's role: run every row
+  once with the one tool Ori gives it, try a failed row by itself at most twice,
+  leave what trying again cannot help, and stop. It asks for no file, name or path
+  and writes no value.
+- Required host features stay at eight: **`home_sheet_v1`** replaces
+  `project_facts_v1`. This release needs the first Ori release that advertises
+  it; an Ori without it refuses this version whole and keeps the release it has.
+- Reaper Song blueprint **v12** lists the new skill on the role and changes
+  nothing else. `reaper-song-team` stays **v1**, which Music Project Management
+  allowlists. The role's skills are part of the team a Home reviewed, so each
+  existing Home is asked once to review the updated assistant. `reaper-studio` v1,
+  the `reaper_setup` quest (schema 1, version **4**) and the protocol are
+  unchanged.
+- Plugin/service version: **0.14.0**; protocol **1**; quest version **4**;
+  macOS arm64 only. Deterministic release artifact: **9,476,786 bytes**;
+  SHA-256 `145f13282667d2aac2c16221c3c3f51dc367e5a91f99b54c2827fee84e9f84b2`.
+- Works with Music Project Management **v0.1.0** or newer for songs, as before;
+  REAPER Studio needs **v0.4.0** or newer, and filling a sheet **v0.7.0** or
+  newer. Ori raises its reviewed floor separately, once this release exists.
+
 ## 0.13.0 — Recent projects for a Music Home
 
 - New private, read-only service operation **`project.recents.read`** (`fast`,

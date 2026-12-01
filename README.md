@@ -98,14 +98,14 @@ declarations are read-only in Ori.
 
 ## Ori Workspace Surface development
 
-The first supported service artifact is **macOS arm64**. Version **0.13.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.14.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
-newer (`v0.4.0` or newer for REAPER Studio) plus an Ori version that advertises
-`project_facts_v1`, the one host feature 0.12.0 added: the first Ori release
-that reads song facts through the plugin. The required host features are
+newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
+plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
+added in the place of `project_facts_v1`: the first Ori release with Home sheets. The required host features are
 `independent_program_homes_v1`, `specialist_setup_journey_v1`,
 `setup_quests_v2`, `template_group_requirements_v1`, `blueprint_inputs_v1`,
-`home_profile_v1`, `resource_workspaces_v1`, and `project_facts_v1`, eight,
+`home_profile_v1`, `resource_workspaces_v1`, and `home_sheet_v1`, eight,
 the most Ori accepts. Older hosts must refuse this
 contract rather than ignore its ownership or placement rules. An Ori build
 without `independent_program_homes_v1` cannot safely resolve the separately
@@ -113,9 +113,10 @@ owned Home, an Ori build without `blueprint_inputs_v1` would reject the typed
 `inputs` block, an Ori build without `home_profile_v1` does not know the
 `home_profile_facts` key, an Ori build without `resource_workspaces_v1`
 knows neither the `resource_catalog` key nor a resource team, and an Ori build
-without `project_facts_v1` does not know the `project_facts` key. Each
+without `home_sheet_v1` does not know the `sheet_fill` key. Each
 condition therefore fails before partial registration; such a host keeps the
-release it has (0.11.0 for a host with REAPER Studio support, 0.10.1 before it).
+release it has (0.13.0 for a host that reads project facts, 0.11.0 for one with
+REAPER Studio support, 0.10.1 before it).
 
 ### Filling a Home's sheet for Ori (`sheet.fill`)
 
@@ -293,11 +294,13 @@ in the Home's review dialog. Ori's reviewed floor for this plugin stays 0.9.0;
 on 0.9.0 a Home says "Update the REAPER plugin to read templates" and otherwise
 works.
 
-Reaper Song blueprint v11 offers a new group the name **Music Production**
-(**Music Production Home** through v10) and changes nothing else. The name is
+Reaper Song blueprint v12 lists the sheet fill skill on the REAPER Assistant's
+role and changes nothing else. Blueprint v11 offers a new group the name
+**Music Production** (**Music Production Home** through v10) and changes nothing
+else. The name is
 only a default for a new group; an existing group keeps its name and place.
 
-Blueprint v11 retains the v8 **Tempo** (40–240 BPM, default 120) and
+Blueprint v12 retains the v8 **Tempo** (40–240 BPM, default 120) and
 **Time signature** (4/4, 3/4, or 6/8, default 4/4) in Ori's Create Workspace
 Details step, and writes them into the scaffolded session file's `TEMPO` line.
 There is no free-text input, and substitution reaches only the one file the
@@ -333,10 +336,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.13.0` release artifact is 9,476,562 bytes with SHA-256
-`082c52ab953dac9dea77afa0e70911b35b6918dcc1e850e12c9733973ba723f6`.
+The `v0.14.0` release artifact is 9,476,786 bytes with SHA-256
+`145f13282667d2aac2c16221c3c3f51dc367e5a91f99b54c2827fee84e9f84b2`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.13.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.14.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -345,10 +348,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.13.0
+make release-package VERSION=v0.14.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.13.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.14.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.
