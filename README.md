@@ -117,43 +117,44 @@ without `project_facts_v1` does not know the `project_facts` key. Each
 condition therefore fails before partial registration; such a host keeps the
 release it has (0.11.0 for a host with REAPER Studio support, 0.10.1 before it).
 
-### Project facts for Ori (`project.facts.read`)
+### Filling a Home's sheet for Ori (`sheet.fill`)
 
-0.12.0 moves reading song facts out of Ori and into the plugin. Ori used to
-parse `.rpp` files itself with this application's keywords written into it; it
-now calls one read-only service operation, `project.facts.read`, named in the
-manifest's top-level `project_facts` key with the format IDs it covers
-(`reaper`), and stops parsing project files. Ori still decides which folders
-are songs, which files to read and whether names may be read; it checks every
-value the plugin returns and saves the result. For the same file the plugin
-answers exactly what Ori's own reader answered.
+A Music Production Home declares a sheet: columns for what is inside each song.
+This plugin fills them from REAPER projects. Ori calls one read-only service
+operation, `sheet.fill`, named in the manifest's top-level `sheet_fill` key with
+the format it covers (`reaper`), the Home whose sheet it fills, the columns, and
+the skill the Home's REAPER Assistant is given when it runs a fill
+(`reaper-sheet-fill`). It replaces `project.facts.read`, over the same reader.
+Ori decides which folders are songs, which files to read and whether names may be
+read; it checks every value the plugin returns and saves the result.
 
 One call names up to eight files by absolute path, with the size Ori's listing
-saw, and says whether names were approved. For each file the answer is one of:
+saw, and the columns to fill. For each file the answer is one of:
 
-- `read`, with `tempo_bpm` (the project's base tempo to one decimal, 0 when
+- `read`, with a cell for each requested column that has a value: `tempo_bpm`
+  (the project's base tempo to one decimal, left out with `tempo_varies` when
   unknown), `tempo_varies` (a tempo-map point differs from it at one decimal),
   `length_seconds` (the latest end of any media item, to three decimals) and `track_count`
   (top-level tracks, 0 when over 10,000);
-- only when names were approved, also `tracks` (track names) and `markers`
-  (markers, and regions with their `end`), in project order, each at most 128
-  entries and 12,288 bytes of escaped name text, with `tracks_left_out` and
-  `markers_left_out` counting what did not fit. A name is cleaned of control
+- only when a column that holds names is asked for, `track_names` and `markers`
+  (markers, and regions with their `end`), each a list in project order of at most
+  128 items and 12,288 bytes of escaped name text, with `left_out` counting what
+  did not fit. A name is cleaned of control
   and direction-changing characters, cut to 80 characters, and dropped when it
-  is shaped like a file path. With numbers only, no name of any kind is sent;
+  is shaped like a file path. Without such a column, no name of any kind is sent;
 - `too_large` (over the size Ori allows, or a line over 256 KiB), `unreadable`
   (not a project REAPER saved: binary content, a wrong first line, a block left
   open, nesting deeper than 64, or content after the project closed) or
   `failed` (not opened or read, not a regular file, a size other than the
-  listed one, a relative path, or a format other than `reaper`; Ori tries a
-  failed file again later).
+  listed one, a relative path, or a format other than `reaper`; the run may try a
+  failed file again).
 
 It opens each named file and nothing else, by its path with `O_NOFOLLOW`, so a
 symbolic link is `failed` rather than followed; it opens no audio, no file the
 project refers to and no sibling. It needs no running REAPER, never touches Web
 Remote, writes nothing and logs no path or name. It is called by Ori itself
 and is not offered to agents. It needs the Ori release that advertises the
-host feature `project_facts_v1`; an Ori without it refuses this plugin version
+host feature `home_sheet_v1`; an Ori without it refuses this plugin version
 whole, before registration, and keeps the release it has.
 
 ### Recent projects for a Music Home (`project.recents.read`)

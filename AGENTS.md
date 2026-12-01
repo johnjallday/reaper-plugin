@@ -26,7 +26,7 @@ private MCP stdio service Ori installs. Around it:
 
 The service only talks to REAPER's Web Remote on localhost, writes only under
 `~/.ori-reaper/`, and reads project files only when Ori names them, read-only
-(`project.facts.read`: each named file by absolute path with `O_NOFOLLOW`,
+(`sheet.fill`: each named file by absolute path with `O_NOFOLLOW`,
 nothing beside it, no path or name logged). It reads REAPER's recent-projects
 list only for `project.recents.read`, which only Ori itself calls: from the one
 fixed `reaper.ini`, entries up to `numrecent` only, compared by keyed digest, with
@@ -144,7 +144,7 @@ from here.
   Ori's `internal/plugin/surface_descriptor.go`. Today:
   `independent_program_homes_v1`, `specialist_setup_journey_v1`,
   `setup_quests_v2`, `template_group_requirements_v1`, `blueprint_inputs_v1`,
-  `home_profile_v1`, `resource_workspaces_v1` and `project_facts_v1`. That is
+  `home_profile_v1`, `resource_workspaces_v1` and `home_sheet_v1`. That is
   eight, the most Ori accepts, so a further feature needs one retired first. A
   new feature is an Ori change first; require it only once an Ori release
   advertises it, and say which Ori version in the README.
