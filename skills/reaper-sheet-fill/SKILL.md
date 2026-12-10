@@ -1,11 +1,11 @@
 ---
 name: reaper-sheet-fill
-description: Run one fill of a Music Production Home's sheet with the single tool Ori gives the REAPER Assistant, retry rows that failed, and stop. Use only when Ori starts a fill and offers fill_rows; it is not a way to read a project.
+description: Run one fill of a Music Production Base's sheet with the single tool Ori gives the REAPER Assistant, retry rows that failed, and stop. Use only when Ori starts a fill and offers fill_rows; it is not a way to read a project.
 ---
 
-# Filling a Home's sheet (one tool, then stop)
+# Filling a Base's sheet (one tool, then stop)
 
-A Music Production Home keeps a sheet of its songs. When the Home's owner or its
+A Music Production Base keeps a sheet of its songs. When the Base's owner or its
 Portfolio Manager asks, Ori starts one run and gives you one tool, `fill_rows`.
 Ori chooses the files, asks this plugin to read them, checks every value and
 saves it. You decide only the order of work and what to try again.

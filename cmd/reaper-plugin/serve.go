@@ -33,7 +33,7 @@ func runService() int {
 	addTool(server, "studio.inventory.read", "List one page of one catalog source: templates, scripts, or REAPER's plugin list through the audited read-only inspector.", func(ctx context.Context, input reaper.Envelope[reaper.StudioInventoryInput]) (reaper.StudioInventoryResult, error) {
 		return service.StudioInventory(ctx, input.Input)
 	})
-	addTool(server, "sheet.fill", "Fill a Home's sheet: tempo, length, track count and, only when asked, track names and markers, from project files the host names, read-only.", func(ctx context.Context, input reaper.Envelope[reaper.SheetFillInput]) (reaper.SheetFillResult, error) {
+	addTool(server, "sheet.fill", "Fill a Base's sheet: tempo, length, track count and, only when asked, track names and markers, from project files the host names, read-only.", func(ctx context.Context, input reaper.Envelope[reaper.SheetFillInput]) (reaper.SheetFillResult, error) {
 		return service.SheetFill(ctx, input.Input)
 	})
 	addProjectRecentsTool(server, service)
