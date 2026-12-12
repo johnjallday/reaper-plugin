@@ -340,8 +340,8 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.14.1` release artifact is 9,476,786 bytes with SHA-256
-`e45873e37aee7d99181b87e7fb6a83ac4aae606ba375946a71023e8f222253ad`.
+The `v0.14.1` release artifact is 9,493,538 bytes with SHA-256
+`96c8a9e2b89df058071f6af94091c8dc952627a5ad61099edcd3967404be035a`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
 publishing the manifest's `v0.14.1` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
@@ -361,7 +361,7 @@ See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.
 The older [v0.5.0 record](docs/release-v0.5.0.md) describes that historical release.
 
-The build pins Go 1.26.11, disables VCS stamping, uses `-trimpath`, and clears the
+The build pins Go 1.26.12, disables VCS stamping, uses `-trimpath`, and clears the
 build ID; repeating it from unchanged Go source produces identical bytes across
 maintainer machines and release-metadata commits. Install by Git URL or local path through Ori's Plugins UI or
 `POST /api/plugins/install`, review the complete trust disclosure, confirm, and

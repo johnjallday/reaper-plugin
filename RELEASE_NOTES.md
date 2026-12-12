@@ -16,8 +16,15 @@
   and `reaper-studio` v1 are unchanged, and both blueprints are byte-identical
   to 0.14.0. Music Project Management `0.12.0` (Music Production Base) and
   earlier releases both attach as before.
-- The darwin/arm64 artifact is 9,476,786 bytes with SHA-256
-  `e45873e37aee7d99181b87e7fb6a83ac4aae606ba375946a71023e8f222253ad`.
+- The release binary is built with Go **1.26.12** instead of 1.26.11:
+  `govulncheck` on the 1.26.11 binary reports five Go standard-library
+  advisories, all fixed in 1.26.12: GO-2026-7052, GO-2026-7051 and
+  GO-2026-7049 (`net/http`), GO-2026-7039 (`mime/multipart`) and GO-2026-7037
+  (media type parsing in `net/http` and `mime/multipart`). The Go source is
+  unchanged. The pin lives in `go.mod`, in `scripts/build-local-artifact.sh`
+  and in the README.
+- The darwin/arm64 artifact is 9,493,538 bytes with SHA-256
+  `96c8a9e2b89df058071f6af94091c8dc952627a5ad61099edcd3967404be035a`.
 
 ## 0.14.0 — Filling a Home's sheet
 
