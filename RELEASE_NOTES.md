@@ -1,5 +1,31 @@
 # Release notes
 
+## 0.14.1 — Music Production Base
+
+- The setup's staffing step says "Music Production Base roles are staffed
+  separately by Music Project Management", where it said Music Production Home.
+  The `reaper_setup` quest keeps schema 1, version **4**, its four steps, their
+  ids, kinds and titles: Ori keeps a setup's progress by quest id and version and
+  reads the steps' words from the installed plugin, so a setup already in
+  progress continues and shows the new words.
+- The `reaper-sheet-fill` and `reaper-studio-catalog` skills, the skills index
+  and the `sheet.fill` tool description say Base where they said Home; what each
+  skill tells an assistant to do is unchanged.
+- No new operation, schema, surface or host feature: the eight required host
+  features, the protocol range, `reaper-song` **v12** (`reaper-song-team` v1)
+  and `reaper-studio` v1 are unchanged, and both blueprints are byte-identical
+  to 0.14.0. Music Project Management `0.12.0` (Music Production Base) and
+  earlier releases both attach as before.
+- The release binary is built with Go **1.26.12** instead of 1.26.11:
+  `govulncheck` on the 1.26.11 binary reports five Go standard-library
+  advisories, all fixed in 1.26.12: GO-2026-7052, GO-2026-7051 and
+  GO-2026-7049 (`net/http`), GO-2026-7039 (`mime/multipart`) and GO-2026-7037
+  (media type parsing in `net/http` and `mime/multipart`). The Go source is
+  unchanged. The pin lives in `go.mod`, in `scripts/build-local-artifact.sh`
+  and in the README.
+- The darwin/arm64 artifact is 9,493,538 bytes with SHA-256
+  `96c8a9e2b89df058071f6af94091c8dc952627a5ad61099edcd3967404be035a`.
+
 ## 0.14.0 — Filling a Home's sheet
 
 - New read-only service operation **`sheet.fill`** (`long`, 262,144 bytes, no

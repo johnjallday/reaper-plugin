@@ -198,7 +198,7 @@ func questV4FromV1(t *testing.T, v1 map[string]json.RawMessage) map[string]json.
 	for _, step := range steps {
 		if step["id"] == "staffing" {
 			step["title"] = "Add this project's REAPER assistant"
-			step["description"] = "Add the project-local REAPER Assistant, who handles everything REAPER-related for this project. Music Production Home roles are staffed separately by Music Project Management."
+			step["description"] = "Add the project-local REAPER Assistant, who handles everything REAPER-related for this project. Music Production Base roles are staffed separately by Music Project Management."
 		}
 	}
 	if result["steps"], err = json.Marshal(steps); err != nil {

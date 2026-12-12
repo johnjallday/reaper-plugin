@@ -90,26 +90,30 @@ boundaries are unchanged. Merely opening setup grants nothing.
 
 Quest schema **1**, version **4** has four steps: `project`, `workspace`,
 `staffing`, `summary`. Its launch copy names only the group screen, and staffing
-names only this project's one REAPER Assistant. Music Production Home roles are
-staffed separately by Music Project Management. Saved
+names only this project's one REAPER Assistant. Music Production Base roles are
+staffed separately by Music Project Management. Version 0.14.1 changed only
+that wording (it said Music Production Home) and kept quest version 4: Ori
+keeps a setup's progress by quest id and version and reads the steps' words
+from the installed plugin, so a setup already in progress continues with the
+new words. Saved
 progress on an older quest version does not migrate; Ori offers "Start over",
 and existing groups, projects, and teams are preserved and read again. Quest
 declarations are read-only in Ori.
 
 ## Ori Workspace Surface development
 
-The first supported service artifact is **macOS arm64**. Version **0.14.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.14.1** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
-added in the place of `project_facts_v1`: the first Ori release with Home sheets. The required host features are
+added in the place of `project_facts_v1`: the first Ori release with Base sheets. The required host features are
 `independent_program_homes_v1`, `specialist_setup_journey_v1`,
 `setup_quests_v2`, `template_group_requirements_v1`, `blueprint_inputs_v1`,
 `home_profile_v1`, `resource_workspaces_v1`, and `home_sheet_v1`, eight,
 the most Ori accepts. Older hosts must refuse this
 contract rather than ignore its ownership or placement rules. An Ori build
 without `independent_program_homes_v1` cannot safely resolve the separately
-owned Home, an Ori build without `blueprint_inputs_v1` would reject the typed
+owned Base, an Ori build without `blueprint_inputs_v1` would reject the typed
 `inputs` block, an Ori build without `home_profile_v1` does not know the
 `home_profile_facts` key, an Ori build without `resource_workspaces_v1`
 knows neither the `resource_catalog` key nor a resource team, and an Ori build
@@ -118,13 +122,13 @@ condition therefore fails before partial registration; such a host keeps the
 release it has (0.13.0 for a host that reads project facts, 0.11.0 for one with
 REAPER Studio support, 0.10.1 before it).
 
-### Filling a Home's sheet for Ori (`sheet.fill`)
+### Filling a Base's sheet for Ori (`sheet.fill`)
 
-A Music Production Home declares a sheet: columns for what is inside each song.
+A Music Production Base declares a sheet: columns for what is inside each song.
 This plugin fills them from REAPER projects. Ori calls one read-only service
 operation, `sheet.fill`, named in the manifest's top-level `sheet_fill` key with
-the format it covers (`reaper`), the Home whose sheet it fills, the columns, and
-the skill the Home's REAPER Assistant is given when it runs a fill
+the format it covers (`reaper`), the Base whose sheet it fills, the columns, and
+the skill the Base's REAPER Assistant is given when it runs a fill
 (`reaper-sheet-fill`). It replaces `project.facts.read`, over the same reader.
 Ori decides which folders are songs, which files to read and whether names may be
 read; it checks every value the plugin returns and saves the result.
@@ -158,10 +162,10 @@ and is not offered to agents. It needs the Ori release that advertises the
 host feature `home_sheet_v1`; an Ori without it refuses this plugin version
 whole, before registration, and keeps the release it has.
 
-### Recent projects for a Music Home (`project.recents.read`)
+### Recent projects for a Music Base (`project.recents.read`)
 
-0.13.0 adds one private, read-only operation that lets Ori order a Home's own
-projects the way REAPER last listed them. Ori calls it itself, after the Home's
+0.13.0 adds one private, read-only operation that lets Ori order a Base's own
+projects the way REAPER last listed them. Ori calls it itself, after the Base's
 owner chose **Refresh from REAPER**; it is not offered to agents, and nothing in
 either manifest, a blueprint, a surface or a skill names it outside its
 declaration, so an Ori that does not know it has no way to reach it. It needs no
@@ -202,11 +206,11 @@ not proof that a project was opened, edited or saved: restarting REAPER after
 ### REAPER Studio resource catalog (`studio.sources.read`, `studio.inventory.read`)
 
 0.11.0 adds the plugin side of **REAPER Studio**, a resource workspace that a
-Music Production Home attaches beside its songs (Music Project Management
+Music Production Base attaches beside its songs (Music Project Management
 0.4.0 declares the attachment). The plugin declares blueprint `reaper-studio`
 v1 with team `reaper-studio-team` v1 (`workspace_kind: "resource"`, one REAPER
 Studio Assistant role, skill `reaper-studio-catalog`, attaching only to an
-existing Home, a skeleton with no project file), a top-level `resource_catalog`
+existing Base, a skeleton with no project file), a top-level `resource_catalog`
 naming three categories (Templates, Scripts, Audio Plugins) with their kinds
 and facts, and two read-only, machine-level operations:
 
@@ -262,7 +266,7 @@ The inventory spike behind the live reader decision is recorded in
 `reaper-song` (v10, `reaper-song-team` v1), the `reaper_setup` quest (v4), the
 surfaces and the protocol are unchanged.
 
-### Studio facts for a Home profile (`profile.read`)
+### Studio facts for a Base profile (`profile.read`)
 
 0.10.0 adds one read-only, machine-level service operation, `profile.read`, and
 names it in the manifest as `home_profile_facts`, so a host can ask "what does
@@ -289,9 +293,9 @@ The operation looks only at fixed locations: `REAPER.app` in `/Applications` or
 element at a time and must be a real directory, so it follows no symbolic link.
 It opens no template, returns no path, and takes no workspace, project or
 scope. Whether and when it is called is the host's decision: Ori calls it with
-`include_templates: true` only after the Home's owner agreed, on a setup card or
-in the Home's review dialog. Ori's reviewed floor for this plugin stays 0.9.0;
-on 0.9.0 a Home says "Update the REAPER plugin to read templates" and otherwise
+`include_templates: true` only after the Base's owner agreed, on a setup card or
+in the Base's review dialog. Ori's reviewed floor for this plugin stays 0.9.0;
+on 0.9.0 a Base says "Update the REAPER plugin to read templates" and otherwise
 works.
 
 Reaper Song blueprint v12 lists the sheet fill skill on the REAPER Assistant's
@@ -314,19 +318,19 @@ and mixing questions to arrangement planning and Project Tidy. The Producer, Mix
 Engineer, and Songwriter roles of v9 are retired; nothing is delegated between
 roles. The team keeps schema 1, version 1 and still references the
 independently installed `music-project-management` provider and its
-`music-producer-assistant` Home; the music package reciprocally authorizes this
+`music-producer-assistant` Base; the music package reciprocally authorizes this
 exact plugin, `reaper-song` blueprint, team ID, schema, and version, so the
-published Home needs no change. REAPER declares no Home roles, stages,
+published Base needs no change. REAPER declares no Base roles, stages,
 reflection, Portfolio Manager defaults, or the `music-project-management` skill.
 
-The Music Home remains **Required** for the original grouped blueprint.
+The Music Base remains **Required** for the original grouped blueprint.
 Ori reviews exact create-or-reuse behavior and binds both installed providers;
 folder names and ordinary parentage grant no membership or authority. Either
 package can be installed first, but grouped creation remains unavailable until
 both compatible providers are enabled. **Customize** still permits the supported
-Home-free variant and keeps the one `.rpp` project, the project-local REAPER
+Base-free variant and keeps the one `.rpp` project, the project-local REAPER
 Assistant, starter tasks, File-only mode, optional live-control setup, and
-exact-project safeguards without creating a Home, portfolio, shared stage, or
+exact-project safeguards without creating a Base, portfolio, shared stage, or
 link. No role declares the retired `type` field.
 
 This is a clean-start contract. Existing Ori REAPER workspaces are not adopted,
@@ -336,10 +340,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.14.0` release artifact is 9,476,786 bytes with SHA-256
-`145f13282667d2aac2c16221c3c3f51dc367e5a91f99b54c2827fee84e9f84b2`.
+The `v0.14.1` release artifact is 9,493,538 bytes with SHA-256
+`96c8a9e2b89df058071f6af94091c8dc952627a5ad61099edcd3967404be035a`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.14.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.14.1` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -348,16 +352,16 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.14.0
+make release-package VERSION=v0.14.1
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.14.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.14.1` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.
 The older [v0.5.0 record](docs/release-v0.5.0.md) describes that historical release.
 
-The build pins Go 1.26.11, disables VCS stamping, uses `-trimpath`, and clears the
+The build pins Go 1.26.12, disables VCS stamping, uses `-trimpath`, and clears the
 build ID; repeating it from unchanged Go source produces identical bytes across
 maintainer machines and release-metadata commits. Install by Git URL or local path through Ori's Plugins UI or
 `POST /api/plugins/install`, review the complete trust disclosure, confirm, and
