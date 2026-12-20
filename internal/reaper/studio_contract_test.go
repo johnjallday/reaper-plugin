@@ -162,7 +162,7 @@ func TestStudioResourceCatalogDeclarationIsTheContractVector(t *testing.T) {
 	if err := json.Unmarshal(manifest["blueprints"], &blueprints); err != nil {
 		t.Fatal(err)
 	}
-	if len(blueprints) != 2 || blueprints[1].ID != declaration.BlueprintID || blueprints[1].Version != 1 ||
+	if len(blueprints) != 2 || blueprints[1].ID != declaration.BlueprintID || blueprints[1].Version != 2 ||
 		blueprints[1].Manifest != "blueprints/reaper-studio/template.json" || blueprints[1].Skeleton != "blueprints/reaper-studio/workspace" ||
 		blueprints[1].Capabilities == nil || len(blueprints[1].Capabilities) != 0 {
 		t.Fatalf("blueprints = %+v", blueprints)
@@ -216,7 +216,7 @@ func TestStudioTemplateIsTheContractTeamWithABoundedPrompt(t *testing.T) {
 	if len(prompt) < 200 || len(prompt) > 2000 || strings.ContainsAny(prompt, "\r\n") {
 		t.Fatalf("system prompt is not one bounded line: %d bytes", len(prompt))
 	}
-	for _, phrase := range []string{"studio_url", "licensed, loaded, working or tested", "change nothing in REAPER", "only the owner saves annotations", "when an entry was seen"} {
+	for _, phrase := range []string{"Base advice has no project or catalog access", "buffers", "never as observations of installed settings", "current authorized catalog lookups", "never previous answers", "studio_url", "licensed, loaded, working or tested", "change nothing in REAPER", "only the owner saves annotations", "when an entry was seen"} {
 		if !strings.Contains(prompt, phrase) {
 			t.Errorf("system prompt lacks %q", phrase)
 		}
@@ -231,9 +231,11 @@ func TestStudioTemplateIsTheContractTeamWithABoundedPrompt(t *testing.T) {
 	wantProject, _ := want["assistant_project"].(map[string]any)
 	wantRoles, _ := wantProject["roles"].([]any)
 	wantRole, _ := wantRoles[0].(map[string]any)
+	wantRole["label"] = "REAPER Assistant (Studio)"
+	wantRole["description"] = "Offers setup advice and explains approved catalog entries; changes nothing in REAPER."
 	wantRole["system_prompt"] = prompt
 	if !reflect.DeepEqual(template, want) {
-		t.Fatalf("template differs from studio-template.valid.json beyond the system prompt:\n%s", data)
+		t.Fatalf("template differs from studio-template.valid.json beyond the reviewed guidance:\n%s", data)
 	}
 	group, _ := template["group_requirement"].(map[string]any)
 	if _, declared := group["default_home_name"]; declared {

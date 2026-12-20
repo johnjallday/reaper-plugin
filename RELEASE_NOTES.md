@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.15.0 — REAPER Assistant setup and Studio guidance
+
+- Studio blueprint v2 separates setup suggestions from catalog answers. Cite
+  current approved observations, not prior results or guesses about settings.
+  Compatible Ori hosts can share the assistant; no change to team IDs, Song
+  blueprint v12, host requirements, service operations or permissions.
+- The macOS arm64 service reports `0.15.0`: 9,493,538 bytes, SHA-256
+  `1f0b5c67c196552cd9c1edf62faf5a367824f0a9cfc295a3a304d4b1dddae02c`.
+
 ## 0.14.2 — A waveform icon for REAPER
 
 - The source package includes a waveform icon for plugin reviews and the

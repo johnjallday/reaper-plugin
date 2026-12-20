@@ -22,6 +22,8 @@ func TestStudioGuidanceSaysWhatACatalogEntryMeans(t *testing.T) {
 	}
 	for _, phrase := range []string{
 		"resource_catalog_search", "resource_catalog_detail", "studio_url",
+		"general setup advice", "fresh results for this turn", "access was withdrawn",
+		"Never inspect a source or execute or save", "no catalog access",
 		"Look up only what the question needs", "Cite every entry",
 		"Keep the observation time", "Keep the uncertainty",
 		"Listed does not mean usable", "licensed, loaded, working or tested",
