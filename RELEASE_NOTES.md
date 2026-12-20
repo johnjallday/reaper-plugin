@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.14.2 — A waveform icon for REAPER
+
+- The source package includes a waveform icon for plugin reviews and the
+  installed list. Older hosts ignore it. No change to permissions, required
+  host features, protocol, blueprints or setup.
+- The macOS arm64 service reports `0.14.2`: 9,493,538 bytes, SHA-256
+  `7c00e14de41e12b9685cb213d69f8745d34fe0fa7350a4f02785579f1219e7a4`.
+
 ## 0.14.1 — Music Production Base
 
 - The setup's staffing step says "Music Production Base roles are staffed

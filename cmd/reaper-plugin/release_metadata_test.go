@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"image/png"
 	"os"
 	"regexp"
 	"strings"
@@ -56,6 +59,29 @@ func TestReleaseWorkflowsCheckCommittedBytesBeforePublication(t *testing.T) {
 				t.Fatal("publication must follow successful packaging and scanning")
 			}
 		})
+	}
+}
+
+func TestReleaseShipsWaveformIcon(t *testing.T) {
+	const path = "../../icon.png"
+	info, err := os.Lstat(path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() > 128<<10 {
+		t.Fatalf("expected a regular icon.png up to 128 KiB: %v", err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Pin the reviewed static export, not just its first frame.
+	if fmt.Sprintf("%x", sha256.Sum256(data)) != "7ec0af47af78f5f22c79dbbb99f1ffca6842754acb7db566348141bed741b242" {
+		t.Fatal("icon.png differs from the reviewed waveform")
+	}
+	icon, err := png.Decode(bytes.NewReader(data))
+	if err != nil || icon.Bounds().Dx() != 256 || icon.Bounds().Dy() != 256 {
+		t.Fatalf("expected a 256 by 256 PNG: %v", err)
+	}
+	if _, _, _, alpha := icon.At(0, 0).RGBA(); alpha != 0 {
+		t.Fatal("expected a transparent background")
 	}
 }
 

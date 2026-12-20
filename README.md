@@ -102,7 +102,11 @@ declarations are read-only in Ori.
 
 ## Ori Workspace Surface development
 
-The first supported service artifact is **macOS arm64**. Version **0.14.1** uses
+The waveform in `icon.png` identifies the plugin on Ori hosts that show package
+icons. Earlier hosts ignore the image. It ships with the plugin source, not
+inside the service executable.
+
+The first supported service artifact is **macOS arm64**. Version **0.14.2** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
@@ -340,10 +344,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.14.1` release artifact is 9,493,538 bytes with SHA-256
-`96c8a9e2b89df058071f6af94091c8dc952627a5ad61099edcd3967404be035a`.
+The `v0.14.2` release artifact is 9,493,538 bytes with SHA-256
+`7c00e14de41e12b9685cb213d69f8745d34fe0fa7350a4f02785579f1219e7a4`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.14.1` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.14.2` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -352,10 +356,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.14.1
+make release-package VERSION=v0.14.2
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.14.1` tag
+Packaging is local and does not publish. Pushing the approved `v0.14.2` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.
