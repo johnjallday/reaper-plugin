@@ -106,7 +106,7 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.14.2** uses
+The first supported service artifact is **macOS arm64**. Version **0.15.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
@@ -211,9 +211,13 @@ not proof that a project was opened, edited or saved: restarting REAPER after
 
 0.11.0 adds the plugin side of **REAPER Studio**, a resource workspace that a
 Music Production Base attaches beside its songs (Music Project Management
-0.4.0 declares the attachment). The plugin declares blueprint `reaper-studio`
-v1 with team `reaper-studio-team` v1 (`workspace_kind: "resource"`, one REAPER
-Studio Assistant role, skill `reaper-studio-catalog`, attaching only to an
+0.4.0 declares the attachment). Starting in 0.15.0, Ori can use the same
+REAPER Assistant for general setup advice and, separately, for current,
+cited catalog lookups. The host verifies the assignment and permissions;
+older hosts can still staff Studio separately. Advice reads no settings.
+The plugin declares blueprint `reaper-studio` v2 with team `reaper-studio-team`
+v1 (`workspace_kind: "resource"`, one `reaper-studio-assistant` role,
+skill `reaper-studio-catalog`, attaching only to an
 existing Base, a skeleton with no project file), a top-level `resource_catalog`
 naming three categories (Templates, Scripts, Audio Plugins) with their kinds
 and facts, and two read-only, machine-level operations:
@@ -344,10 +348,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.14.2` release artifact is 9,493,538 bytes with SHA-256
-`7c00e14de41e12b9685cb213d69f8745d34fe0fa7350a4f02785579f1219e7a4`.
+The `v0.15.0` release artifact is 9,493,538 bytes with SHA-256
+`1f0b5c67c196552cd9c1edf62faf5a367824f0a9cfc295a3a304d4b1dddae02c`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.14.2` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.15.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -356,10 +360,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.14.2
+make release-package VERSION=v0.15.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.14.2` tag
+Packaging is local and does not publish. Pushing the approved `v0.15.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

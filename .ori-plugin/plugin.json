@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "reaper-plugin",
-  "version": "0.14.2",
+  "version": "0.15.0",
   "protocol": {
     "min": 1,
     "max": 1
@@ -217,9 +217,9 @@
           "arch": "arm64",
           "source": {
             "kind": "https",
-            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.14.2/reaper-plugin_v0.14.2_darwin_arm64"
+            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.15.0/reaper-plugin_v0.15.0_darwin_arm64"
           },
-          "sha256": "7c00e14de41e12b9685cb213d69f8745d34fe0fa7350a4f02785579f1219e7a4",
+          "sha256": "1f0b5c67c196552cd9c1edf62faf5a367824f0a9cfc295a3a304d4b1dddae02c",
           "size": 9493538
         }
       ],
@@ -4049,7 +4049,7 @@
     },
     {
       "id": "reaper-studio",
-      "version": 1,
+      "version": 2,
       "manifest": "blueprints/reaper-studio/template.json",
       "skeleton": "blueprints/reaper-studio/workspace",
       "capabilities": []

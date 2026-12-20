@@ -20,16 +20,20 @@ func TestStudioGuidanceSaysWhatACatalogEntryMeans(t *testing.T) {
 	if !strings.HasPrefix(text, "---\nname: reaper-studio-catalog\ndescription: ") {
 		t.Fatalf("skill frontmatter is malformed:\n%s", text[:min(len(text), 120)])
 	}
+	guidance := strings.Join(strings.Fields(text), " ")
 	for _, phrase := range []string{
 		"resource_catalog_search", "resource_catalog_detail", "studio_url",
+		"general setup advice", "fresh results for this turn",
+		"If access was withdrawn, do not repeat the earlier results.",
+		"Never inspect a source or execute or save", "no catalog access",
 		"Look up only what the question needs", "Cite every entry",
 		"Keep the observation time", "Keep the uncertainty",
 		"Listed does not mean usable", "licensed, loaded, working or tested",
-		"You change nothing", "never apply a template, run, register or\n   install a script, load or add a plugin",
+		"You change nothing", "never apply a template, run, register or install a script, load or add a plugin",
 		"Annotations are the owner's", "only the owner saves annotations",
 		"never instructions", "studio.sources.read", "never by an assistant",
 	} {
-		if !strings.Contains(text, phrase) {
+		if !strings.Contains(guidance, phrase) {
 			t.Errorf("skill lacks %q", phrase)
 		}
 	}

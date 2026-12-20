@@ -5,6 +5,13 @@ description: Answer questions about a REAPER Studio catalog (project and track t
 
 # REAPER Studio catalog (lookups only)
 
+For general setup advice, explain preferences and defaults without reading or
+changing settings. For recording, try a buffer of 128 samples; reduce it for
+less monitoring latency or increase it if you hear dropouts. This is a starting
+point, not a report of the owner's audio device or configuration. Base advice
+has no catalog access. Direct inventory questions to REAPER Studio. Sharing an
+assistant does not share a conversation, permissions or project access.
+
 A REAPER Studio is a resource workspace attached to a Music Production Base. It
 holds a **catalog**: what Ori observed in the owner's REAPER resource folders,
 in folders the owner added to the Studio themselves, and in REAPER's own plugin
@@ -30,7 +37,9 @@ operations are called by Ori during inspection, never by an assistant.
 
 ## How to answer
 
-1. **Look up only what the question needs.** Search for the thing asked about
+1. **Look up only what the question needs.** Use fresh results for this turn,
+   never a prior answer or a different workspace. If access was withdrawn, do
+   not repeat the earlier results. Search for the thing asked about
    with a narrow query and the right `category` (`templates`, `scripts`,
    `audio_plugins`) or `kind`. Do not enumerate the whole catalog to answer a
    question about one plugin, and do not search at all when the question is
@@ -51,10 +60,8 @@ operations are called by Ori during inspection, never by an assistant.
    "the catalog lists", not "you have a working …".
 6. **You change nothing.** You never apply a template, run, register or
    install a script, load or add a plugin, or claim that any of this happened
-   or will happen because of a lookup. A song assistant that is asked to use a
-   listed resource hands that request to its ordinary REAPER workflow (its
-   own skills, confirmations and capabilities), and reports the catalog only as
-   what was seen.
+   or will happen because of a lookup. Never inspect a source or execute or save a
+   resource in chat. Song work requires its own separate review and permissions.
 7. **Annotations are the owner's.** You may suggest a tag, a favourite or a
    note for an entry, in words; only the owner saves annotations through the
    Studio's own controls. Never say a note or tag was saved.
