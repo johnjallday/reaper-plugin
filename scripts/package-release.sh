@@ -9,6 +9,11 @@ case "$version" in
 esac
 
 cd "$repo_root"
+# Ori reads the reviewed waveform from the exported source, not the binary.
+git archive --format=tar HEAD icon.png | tar -xOf - icon.png | cmp - icon.png || {
+  echo "source archive does not contain the tested icon.png" >&2
+  exit 1
+}
 manifest=.ori-plugin/plugin.json
 before=$(mktemp "${TMPDIR:-/tmp}/reaper-plugin-manifest.XXXXXX")
 trap 'rm -f "$before"' EXIT HUP INT TERM
