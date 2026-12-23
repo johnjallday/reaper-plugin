@@ -7,6 +7,8 @@ import {
   canApply,
   normalizeProposal,
   normalizeReport,
+  normalizeTypes,
+  proposalKey,
   proposalMessage,
   openRows,
   readProposal,
@@ -223,6 +225,42 @@ test("the report says what was skipped and why nothing moved", () => {
     { name: "Bass DI", status: "skipped", detail: "The track was renamed" },
   ]);
   assert.equal(normalizeReport({ outcome: "surprise" }), null);
+});
+
+test("a group that the session rules tick starts ticked", () => {
+  const rows = [
+    group(1, { ticked: true }),
+    track("Kick", 1, { joins: true, group_only: true }),
+    track("Snare", 1, { joins: true, group_only: true }),
+  ];
+  const proposal = open(rows);
+  assert.equal(applyVariables(proposal).selected_rows, "1-3");
+  assert.match(proposalMessage(proposal), /ticked as your session rules say/);
+  assert.equal(applyVariables(open([group(2), ...rows])).selected_rows, "2-4");
+});
+
+test("a proposal says why it is out of date", () => {
+  const because = (outdated_by) =>
+    proposalMessage(normalizeProposal({ state: "outdated", outdated_by }));
+  assert.match(because("rules"), /session rules or the type/);
+  assert.match(because("version"), /earlier version/);
+});
+
+test("another list of types does not read the proposal again", () => {
+  const status = { state: "open", proposal_id: "p-1", item_count: 2 };
+  const mixing = { id: "mixing", name: "Mixing" };
+  assert.equal(
+    proposalKey({ ...status, needs_type: true, types: [mixing] }),
+    proposalKey({ ...status, needs_type: false, types: [] }),
+  );
+  assert.notEqual(
+    proposalKey(status),
+    proposalKey({ ...status, state: "outdated" }),
+  );
+  assert.deepEqual(
+    normalizeTypes({ needs_type: true, types: [mixing, { id: "x" }] }),
+    { needed: true, chosen: null, all: [mixing] },
+  );
 });
 
 test("only an open proposal can be applied", () => {

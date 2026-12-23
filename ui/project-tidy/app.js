@@ -3,7 +3,9 @@ import {
   applyVariables,
   canApply,
   normalizeProposal,
+  normalizeTypes,
   openRows,
+  proposalKey,
   proposalMessage,
   readProposal,
   reportSummary,
@@ -11,6 +13,7 @@ import {
   toggleSelection,
   trackPlaces,
 } from "./model.js";
+import { createRulesPage } from "./rules-page.js";
 
 const sdk = createWorkspaceSurfaceSDK();
 const nodes = {
@@ -33,7 +36,19 @@ const nodes = {
   reportItems: document.querySelector("[data-report-items]"),
   undoNote: document.querySelector("[data-undo-note]"),
   outcome: document.querySelector("[data-outcome]"),
+  tidyScreen: document.querySelector("[data-tidy-screen]"),
+  rulesScreen: document.querySelector("[data-rules-screen]"),
+  editRules: document.querySelector("[data-edit-rules]"),
+  typeLine: document.querySelector("[data-type-line]"),
+  typeName: document.querySelector("[data-type-name]"),
+  typeChange: document.querySelector("[data-type-change]"),
+  typeQuestion: document.querySelector("[data-type-question]"),
+  typeTitle: document.querySelector("[data-type-title]"),
+  typeChoices: document.querySelector("[data-type-choices]"),
 };
+let types = normalizeTypes();
+// Whether a survey follows the answer to the type question.
+let surveyNext = false;
 let proposal = normalizeProposal();
 let placeNodes = [];
 let markNodes = [];
@@ -188,7 +203,9 @@ async function refresh() {
   if (!visible || refreshing) return;
   refreshing = true;
   try {
-    const status = JSON.stringify(await sdk.invoke("tidy.status", {}));
+    const answer = await sdk.invoke("tidy.status", {});
+    renderTypes(normalizeTypes(answer));
+    const status = proposalKey(answer);
     if (status !== shownStatus) {
       proposal = await readProposal((input) =>
         sdk.invoke("tidy.proposal.read", input),
@@ -222,10 +239,108 @@ async function createTask(templateId, variables, pendingMessage) {
   }
 }
 
-nodes.survey?.addEventListener(
-  "click",
-  () => void createTask("survey", {}, "Starting a read-only survey…"),
-);
+function renderTypes(next) {
+  const changed = JSON.stringify(next) !== JSON.stringify(types);
+  types = next;
+  nodes.typeLine.hidden = !types.all.length;
+  nodes.typeName.textContent = types.chosen?.name || "not chosen yet";
+  nodes.typeChange.textContent = types.chosen ? "Change" : "Choose";
+  if (changed && !nodes.typeQuestion.hidden) renderTypeChoices();
+}
+
+function renderTypeChoices() {
+  nodes.typeChoices.replaceChildren(
+    ...types.all.map(({ id, name }) => {
+      const button = element("button", "rules-button", name);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(types.chosen?.id === id));
+      button.addEventListener("click", () => void chooseType(id));
+      return button;
+    }),
+  );
+}
+
+function askType(thenSurvey) {
+  surveyNext = thenSurvey;
+  renderTypeChoices();
+  nodes.typeQuestion.hidden = false;
+  setOutcome("");
+  nodes.typeTitle.focus();
+}
+
+function closeTypeQuestion() {
+  nodes.typeQuestion.hidden = true;
+  (surveyNext ? nodes.survey : nodes.typeChange).focus();
+}
+
+function startSurvey() {
+  return createTask("survey", {}, "Starting a read-only survey…");
+}
+
+async function chooseType(id) {
+  try {
+    const result = await sdk.invoke("tidy.type.choose", { type_id: id });
+    if (result.outcome !== "chosen") {
+      await refresh();
+      setOutcome(result.summary, true);
+      return;
+    }
+    closeTypeQuestion();
+    await refresh();
+    if (surveyNext) await startSurvey();
+    else {
+      setOutcome(result.summary);
+      await sdk.statusChanged();
+    }
+  } catch (error) {
+    setOutcome(error.message || "The type could not be kept.", true);
+  }
+}
+
+// The types may have changed in another window since the last poll.
+async function survey() {
+  try {
+    renderTypes(normalizeTypes(await sdk.invoke("tidy.status", {})));
+  } catch (error) {
+    setOutcome(error.message || "Proposal unavailable.", true);
+    return;
+  }
+  if (types.needed) askType(true);
+  else await startSurvey();
+}
+
+function showScreen(rules) {
+  nodes.tidyScreen.hidden = rules;
+  nodes.rulesScreen.hidden = !rules;
+  window.scrollTo(0, 0);
+}
+
+const rulesPage = createRulesPage({
+  root: nodes.rulesScreen,
+  sdk,
+  onLeave: () => {
+    showScreen(false);
+    nodes.editRules.focus();
+    void refresh();
+  },
+  onSaved: async () => {
+    await sdk.statusChanged();
+    await refresh();
+  },
+});
+
+nodes.editRules?.addEventListener("click", () => {
+  showScreen(true);
+  void rulesPage.open();
+});
+document
+  .querySelector("[data-rules-back]")
+  ?.addEventListener("click", () => rulesPage.leave());
+nodes.typeChange?.addEventListener("click", () => askType(false));
+document
+  .querySelector("[data-type-cancel]")
+  ?.addEventListener("click", closeTypeQuestion);
+nodes.survey?.addEventListener("click", () => void survey());
 nodes.apply?.addEventListener("click", () => {
   const variables = applyVariables(proposal);
   if (variables)

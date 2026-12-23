@@ -73,6 +73,7 @@ function normalizeRow(row) {
     kindOrder: safeCount(row?.kind_order),
     joins: row?.joins === true,
     groupOnly: row?.group_only === true,
+    ticked: row?.ticked === true,
     groupPlace: safeCount(row?.group_place),
     reason: safeText(row?.reason, 1024),
   };
@@ -80,7 +81,7 @@ function normalizeRow(row) {
 
 // The rows stay as the plugin sent them: a row is picked by its number among
 // the ones that can be ticked, so dropping one would pick another track. Every
-// row starts ticked but the groups.
+// row starts ticked but the groups that the session rules do not tick.
 export function normalizeProposal(value = {}) {
   const state = STATES.has(value.state) ? value.state : "none";
   const id = safeText(value.proposal_id, 64);
@@ -95,6 +96,7 @@ export function normalizeProposal(value = {}) {
   return {
     id,
     state,
+    outdatedBy: value.outdated_by === "rules" ? "rules" : "version",
     open,
     conventionsNote: safeText(value.conventions_note, 2048),
     unplaced: safeCount(value.unplaced_count),
@@ -103,7 +105,7 @@ export function normalizeProposal(value = {}) {
     selected: new Set(
       open
         ? rows
-            .filter((row) => row.number && !row.group)
+            .filter((row) => row.number && (!row.group || row.ticked))
             .map((row) => row.number)
         : [],
     ),
@@ -235,15 +237,22 @@ export function proposalMessage(proposal) {
   switch (proposal?.state) {
     case "open": {
       const count = proposal.selectable;
-      const groups = proposal.rows.some((row) => row.group)
-        ? " Groups start unticked: tick one to put its tracks in it."
-        : "";
+      const groupRows = proposal.rows.filter((row) => row.group);
+      let groups = "";
+      if (groupRows.some((row) => !row.ticked))
+        groups = groupRows.some((row) => row.ticked)
+          ? " Groups are ticked as your session rules say: tick one to put its tracks in it."
+          : " Groups start unticked: tick one to put its tracks in it.";
+      else if (groupRows.length)
+        groups = " Groups are ticked as your session rules say.";
       const changes = `${count} change${count === 1 ? "" : "s"} ready for review.${groups}`;
       if (!proposal.unplaced) return changes;
       return `${changes} ${proposal.unplaced} track${proposal.unplaced === 1 ? " is" : "s are"} left alone because no word places ${proposal.unplaced === 1 ? "it" : "them"}.`;
     }
     case "outdated":
-      return "This proposal was made by an earlier version. Run a fresh survey.";
+      return proposal.outdatedBy === "rules"
+        ? "This proposal is out of date: the session rules or the type of this project changed after it was made. Run a fresh survey."
+        : "This proposal was made by an earlier version. Run a fresh survey.";
     case "already_tidy":
       return "The latest survey found nothing to change.";
     case "dismissed":
@@ -257,6 +266,32 @@ export function proposalMessage(proposal) {
     case "apply_failed":
       return "The latest apply reported failures. Review the report below.";
     default:
-      return "Run a survey to compare the open project with your studio conventions.";
+      return "Run a survey to compare the open project with your session rules.";
   }
+}
+
+export function normalizeTypes(status) {
+  const typeOf = (value) => {
+    const id = safeText(value?.id, 64);
+    const name = safeText(value?.name, 64);
+    return id && name ? { id, name } : null;
+  };
+  return {
+    needed: status?.needs_type === true,
+    chosen: typeOf(status?.project_type),
+    all: (Array.isArray(status?.types) ? status.types : [])
+      .map(typeOf)
+      .filter(Boolean),
+  };
+}
+
+// What makes the panel read the proposal again. The types are left out: another
+// list of them changes no row, and a read ticks every row again.
+export function proposalKey(status) {
+  return JSON.stringify({
+    ...status,
+    needs_type: undefined,
+    project_type: undefined,
+    types: undefined,
+  });
 }
