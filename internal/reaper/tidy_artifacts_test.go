@@ -38,6 +38,7 @@ func TestTidyArtifactStoreWritesAtomicProposalAndSupersedesOlderOpenProposal(t *
 	if err != nil {
 		t.Fatal(err)
 	}
+	secondProposal.RulesID = "rules"
 	second, err := store.WriteProposal(secondProposal, firstTime.Add(time.Minute))
 	if err != nil {
 		t.Fatal(err)

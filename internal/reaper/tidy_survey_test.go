@@ -25,48 +25,6 @@ func TestDefaultTidyConventionsMatchBlueprintAndParse(t *testing.T) {
 	}
 }
 
-func TestLoadTidyConventionsSeedsMissingAndFallsBackForUnusableFiles(t *testing.T) {
-	t.Run("missing", func(t *testing.T) {
-		root := t.TempDir()
-		loaded, err := LoadTidyConventions(root)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !loaded.Seeded || loaded.UsedDefault || !strings.Contains(loaded.Note, "Created conventions.md") {
-			t.Fatalf("load = %+v", loaded)
-		}
-		path := filepath.Join(root, "conventions.md")
-		data, err := os.ReadFile(path)
-		if err != nil || string(data) != string(DefaultTidyConventions()) {
-			t.Fatalf("seed = %q, %v", data, err)
-		}
-		if info, err := os.Stat(path); err != nil || info.Mode().Perm() != 0o600 {
-			t.Fatalf("seed permissions = %+v, %v", info, err)
-		}
-	})
-
-	for name, body := range map[string]string{"empty": "", "malformed": "# not the contract\nvocals = blue\n"} {
-		t.Run(name, func(t *testing.T) {
-			root := t.TempDir()
-			path := filepath.Join(root, "conventions.md")
-			if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
-				t.Fatal(err)
-			}
-			loaded, err := LoadTidyConventions(root)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if loaded.Seeded || !loaded.UsedDefault || !strings.Contains(loaded.Note, "used the Reaper Song defaults") {
-				t.Fatalf("load = %+v", loaded)
-			}
-			persisted, err := os.ReadFile(path)
-			if err != nil || string(persisted) != body {
-				t.Fatalf("fallback overwrote user file = %q, %v", persisted, err)
-			}
-		})
-	}
-}
-
 func TestGenerateTidySurveyUsesConventionsAndOnlyExactDuplicates(t *testing.T) {
 	conventions, err := ParseTidyConventions(DefaultTidyConventions())
 	if err != nil {

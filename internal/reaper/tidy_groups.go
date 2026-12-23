@@ -6,9 +6,6 @@ import (
 	"strings"
 )
 
-// tidyGroupKinds are the kinds that can get a group.
-var tidyGroupKinds = map[string]bool{"drums": true, "bass": true, "guitars": true, "keys": true, "vocals": true}
-
 // tidySoundChanges says in words what each thing the inspector finds on a
 // group's own track is. The live renders in scripts/spikes/reaper-track-group
 // settled the list: a group with none of them leaves the sound as it is.
@@ -144,16 +141,16 @@ func joinTidyWords(words []string) string {
 // A kind's group is the one that placeTidyTracks places as that kind; one
 // inside another of the same kind does not count. Only single tracks move, and
 // only a loose one or one that is one group deep.
-func (r tidyGroupReader) propose(placements []tidyPlacement, roles []TidyTrackRoleConvention) (proposals []tidyGroupProposal, notes map[int]string, leftAlone int) {
+func (r tidyGroupReader) propose(placements []tidyPlacement, roles []TidyTrackRoleConvention, style string) (proposals []tidyGroupProposal, notes map[int]string, leftAlone int) {
 	notes = make(map[int]string)
 	if !r.closed || r.state.Project.Soloed {
 		return nil, notes, 0
 	}
 	for position, role := range roles {
-		if !tidyGroupKinds[role.Name] {
+		if !tidyKindCanGroup(role.Name) {
 			continue
 		}
-		kind, label := position+1, tidyKindLabels[role.Name]
+		kind, label := position+1, role.Label
 		var groups, away []int
 		loose := 0
 		for index := range r.state.Tracks {
@@ -204,7 +201,7 @@ func (r tidyGroupReader) propose(placements []tidyPlacement, roles []TidyTrackRo
 		}
 		for _, index := range proposal.members {
 			if proposal.at == tidyNoGroup {
-				notes[index] = fmt.Sprintf("Joins the new group %q if its row is ticked.", label)
+				notes[index] = fmt.Sprintf("Joins the new group %q if its row is ticked.", styleTidyName(label, style))
 			} else {
 				notes[index] = fmt.Sprintf("Joins the group %s if its row is ticked.", r.title(proposal.at))
 			}

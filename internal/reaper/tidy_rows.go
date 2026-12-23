@@ -23,9 +23,10 @@ var ErrTidyProjectTooLarge = errors.New("REAPER project has too many tracks for 
 // track once, then each marker or region that changes. ItemID ties the row to
 // its plan item and is empty when there is nothing to tick. Places count from 1,
 // as REAPER numbers tracks, and NewPlace is the place with every row ticked but
-// the groups, which start unticked. Joins marks a track that the group row of its
-// kind takes along, and GroupOnly one that has nothing else to do. A group row
-// has a Place and a TrackGUID when the group is there already.
+// the groups. Joins marks a track that the group row of its kind takes along, and
+// GroupOnly one that has nothing else to do. A group row has a Place and a
+// TrackGUID when the group is there already, and is Ticked when the type of
+// project asks for it: every other group row starts unticked.
 type TidyProposalRow struct {
 	ItemID    string   `json:"item_id,omitempty"`
 	Type      string   `json:"type"`
@@ -43,6 +44,7 @@ type TidyProposalRow struct {
 	NewPlace  int      `json:"new_place,omitempty"`
 	Joins     bool     `json:"joins,omitempty"`
 	GroupOnly bool     `json:"group_only,omitempty"`
+	Ticked    bool     `json:"ticked,omitempty"`
 	// Stays marks a track that is left out of its kind's group; Reason says why.
 	Stays  bool   `json:"stays,omitempty"`
 	Reason string `json:"reason"`
@@ -51,15 +53,16 @@ type TidyProposalRow struct {
 func (r TidyProposalRow) validate() error {
 	valid := !invalidOptionalText(r.Name, maxTidyNameBytes) && !invalidOptionalText(r.NewName, maxTidyNameBytes) &&
 		!invalidOptionalText(r.Label, maxTidyNameBytes) && !invalidRequiredText(r.Reason, maxTidyReasonBytes) &&
-		validOptionalTidyRGB(r.Color) && validOptionalTidyRGB(r.NewColor) && (r.ItemID == "" || validTidyID(r.ItemID))
+		validOptionalTidyRGB(r.Color) && validOptionalTidyRGB(r.NewColor) && (r.ItemID == "" || validTidyID(r.ItemID)) &&
+		(!r.Ticked || r.Type == TidyRowGroup)
 	switch r.Type {
 	case TidyRowTrack:
 		valid = valid && validTidyTrackGUID(r.TrackGUID) && !r.Removed && r.Place > 0 && r.NewPlace > 0 &&
 			r.KindOrder >= 0 && (r.KindOrder == 0) == (r.Kind == "") &&
 			r.Depth >= -maxTidyFolderDepth && r.Depth <= maxTidyFolderDepth &&
-			(!r.Joins || tidyGroupKinds[r.Kind] && r.ItemID != "" && !r.Stays) && (!r.GroupOnly || r.Joins)
+			(!r.Joins || tidyKindCanGroup(r.Kind) && r.ItemID != "" && !r.Stays) && (!r.GroupOnly || r.Joins)
 	case TidyRowGroup:
-		valid = valid && r.ItemID != "" && !r.Removed && tidyGroupKinds[r.Kind] && r.KindOrder > 0 && r.NewName == "" &&
+		valid = valid && r.ItemID != "" && !r.Removed && tidyKindCanGroup(r.Kind) && r.KindOrder > 0 && r.NewName == "" &&
 			!r.Joins && !r.GroupOnly && r.NewPlace == 0 && r.Place >= 0 && r.Place <= maxTidyTracks &&
 			(r.Place == 0) == (r.TrackGUID == "") && (r.TrackGUID == "" || validTidyTrackGUID(r.TrackGUID))
 	case TidyRowMarker:
@@ -127,11 +130,6 @@ func tidyColorText(color *TidyRGB) string {
 	return fmt.Sprintf("rgb(%d, %d, %d)", color.Red, color.Green, color.Blue)
 }
 
-var tidyKindLabels = map[string]string{
-	"drums": "Drums", "bass": "Bass", "guitars": "Guitars", "keys": "Keys",
-	"vocals": "Vocals", "bus_fx": "Buses and effects", "reference": "Reference",
-}
-
 // tidyPlacement is what places one track: the order of its kind in the
 // standard, from 1, and the evidence in words. Zero means nothing does.
 type tidyPlacement struct {
@@ -173,7 +171,7 @@ func placeTidyTracks(tracks []TidyInspectedTrack, roles []TidyTrackRoleConventio
 			found = tidyPlacement{role + 1, fmt.Sprintf("the instrument %q says %q", cleanTidyInstrument(track.Instrument), word)}
 		}
 		if found.kindOrder > 0 {
-			found.reason = tidyKindLabels[roles[found.kindOrder-1].Name] + ": " + found.reason + "."
+			found.reason = roles[found.kindOrder-1].Label + ": " + found.reason + "."
 		}
 		placements[node.index] = found
 	}
@@ -217,9 +215,9 @@ func pickTidyRole(roles []TidyTrackRoleConvention, find func(TidyTrackRoleConven
 		}
 	}
 	if len(matches) == 2 {
-		if roles[matches[0]].Name == "bus_fx" {
+		if roles[matches[0]].Name == tidyKindBuses {
 			matches = matches[1:]
-		} else if roles[matches[1]].Name == "bus_fx" {
+		} else if roles[matches[1]].Name == tidyKindBuses {
 			matches = matches[:1]
 		}
 	}
@@ -254,7 +252,7 @@ func matchTidyFiles(files []string, roles []TidyTrackRoleConvention) (int, strin
 func matchTidyInstrument(instrument string, roles []TidyTrackRoleConvention) (int, string, bool) {
 	text := normalizeTidyWords(cleanTidyInstrument(instrument))
 	return pickTidyRole(roles, func(role TidyTrackRoleConvention) string {
-		if role.Name == "bus_fx" || role.Name == "reference" {
+		if !tidyKindCanGroup(role.Name) {
 			return ""
 		}
 		for _, keyword := range role.Keywords {
@@ -371,18 +369,19 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, withGr
 	var proposals []tidyGroupProposal
 	var notes map[int]string
 	if withGroups {
-		proposals, notes, leftAlone = reader.propose(placements, conventions.Roles)
+		proposals, notes, leftAlone = reader.propose(placements, conventions.Roles, conventions.NameStyle)
 	}
 	joins := make(map[int]bool)
 	for _, proposal := range proposals {
 		role := conventions.Roles[proposal.kind-1]
 		row := TidyProposalRow{
-			ItemID: "group-" + role.Name, Type: TidyRowGroup, Label: "Group", Kind: role.Name, KindOrder: proposal.kind, Reason: reader.reason(proposal),
+			ItemID: "group-" + role.Name, Type: TidyRowGroup, Label: "Group", Kind: role.Name, KindOrder: proposal.kind,
+			Ticked: conventions.TickedGroups[role.Name], Reason: reader.reason(proposal),
 		}
 		item := TidyPlanItem{ID: row.ItemID, Verb: TidyVerbGroupTracks, Reason: row.Reason}
 		if proposal.at == tidyNoGroup {
 			color := role.Color
-			row.Label, row.Name, row.NewColor = "New group", tidyKindLabels[role.Name], &color
+			row.Label, row.Name, row.NewColor = "New group", styleTidyName(role.Label, conventions.NameStyle), &color
 			item.Payload.NewName, item.Payload.Color = tidyStringPointer(row.Name), &color
 		} else {
 			group := tracks[proposal.at]
@@ -411,9 +410,11 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, withGr
 				row.NewColor, payload.Color = &color, &color
 			}
 			if isDefaultTidyName(track.Name) {
-				if name := uniqueTidyName(proposeTidyName(track), used); name != "" && name != track.Name {
+				if name := uniqueTidyName(styleTidyName(proposeTidyName(track), conventions.NameStyle), used); name != "" && name != track.Name {
 					row.NewName, payload.NewName = name, &name
 				}
+			} else if name := styleTidyName(track.Name, conventions.NameStyle); name != track.Name {
+				row.NewName, payload.NewName = name, &name
 			}
 			row.GroupOnly = row.Joins && !moved[index] && payload.Color == nil && payload.NewName == nil
 			if payload.Move || payload.Color != nil || payload.NewName != nil {

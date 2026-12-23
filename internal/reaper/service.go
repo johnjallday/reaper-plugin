@@ -28,6 +28,8 @@ type Service struct {
 	plans     map[string]PendingPlan
 	undos     map[string]TrackEdit
 	proposals map[string]ScriptProposal
+	// tidyDataMu covers Tidy's files in the plugin's data folder.
+	tidyDataMu sync.Mutex
 }
 
 func NewService(manager *Manager, probes ProbeSet, roots RunnerRootResolver) *Service {

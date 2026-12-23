@@ -93,6 +93,7 @@ func TestTidyServicePagesFitOneMessageToThePanel(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	proposal.RulesID = tidyRulesIDFor(t, host)
 	created := time.Date(2026, 8, 28, 13, 0, 0, 0, time.UTC)
 	stored, err := store.WriteProposal(proposal, created)
 	if err != nil {
@@ -240,13 +241,24 @@ func tidyServiceFixture(t *testing.T) (HostContext, *TidyArtifactStore) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	host := HostContext{WorkspaceID: "workspace-a", WorkspaceRoot: root, ProjectEntry: project, PluginDataRoot: filepath.Join(t.TempDir(), "data")}
 	conventions, _ := ParseTidyConventions(DefaultTidyConventions())
 	proposal, err := GenerateTidySurvey(messyTidySurveyState(), conventions, "surface-001", "")
 	if err != nil {
 		t.Fatal(err)
 	}
+	proposal.RulesID = tidyRulesIDFor(t, host)
 	if _, err := store.WriteProposal(proposal, time.Date(2026, 8, 28, 12, 0, 0, 0, time.UTC)); err != nil {
 		t.Fatal(err)
 	}
-	return HostContext{WorkspaceID: "workspace-a", WorkspaceRoot: root, ProjectEntry: project}, store
+	return host, store
+}
+
+func tidyRulesIDFor(t *testing.T, host HostContext) string {
+	t.Helper()
+	rules, err := tidyRulesFor(host)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rules.id
 }

@@ -150,6 +150,18 @@ func runService() int {
 	addTool(server, "tidy.proposal.dismiss", "Dismiss one open Project Tidy proposal without changing REAPER.", func(_ context.Context, input reaper.Envelope[reaper.TidyProposalActionInput]) (reaper.OperationResult, error) {
 		return service.DismissTidyProposal(input.Context, input.Input)
 	})
+	addTool(server, "tidy.rules.read", "Read the studio's session rules and the standard for the human page.", func(_ context.Context, input reaper.Envelope[reaper.EmptyInput]) (reaper.TidyRulesView, error) {
+		return service.ReadTidyRules(input.Context)
+	})
+	addTool(server, "tidy.rules.preview", "Show how the last surveyed session would look under rules that are not saved.", func(_ context.Context, input reaper.Envelope[reaper.TidyRulesPreviewInput]) (reaper.TidyRulesPreview, error) {
+		return service.PreviewTidyRules(input.Context, input.Input)
+	})
+	addTool(server, "tidy.rules.save", "Save the studio's session rules in the plugin's data folder, unless they changed since they were read.", func(_ context.Context, input reaper.Envelope[reaper.TidyRulesSaveInput]) (reaper.TidyRulesSaveResult, error) {
+		return service.SaveTidyRules(input.Context, input.Input)
+	})
+	addTool(server, "tidy.type.choose", "Keep which type of project the host project file is.", func(_ context.Context, input reaper.Envelope[reaper.TidyTypeChooseInput]) (reaper.OperationResult, error) {
+		return service.ChooseTidyType(input.Context, input.Input)
+	})
 
 	if err := server.Run(context.Background(), &sdkmcp.StdioTransport{}); err != nil && !errors.Is(err, context.Canceled) {
 		return 1
