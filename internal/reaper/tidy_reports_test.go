@@ -80,7 +80,8 @@ func TestTidyApplyReportTreatsFullySkippedAsFreshSurveyOutcome(t *testing.T) {
 	}
 	result := TidyApplyResult{
 		SchemaVersion: TidySchemaVersion, PlanID: plan.PlanID,
-		ProjectChangeCountBefore: 50, ProjectChangeCountAfter: 50, Items: items,
+		ProjectChangeCountBefore: 50, ProjectChangeCountAfter: 50,
+		Order: TidyApplyOrder{Status: TidyOrderStatusNone}, Items: items,
 	}
 	report, err := store.WriteApplyReport(plan.PlanID, result, created.Add(time.Minute))
 	if err != nil {
@@ -114,9 +115,15 @@ func TestTidyApplyReportRejectsInjectedOrMismatchedResultBeforeCommitRecord(t *t
 }
 
 func tidyProposalFromPlan(plan TidyEditPlan) TidySurveyProposal {
-	lines := make([]TidyProposalLine, len(plan.Items))
+	rows := make([]TidyProposalRow, len(plan.Items))
 	for index, item := range plan.Items {
-		lines[index] = TidyProposalLine{ItemID: item.ID, Line: "Reviewed change " + item.ID, Reason: item.Reason}
+		rows[index] = TidyProposalRow{ItemID: item.ID, Type: TidyRowMarker, Label: "Reviewed change", Name: item.ID, Reason: item.Reason}
+		if item.Verb == TidyVerbTidyTrack {
+			rows[index] = TidyProposalRow{
+				ItemID: item.ID, Type: TidyRowTrack, TrackGUID: item.Target.TrackGUID, Name: *item.Target.SnapshotName,
+				NewColor: item.Payload.Color, Kind: "vocals", KindOrder: 5, Place: index + 1, NewPlace: index + 1, Reason: item.Reason,
+			}
+		}
 	}
-	return TidySurveyProposal{ProposalID: plan.PlanID, Plan: &plan, Lines: lines}
+	return TidySurveyProposal{ProposalID: plan.PlanID, Plan: &plan, Rows: rows}
 }

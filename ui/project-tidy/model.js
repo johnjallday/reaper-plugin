@@ -1,6 +1,9 @@
+import { trackLevels, trackOrder } from "./order.js";
+
 const STATES = new Set([
   "none",
   "open",
+  "outdated",
   "dismissed",
   "superseded",
   "already_tidy",
@@ -14,93 +17,180 @@ function safeText(value, maximum) {
   return text && text.length <= maximum ? text : "";
 }
 
+function safeCount(value) {
+  return Number.isInteger(value) && value > 0 ? value : 0;
+}
+
+function safeColor(value) {
+  const parts = [value?.red, value?.green, value?.blue];
+  return parts.every(
+    (part) => Number.isInteger(part) && part >= 0 && part <= 255,
+  )
+    ? parts
+    : null;
+}
+
 export function normalizeReport(value) {
   if (!value || typeof value !== "object") return null;
   const outcome = safeText(value.outcome, 32);
-  if (!new Set(["applied", "partial", "fully_skipped", "failed"]).has(outcome))
+  if (!["applied", "partial", "fully_skipped", "failed"].includes(outcome))
     return null;
-  const items = (Array.isArray(value.items) ? value.items : [])
-    .map((item) => ({
-      id: safeText(item?.id, 64),
-      verb: safeText(item?.verb, 32),
-      status: safeText(item?.status, 16),
-      detail: safeText(item?.reason || item?.error, 2048),
-    }))
-    .filter(
-      (item) =>
-        item.id && ["applied", "skipped", "failed"].includes(item.status),
-    );
   return {
-    proposalId: safeText(value.proposal_id, 64),
     outcome,
-    createdAt: safeText(value.created_at, 64),
-    items,
+    applied: safeCount(value.applied_count),
+    skipped: safeCount(value.skipped_count),
+    failed: safeCount(value.failed_count),
+    orderStatus: safeText(value.order_status, 16),
+    orderDetail: safeText(value.order_detail, 512),
+    items: (Array.isArray(value.items) ? value.items : [])
+      .map((item) => ({
+        name: safeText(item?.name, 1100),
+        status: safeText(item?.status, 16),
+        detail: safeText(item?.detail, 512),
+      }))
+      .filter(
+        (item) => item.name && ["skipped", "failed"].includes(item.status),
+      ),
+    notListed: safeCount(value.not_listed),
     freshSurveyRecommended: value.fresh_survey_recommended === true,
     undoSummary: safeText(value.undo_summary, 256),
   };
 }
 
+function normalizeRow(row) {
+  return {
+    selectable: row?.selectable === true,
+    track: row?.type === "track",
+    label: safeText(row?.label, 512),
+    name: safeText(row?.name, 512),
+    newName: safeText(row?.new_name, 512),
+    removed: row?.removed === true,
+    color: safeColor(row?.color),
+    newColor: safeColor(row?.new_color),
+    depth: Number.isInteger(row?.depth) ? row.depth : 0,
+    kind: safeText(row?.kind, 64),
+    kindOrder: safeCount(row?.kind_order),
+    reason: safeText(row?.reason, 1024),
+  };
+}
+
+// The rows stay as the plugin sent them: a row is picked by its number among
+// the ones that can be ticked, so dropping one would pick another track.
 export function normalizeProposal(value = {}) {
   const state = STATES.has(value.state) ? value.state : "none";
-  const proposalId = safeText(value.proposal_id, 64);
-  const seen = new Set();
-  const items = (Array.isArray(value.items) ? value.items : [])
-    .map((item) => ({
-      id: safeText(item?.item_id, 64),
-      line: safeText(item?.line, 2048),
-      reason: safeText(item?.reason, 1024),
-    }))
-    .filter((item) => {
-      if (!item.id || !item.line || !item.reason || seen.has(item.id))
-        return false;
-      seen.add(item.id);
-      return true;
-    });
-  const open = state === "open" && Boolean(proposalId) && items.length > 0;
+  const id = safeText(value.proposal_id, 64);
+  const rows = (Array.isArray(value.rows) ? value.rows : []).map(normalizeRow);
+  let number = 0;
+  for (const row of rows) row.number = row.selectable ? (number += 1) : 0;
+  const tracks = rows.filter((row) => row.track);
+  trackLevels(tracks).forEach((level, index) => {
+    tracks[index].level = level;
+  });
+  const open = state === "open" && Boolean(id) && number > 0;
   return {
-    id: proposalId,
+    id,
     state,
     open,
-    alreadyTidy: state === "already_tidy" || value.already_tidy === true,
-    createdAt: safeText(value.created_at, 64),
     conventionsNote: safeText(value.conventions_note, 2048),
-    items,
-    selected: new Set(open ? items.map((item) => item.id) : []),
+    unplaced: safeCount(value.unplaced_count),
+    rows,
+    selectable: number,
+    selected: new Set(
+      open ? Array.from({ length: number }, (_, index) => index + 1) : [],
+    ),
     lastReport: normalizeReport(value.last_report),
   };
 }
 
-export function toggleSelection(proposal, itemId, checked) {
-  const selected = new Set(proposal?.selected || []);
-  if (checked) selected.add(itemId);
-  else selected.delete(itemId);
+// Reads every page of a proposal through read(input).
+export async function readProposal(read) {
+  const first = await read({});
+  const rows = [...(first.rows || [])];
+  while (rows.length < (first.total_rows || 0)) {
+    const page = await read({
+      proposal_id: first.proposal_id,
+      offset: rows.length,
+    });
+    if (!page.rows?.length) throw new Error("The proposal is incomplete.");
+    rows.push(...page.rows);
+  }
+  return normalizeProposal({ ...first, rows });
+}
+
+export function toggleSelection(proposal, number, checked) {
+  const selected = new Set(proposal.selected);
+  if (checked) selected.add(number);
+  else selected.delete(number);
   return { ...proposal, selected };
 }
 
 export function canApply(proposal) {
-  return Boolean(
-    proposal?.open &&
-    proposal.selected instanceof Set &&
-    proposal.selected.size > 0,
-  );
+  return Boolean(proposal?.open && proposal.selected.size > 0);
 }
 
+// Place before and after for each row, counted from 1; null for a marker.
+export function trackPlaces(proposal) {
+  const tracks = proposal.rows.filter((row) => row.track);
+  const after = [];
+  trackOrder(
+    tracks.map((row) => ({
+      depth: row.depth,
+      kind: row.kindOrder,
+      ticked: proposal.selected.has(row.number),
+    })),
+  ).forEach((index, place) => (after[index] = place + 1));
+  let index = -1;
+  return proposal.rows.map((row) => {
+    if (!row.track) return null;
+    index += 1;
+    return { before: index + 1, after: after[index] };
+  });
+}
+
+// "1-40,42": short enough for an assistant to copy, with a count to check it.
 export function applyVariables(proposal) {
   if (!canApply(proposal)) return null;
+  const ranges = [];
+  for (const number of [...proposal.selected].sort((a, b) => a - b)) {
+    const last = ranges.at(-1);
+    if (last && last[1] === number - 1) last[1] = number;
+    else ranges.push([number, number]);
+  }
   return {
     proposal_id: proposal.id,
-    selected_item_ids: proposal.items
-      .map((item) => item.id)
-      .filter((itemId) => proposal.selected.has(itemId)),
+    selected_rows: ranges
+      .map(([first, last]) =>
+        first === last ? `${first}` : `${first}-${last}`,
+      )
+      .join(","),
+    selected_count: proposal.selected.size,
   };
+}
+
+export function reportSummary(report) {
+  const parts = [`${report.applied} applied`];
+  if (report.skipped) parts.push(`${report.skipped} skipped`);
+  if (report.failed) parts.push(`${report.failed} failed`);
+  const order = {
+    applied: " Tracks were put in order.",
+    skipped: ` No track was moved. ${report.orderDetail}.`,
+    failed: ` The track order failed. ${report.orderDetail}`,
+  }[report.orderStatus];
+  return `${parts.join(", ")}.${order || ""}`;
 }
 
 export function proposalMessage(proposal) {
   switch (proposal?.state) {
-    case "open":
-      return `${proposal.items.length} cosmetic change${proposal.items.length === 1 ? "" : "s"} ready for review.`;
+    case "open": {
+      const count = proposal.selectable;
+      const changes = `${count} change${count === 1 ? "" : "s"} ready for review.`;
+      if (!proposal.unplaced) return changes;
+      return `${changes} ${proposal.unplaced} track${proposal.unplaced === 1 ? " is" : "s are"} left alone because no word places ${proposal.unplaced === 1 ? "it" : "them"}.`;
+    }
+    case "outdated":
+      return "This proposal was made by an earlier version. Run a fresh survey.";
     case "already_tidy":
-      return "The latest survey found no supported cosmetic changes.";
+      return "The latest survey found nothing to change.";
     case "dismissed":
       return "The latest proposal was dismissed. REAPER was not changed.";
     case "superseded":
@@ -108,7 +198,7 @@ export function proposalMessage(proposal) {
     case "applied":
       return "The reviewed proposal has been applied.";
     case "apply_skipped":
-      return "Every selected item was stale. Run a fresh survey.";
+      return "No selected row was changed. Run a fresh survey.";
     case "apply_failed":
       return "The latest apply reported failures. Review the report below.";
     default:

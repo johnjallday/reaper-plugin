@@ -19,7 +19,7 @@ brokered tool loop; no private plugin service is attached wholesale.
 |-------|--------------|
 | [`reaper-web-remote`](reaper-web-remote/SKILL.md) | Core Web Remote playbook: discover the port, read transport/tracks, run actions and registered ReaScripts by command ID. |
 | [`reaper-session-setup`](reaper-session-setup/SKILL.md) | Insert, name, color, and record-arm tracks to a requested layout (writes + registers a ReaScript, runs it via Web Remote). |
-| [`reaper-project-tidy`](reaper-project-tidy/SKILL.md) | Survey convention-aware cosmetic cleanup, review every proposal row, and apply only checked changes as one REAPER undo step. |
+| [`reaper-project-tidy`](reaper-project-tidy/SKILL.md) | Survey track names, order, colors and markers against the conventions, review every proposal row, and apply only checked changes as one REAPER undo step. |
 | [`reaper-studio-catalog`](reaper-studio-catalog/SKILL.md) | Answer questions about a REAPER Studio catalog (templates, scripts, audio plugins) through Ori's catalog lookups, citing entries and keeping observation time and uncertainty. Lookups only; nothing is applied, run or installed. |
 | [`reaper-sheet-fill`](reaper-sheet-fill/SKILL.md) | Run one fill of a Music Production Base's sheet with the single tool Ori gives the REAPER Assistant: every row first, then a failed row by itself, then stop. Ori only; it reads no project and writes no value. |
 

@@ -58,13 +58,26 @@ config tree. The runner wraps every run in an Undo block.
 
 ## Project Tidy
 
-The Reaper Song blueprint includes **Project Tidy**, a propose-first cosmetic
-cleanup workflow. Survey reads the authoritative open project through an
-audited no-undo inspector, applies workspace `conventions.md`, and writes a
-reviewable plan for only four verbs: color a track, rename a marker, rename a
-region, or delete an exact duplicate marker. Apply runs only checked rows in one
-REAPER undo step and persists applied/skipped/failed reports. Neither phase has
-an `.rpp` fallback or a vocabulary for sound-affecting edits.
+The Reaper Song blueprint includes **Project Tidy**, a propose-first cleanup
+workflow for track names, track order, track colors and markers. Survey reads
+the authoritative open project through an audited no-undo inspector, applies
+workspace `conventions.md`, and writes a reviewable proposal with one row per
+track. A track is placed by its own name, then its audio file names, then its
+instrument, and the row says which; a track that no word places is listed and
+left alone. Only a track with no name of its own, or a default one such as
+"Audio 3", gets a new name. No track changes group, and a group moves as one
+block. Markers and regions can be renamed, and an exact duplicate marker
+removed.
+
+Apply runs only checked rows in one REAPER undo step and persists
+applied/skipped/failed reports. A track renamed since the survey is skipped, and
+if the track order changed since then no track is moved. A project whose last
+group is not closed keeps its order, and the proposal says so. Neither phase has an
+`.rpp` fallback or a vocabulary for sound-affecting edits. `tidy.survey` and
+`tidy.apply_selection` answer the assistant with counts only: no track, file or
+instrument name reaches a model through them. Tidy needs version 3 of the Ori
+runner; the survey says so when REAPER still has an older one, and live-control
+setup updates it.
 
 Ori capability-scoped Codex tasks keep arbitrary localhost access disabled and
 call exact brokered `tidy.survey` / `tidy.apply_selection` operations. Portable
@@ -106,7 +119,7 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.15.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.16.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
@@ -348,10 +361,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.15.0` release artifact is 9,493,538 bytes with SHA-256
-`1f0b5c67c196552cd9c1edf62faf5a367824f0a9cfc295a3a304d4b1dddae02c`.
+The `v0.16.0` release artifact is 9,577,298 bytes with SHA-256
+`5c6fc626b71656e029bf14a3e3c383ef56549949b626e934be0a72cc3f44a9d8`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.15.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.16.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -360,10 +373,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.15.0
+make release-package VERSION=v0.16.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.15.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.16.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.
@@ -423,7 +436,7 @@ Ready-made agent skills live in [`skills/`](skills/):
 - [`reaper-session-setup`](skills/reaper-session-setup/SKILL.md) — "set up a
   session, name and arm my tracks."
 - [`reaper-project-tidy`](skills/reaper-project-tidy/SKILL.md) — survey
-  cosmetic track-color and marker cleanup, review every item, and apply only
+  track names, order, colors and markers, review every row, and apply only
   checked changes as one undo step.
 
 The same `SKILL.md` files work across Ori, Claude, and Codex; see

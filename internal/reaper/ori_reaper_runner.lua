@@ -30,8 +30,9 @@ local inbox_path   = ori_dir .. "/inbox.lua"
 local id_path      = ori_dir .. "/runner.id"
 local version_path = ori_dir .. "/runner.version"
 local status_path  = ori_dir .. "/last_status.txt"
--- Bumped whenever the read-only allowlist grows. 2: EnumInstalledFX (0.11.0).
-local runner_version = "2"
+-- Bumped whenever an allowlist grows. 2: EnumInstalledFX (0.11.0). 3: track
+-- names, files, instruments and order for Project Tidy (0.16.0).
+local runner_version = "3"
 
 -- This exact one-shot header selects the audited inspector path. Ordinary
 -- inbox scripts keep the historical mutation path below. The Go exchange
@@ -47,15 +48,21 @@ local read_only_apis = {
   EnumInstalledFX = true,
   EnumProjectMarkers3 = true,
   EnumProjects = true,
+  GetActiveTake = true,
   GetAppVersion = true,
+  GetMediaItemTake_Source = true,
+  GetMediaSourceFileName = true,
   GetMediaTrackInfo_Value = true,
   GetProjectName = true,
   GetProjectStateChangeCount = true,
   GetTrack = true,
   GetTrackGUID = true,
+  GetTrackMediaItem = true,
   GetTrackName = true,
   IsProjectDirty = true,
   TrackFX_GetCount = true,
+  TrackFX_GetFXName = true,
+  TrackFX_GetInstrument = true,
 }
 
 local tidy_applier_apis = {
@@ -68,10 +75,17 @@ local tidy_applier_apis = {
   GetMediaTrackInfo_Value = true,
   GetProjectName = true,
   GetProjectStateChangeCount = true,
+  GetSetMediaTrackInfo_String = true,
   GetTrack = true,
   GetTrackGUID = true,
+  GetTrackName = true,
+  IsTrackSelected = true,
+  PreventUIRefresh = true,
+  ReorderSelectedTracks = true,
   SetMediaTrackInfo_Value = true,
+  SetOnlyTrackSelected = true,
   SetProjectMarker3 = true,
+  SetTrackSelected = true,
 }
 
 local function audit_direct_apis(source, allowed)

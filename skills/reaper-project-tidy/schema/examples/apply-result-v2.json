@@ -1,12 +1,18 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "plan_id": "tidy-plan-001",
   "project_change_count_before": 44,
   "project_change_count_after": 47,
+  "order": { "status": "applied" },
   "items": [
     {
-      "id": "color-vocals",
-      "verb": "set_track_color",
+      "id": "tidy-vocals",
+      "verb": "tidy_track",
+      "status": "applied"
+    },
+    {
+      "id": "tidy-kick",
+      "verb": "tidy_track",
       "status": "applied"
     },
     {

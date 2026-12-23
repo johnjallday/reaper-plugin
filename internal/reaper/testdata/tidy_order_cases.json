@@ -1,0 +1,73 @@
+[
+  {
+    "name": "kinds in the standard's order, first come first within a kind",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 2, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true }
+    ],
+    "order": [1, 3, 2, 0]
+  },
+  {
+    "name": "an unplaced track keeps its slot",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": 0, "kind": 0, "ticked": false },
+      { "depth": 0, "kind": 1, "ticked": true }
+    ],
+    "order": [2, 1, 0]
+  },
+  {
+    "name": "an unticked track keeps its slot",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": 0, "kind": 2, "ticked": false },
+      { "depth": 0, "kind": 3, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true }
+    ],
+    "order": [3, 1, 2, 0]
+  },
+  {
+    "name": "a group moves as one block and is ordered inside",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 2, "ticked": true },
+      { "depth": -1, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 2, "ticked": true }
+    ],
+    "order": [1, 3, 2, 4, 0]
+  },
+  {
+    "name": "an unticked group keeps its slot while its tracks are ordered",
+    "rows": [
+      { "depth": 1, "kind": 5, "ticked": false },
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": -1, "kind": 2, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true }
+    ],
+    "order": [0, 2, 1, 3]
+  },
+  {
+    "name": "one track closes two groups",
+    "rows": [
+      { "depth": 0, "kind": 3, "ticked": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 2, "ticked": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": -2, "kind": 4, "ticked": true }
+    ],
+    "order": [1, 3, 5, 4, 2, 0]
+  },
+  {
+    "name": "nothing moves in a project that ends inside a group",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true }
+    ],
+    "order": [0, 1, 2]
+  }
+]

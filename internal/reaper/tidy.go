@@ -10,26 +10,35 @@ import (
 	"strings"
 )
 
-// TidySchemaVersion is the only inspected-state, edit-plan, and apply-result
-// schema version accepted by the v1 Project Tidy primitives.
-const TidySchemaVersion = 1
+// TidySchemaVersion is the inspected-state, edit-plan, and apply-result schema
+// version Project Tidy reads and writes. Version 2 (0.16.0) gives every track
+// one row with color, name and place. Proposals and reports that 0.15.0 saved
+// carry tidyLegacySchemaVersion; they are listed, never applied.
+const (
+	TidySchemaVersion       = 2
+	tidyLegacySchemaVersion = 1
+)
 
 const (
-	TidyVerbSetTrackColor = "set_track_color"
-	TidyVerbRenameMarker  = "rename_marker"
-	TidyVerbRenameRegion  = "rename_region"
-	TidyVerbDeleteMarker  = "delete_marker"
+	TidyVerbTidyTrack    = "tidy_track"
+	TidyVerbRenameMarker = "rename_marker"
+	TidyVerbRenameRegion = "rename_region"
+	TidyVerbDeleteMarker = "delete_marker"
 
 	TidyApplyStatusApplied = "applied"
 	TidyApplyStatusSkipped = "skipped"
 	TidyApplyStatusFailed  = "failed"
+	// TidyOrderStatusNone means the plan asked for no moves.
+	TidyOrderStatusNone = "none"
 
 	maxTidyStateBytes      = 4 << 20
-	maxTidyPlanBytes       = 1 << 20
+	maxTidyPlanBytes       = 2 << 20
 	maxTidyResultBytes     = 1 << 20
 	maxTidyTracks          = 2048
 	maxTidyMarkers         = 4096
-	maxTidyPlanItems       = 64
+	maxTidyPlanItems       = 1024
+	maxTidyTrackFiles      = 4
+	maxTidySourceNameBytes = 256
 	maxTidyNameBytes       = 512
 	maxTidyPathBytes       = 4096
 	maxTidyReasonBytes     = 1024
@@ -83,6 +92,11 @@ type TidyInspectedTrack struct {
 	FolderDepth int      `json:"folder_depth"`
 	ItemCount   int      `json:"item_count"`
 	FXCount     int      `json:"fx_count"`
+	// Files are the names, without folders, of up to maxTidyTrackFiles audio
+	// files on the track. Instrument is its first instrument as REAPER shows it.
+	// The proposal's reasons quote them; no survey or apply result does.
+	Files      []string `json:"files"`
+	Instrument string   `json:"instrument"`
 }
 
 type TidyInspectedMarker struct {
@@ -95,13 +109,14 @@ type TidyInspectedMarker struct {
 	Color            *TidyRGB `json:"color"`
 }
 
-// TidyEditPlan is the only mutation language Project Tidy v1 accepts. The
+// TidyEditPlan is the only mutation language Project Tidy accepts. The
 // inspected project change count is advisory stale-state evidence; every item
 // still carries and enforces its own stable target snapshot.
 type TidyEditPlan struct {
 	SchemaVersion    int                     `json:"schema_version"`
 	PlanID           string                  `json:"plan_id"`
 	InspectedProject TidyPlanProjectSnapshot `json:"inspected_project"`
+	TrackOrder       *TidyTrackOrder         `json:"track_order,omitempty"`
 	Items            []TidyPlanItem          `json:"items"`
 }
 
@@ -132,6 +147,9 @@ type TidyPlanPayload struct {
 	Color            *TidyRGB `json:"color,omitempty"`
 	NewName          *string  `json:"new_name,omitempty"`
 	SurvivorMarkerID *int     `json:"survivor_marker_id,omitempty"`
+	// Move marks a track whose place changes. The place itself is in
+	// TidyTrackOrder, because it depends on every other ticked track.
+	Move bool `json:"move,omitempty"`
 }
 
 // TidyApplyResult is apply_result.json. The mutation runner finalizes
@@ -142,7 +160,32 @@ type TidyApplyResult struct {
 	PlanID                   string                `json:"plan_id"`
 	ProjectChangeCountBefore int64                 `json:"project_change_count_before"`
 	ProjectChangeCountAfter  int64                 `json:"project_change_count_after"`
+	Order                    TidyApplyOrder        `json:"order"`
 	Items                    []TidyApplyResultItem `json:"items"`
+}
+
+// TidyApplyOrder says what happened to the track order as a whole: moves are
+// applied together or not at all.
+type TidyApplyOrder struct {
+	Status string `json:"status"`
+	Reason string `json:"reason,omitempty"`
+	Error  string `json:"error,omitempty"`
+}
+
+func (o TidyApplyOrder) validate() error {
+	valid := false
+	switch o.Status {
+	case TidyOrderStatusNone, TidyApplyStatusApplied:
+		valid = o.Reason == "" && o.Error == ""
+	case TidyApplyStatusSkipped:
+		valid = o.Error == "" && !invalidRequiredText(o.Reason, maxTidyResultTextBytes)
+	case TidyApplyStatusFailed:
+		valid = o.Reason == "" && !invalidRequiredText(o.Error, maxTidyResultTextBytes)
+	}
+	if !valid {
+		return ErrInvalidTidyResult
+	}
+	return nil
 }
 
 type TidyApplyResultItem struct {
@@ -191,8 +234,14 @@ func (s TidyInspectedState) Validate() error {
 			invalidOptionalText(track.Name, maxTidyNameBytes) ||
 			track.FolderDepth < -maxTidyFolderDepth || track.FolderDepth > maxTidyFolderDepth ||
 			track.ItemCount < 0 || track.ItemCount > maxTidyObjectCount ||
-			track.FXCount < 0 || track.FXCount > maxTidyObjectCount || !validOptionalTidyRGB(track.Color) {
+			track.FXCount < 0 || track.FXCount > maxTidyObjectCount || !validOptionalTidyRGB(track.Color) ||
+			len(track.Files) > maxTidyTrackFiles || invalidOptionalText(track.Instrument, maxTidySourceNameBytes) {
 			return ErrInvalidTidyState
+		}
+		for _, file := range track.Files {
+			if invalidRequiredText(file, maxTidySourceNameBytes) || strings.ContainsAny(file, `/\`) {
+				return ErrInvalidTidyState
+			}
 		}
 		if _, duplicate := trackGUIDs[track.GUID]; duplicate {
 			return ErrInvalidTidyState
@@ -228,7 +277,8 @@ func (p TidyEditPlan) Validate() error {
 		invalidRequiredText(p.InspectedProject.Name, maxTidyNameBytes) ||
 		invalidOptionalText(p.InspectedProject.Path, maxTidyPathBytes) ||
 		p.InspectedProject.ProjectChangeCount < 0 || p.InspectedProject.ProjectChangeCount > maxTidyChangeCount ||
-		len(p.Items) < 1 || len(p.Items) > maxTidyPlanItems {
+		len(p.Items) < 1 || len(p.Items) > maxTidyPlanItems ||
+		p.TrackOrder != nil && p.TrackOrder.validate() != nil {
 		return ErrInvalidTidyPlan
 	}
 
@@ -266,11 +316,18 @@ func (i TidyPlanItem) validateShape() error {
 		return target.SnapshotPositionSeconds == nil
 	}
 
+	if i.Verb != TidyVerbTidyTrack && payload.Move {
+		return ErrInvalidTidyPlan
+	}
 	switch i.Verb {
-	case TidyVerbSetTrackColor:
-		if !validTidyTrackGUID(target.TrackGUID) || target.MarkerID != nil || target.SnapshotName != nil ||
-			target.SnapshotPositionSeconds != nil || payload.Color == nil || !payload.Color.valid() ||
-			payload.NewName != nil || payload.SurvivorMarkerID != nil {
+	case TidyVerbTidyTrack:
+		if !validTidyTrackGUID(target.TrackGUID) || target.MarkerID != nil || target.SnapshotName == nil ||
+			invalidOptionalText(*target.SnapshotName, maxTidyNameBytes) || target.SnapshotPositionSeconds != nil ||
+			!validOptionalTidyRGB(payload.Color) || payload.SurvivorMarkerID != nil ||
+			payload.Color == nil && payload.NewName == nil && !payload.Move {
+			return ErrInvalidTidyPlan
+		}
+		if payload.NewName != nil && (invalidRequiredText(*payload.NewName, maxTidyNameBytes) || *payload.NewName == *target.SnapshotName) {
 			return ErrInvalidTidyPlan
 		}
 	case TidyVerbRenameMarker, TidyVerbRenameRegion:
@@ -293,7 +350,7 @@ func (i TidyPlanItem) validateShape() error {
 }
 
 func (i TidyPlanItem) mutationTargetKey() string {
-	if i.Verb == TidyVerbSetTrackColor {
+	if i.Verb == TidyVerbTidyTrack {
 		return "track:" + i.Target.TrackGUID
 	}
 	kind := "marker:"
@@ -307,7 +364,7 @@ func (r TidyApplyResult) Validate() error {
 	if r.SchemaVersion != TidySchemaVersion || !validTidyID(r.PlanID) ||
 		r.ProjectChangeCountBefore < 0 || r.ProjectChangeCountBefore > maxTidyChangeCount ||
 		r.ProjectChangeCountAfter < r.ProjectChangeCountBefore || r.ProjectChangeCountAfter > maxTidyChangeCount ||
-		len(r.Items) < 1 || len(r.Items) > maxTidyPlanItems {
+		len(r.Items) < 1 || len(r.Items) > maxTidyPlanItems || r.Order.validate() != nil {
 		return ErrInvalidTidyResult
 	}
 	ids := make(map[string]struct{}, len(r.Items))
@@ -345,7 +402,8 @@ func (r TidyApplyResult) Validate() error {
 // plan. Every selected plan item must produce one result in the same order,
 // with the same stable ID and verb; missing, injected, or reordered rows fail.
 func (r TidyApplyResult) ValidateAgainstPlan(plan TidyEditPlan) error {
-	if r.Validate() != nil || plan.Validate() != nil || r.PlanID != plan.PlanID || len(r.Items) != len(plan.Items) {
+	if r.Validate() != nil || plan.Validate() != nil || r.PlanID != plan.PlanID || len(r.Items) != len(plan.Items) ||
+		(plan.TrackOrder == nil) != (r.Order.Status == TidyOrderStatusNone) {
 		return ErrInvalidTidyResult
 	}
 	for index := range plan.Items {
@@ -391,7 +449,7 @@ func validOptionalTidyRGB(color *TidyRGB) bool {
 
 func validTidyVerb(verb string) bool {
 	switch verb {
-	case TidyVerbSetTrackColor, TidyVerbRenameMarker, TidyVerbRenameRegion, TidyVerbDeleteMarker:
+	case TidyVerbTidyTrack, TidyVerbRenameMarker, TidyVerbRenameRegion, TidyVerbDeleteMarker:
 		return true
 	default:
 		return false

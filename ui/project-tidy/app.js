@@ -4,7 +4,10 @@ import {
   canApply,
   normalizeProposal,
   proposalMessage,
+  readProposal,
+  reportSummary,
   toggleSelection,
+  trackPlaces,
 } from "./model.js";
 
 const sdk = createWorkspaceSurfaceSDK();
@@ -22,11 +25,15 @@ const nodes = {
   emptyMessage: document.querySelector("[data-empty-message]"),
   report: document.querySelector("[data-report]"),
   reportTitle: document.querySelector("[data-report-title]"),
+  reportSummary: document.querySelector("[data-report-summary]"),
   reportItems: document.querySelector("[data-report-items]"),
   undoNote: document.querySelector("[data-undo-note]"),
   outcome: document.querySelector("[data-outcome]"),
 };
 let proposal = normalizeProposal();
+let placeNodes = [];
+let shownStatus = "";
+let readFailed = false;
 let visible = true;
 let refreshing = false;
 let pollTimer = null;
@@ -37,28 +44,94 @@ function setOutcome(message, error = false) {
   nodes.outcome.classList.toggle("is-error", error);
 }
 
+function element(tag, className, text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
 function renderReport() {
   const report = proposal.lastReport;
   nodes.report.hidden = !report;
   nodes.reportItems.replaceChildren();
-  nodes.undoNote.textContent = report?.undoSummary || "";
   if (!report) return;
+  nodes.undoNote.textContent = report.undoSummary;
+  nodes.undoNote.hidden = !report.undoSummary;
   nodes.reportTitle.textContent = report.freshSurveyRecommended
     ? "Fresh survey needed"
     : `Tidy report · ${report.outcome.replaceAll("_", " ")}`;
-  const order = { failed: 0, skipped: 1, applied: 2 };
-  [...report.items]
-    .sort((left, right) => order[left.status] - order[right.status])
-    .forEach((item) => {
-      const row = document.createElement("article");
-      row.className = `report-item is-${item.status}`;
-      const status = document.createElement("strong");
-      status.textContent = item.status;
-      const copy = document.createElement("span");
-      copy.textContent = item.detail ? `${item.id} — ${item.detail}` : item.id;
-      row.append(status, copy);
-      nodes.reportItems.append(row);
+  nodes.reportSummary.textContent = reportSummary(report);
+  for (const item of report.items) {
+    const row = element("article", `report-item is-${item.status}`);
+    row.append(
+      element("strong", "", item.status),
+      element("span", "", `${item.name} — ${item.detail}`),
+    );
+    nodes.reportItems.append(row);
+  }
+  if (report.notListed)
+    nodes.reportItems.append(
+      element("p", "report-more", `${report.notListed} more not listed.`),
+    );
+}
+
+function swatch(color) {
+  const node = element("span", color ? "swatch" : "swatch is-none");
+  node.setAttribute("role", "img");
+  node.setAttribute(
+    "aria-label",
+    color ? `color ${color.join(", ")}` : "no color",
+  );
+  if (color) node.style.backgroundColor = `rgb(${color.join(", ")})`;
+  return node;
+}
+
+function nameNode(item) {
+  const line = element("span", "row-name");
+  line.style.setProperty("--level", String(Math.min(item.level || 0, 6)));
+  if (item.label) line.append(element("span", "row-label", item.label));
+  line.append(
+    element("span", item.name ? "" : "row-blank", item.name || "(no name)"),
+  );
+  if (item.removed) line.append(element("span", "row-new", "→ removed"));
+  else if (item.newName)
+    line.append(element("span", "row-new", `→ ${item.newName}`));
+  return line;
+}
+
+function colorNode(item) {
+  const cell = element("span", "row-color");
+  if (!item.track) return cell;
+  cell.append(swatch(item.color));
+  if (item.newColor)
+    cell.append(element("span", "row-arrow", "→"), swatch(item.newColor));
+  return cell;
+}
+
+function rowNode(item) {
+  const row = element(item.selectable ? "label" : "div", "proposal-item");
+  const mark = document.createElement(item.selectable ? "input" : "span");
+  if (item.selectable) {
+    mark.type = "checkbox";
+    mark.checked = proposal.selected.has(item.number);
+    mark.addEventListener("change", () => {
+      proposal = toggleSelection(proposal, item.number, mark.checked);
+      renderSelection();
     });
+  } else {
+    row.classList.add("is-fixed");
+  }
+  const place = element("span", "row-place");
+  placeNodes.push(place);
+  row.append(
+    mark,
+    place,
+    nameNode(item),
+    colorNode(item),
+    element("small", "proposal-reason", item.reason),
+  );
+  return row;
 }
 
 function render() {
@@ -72,48 +145,44 @@ function render() {
   nodes.emptyMessage.textContent = proposalMessage(proposal);
   nodes.conventions.hidden = !proposal.conventionsNote;
   nodes.conventions.textContent = proposal.conventionsNote;
-  nodes.items.replaceChildren();
-  if (open) {
-    for (const item of proposal.items) {
-      const label = document.createElement("label");
-      label.className = "proposal-item";
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.checked = proposal.selected.has(item.id);
-      input.setAttribute("aria-label", `Select ${item.line}`);
-      input.addEventListener("change", () => {
-        proposal = toggleSelection(proposal, item.id, input.checked);
-        renderSelection();
-      });
-      const copy = document.createElement("span");
-      const line = document.createElement("span");
-      line.className = "proposal-line";
-      line.textContent = item.line;
-      const reason = document.createElement("small");
-      reason.className = "proposal-reason";
-      reason.textContent = item.reason;
-      copy.append(line, reason);
-      label.append(input, copy);
-      nodes.items.append(label);
-    }
-  }
+  placeNodes = [];
+  nodes.items.replaceChildren(...(open ? proposal.rows.map(rowNode) : []));
   renderSelection();
   renderReport();
 }
 
 function renderSelection() {
-  const selected = proposal.selected?.size || 0;
-  nodes.count.textContent = `${selected} selected`;
+  nodes.count.textContent = `${proposal.selected.size} of ${proposal.selectable} selected`;
   nodes.apply.disabled = !canApply(proposal);
+  if (!proposal.open) return;
+  trackPlaces(proposal).forEach((place, index) => {
+    if (!place) return;
+    const moves = place.before !== place.after;
+    placeNodes[index].textContent = moves
+      ? `${place.before} → ${place.after}`
+      : `${place.before}`;
+    placeNodes[index].classList.toggle("is-moved", moves);
+  });
 }
 
+// The poll asks only for the status. Reading the proposal again would tick
+// every row the person has just left out.
 async function refresh() {
   if (!visible || refreshing) return;
   refreshing = true;
   try {
-    proposal = normalizeProposal(await sdk.invoke("tidy.proposal.read", {}));
-    render();
+    const status = JSON.stringify(await sdk.invoke("tidy.status", {}));
+    if (status !== shownStatus) {
+      proposal = await readProposal((input) =>
+        sdk.invoke("tidy.proposal.read", input),
+      );
+      render();
+      shownStatus = status;
+    }
+    if (readFailed) setOutcome("");
+    readFailed = false;
   } catch (error) {
+    readFailed = true;
     setOutcome(error.message || "Proposal unavailable.", true);
   } finally {
     refreshing = false;
@@ -143,7 +212,7 @@ nodes.survey?.addEventListener(
 nodes.apply?.addEventListener("click", () => {
   const variables = applyVariables(proposal);
   if (variables)
-    void createTask("apply", variables, "Starting the approved cosmetic pass…");
+    void createTask("apply", variables, "Starting the approved pass…");
 });
 nodes.dismiss?.addEventListener("click", async () => {
   if (!proposal.open) return;

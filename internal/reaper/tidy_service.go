@@ -2,6 +2,7 @@ package reaper
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -9,8 +10,22 @@ import (
 	"time"
 )
 
+const (
+	// TidyStateOutdated is an open proposal that an earlier version saved.
+	TidyStateOutdated = "outdated"
+
+	// Ori carries at most 256 rows and 64 KiB in one message to the panel, so a
+	// proposal is read in pages. The rest of the message is the report.
+	maxTidyPageRows    = 200
+	maxTidyPageBytes   = 36 << 10
+	maxTidyReportRows  = 100
+	maxTidyReportBytes = 14 << 10
+	maxTidyDetailRunes = 300
+)
+
 type TidyProposalReadInput struct {
 	ProposalID string `json:"proposal_id,omitempty"`
+	Offset     int    `json:"offset,omitempty"`
 }
 
 type TidyProposalActionInput struct {
@@ -34,19 +49,51 @@ type TidyProposalView struct {
 	AlreadyTidy     bool                 `json:"already_tidy"`
 	CreatedAt       string               `json:"created_at,omitempty"`
 	ConventionsNote string               `json:"conventions_note,omitempty"`
-	Items           []TidyProposalLine   `json:"items"`
+	UnplacedCount   int                  `json:"unplaced_count"`
+	TotalRows       int                  `json:"total_rows"`
+	Offset          int                  `json:"offset"`
+	Rows            []TidyRowView        `json:"rows"`
 	LastReport      *TidyApplyReportView `json:"last_report,omitempty"`
 }
 
+// TidyRowView is one proposal row as the panel gets it. It has no track
+// identity: the panel picks rows, and the service knows which tracks they are.
+type TidyRowView struct {
+	Selectable bool     `json:"selectable"`
+	Type       string   `json:"type"`
+	Label      string   `json:"label,omitempty"`
+	Name       string   `json:"name"`
+	NewName    string   `json:"new_name,omitempty"`
+	Removed    bool     `json:"removed,omitempty"`
+	Color      *TidyRGB `json:"color,omitempty"`
+	NewColor   *TidyRGB `json:"new_color,omitempty"`
+	Depth      int      `json:"depth"`
+	Kind       string   `json:"kind,omitempty"`
+	KindOrder  int      `json:"kind_order"`
+	Reason     string   `json:"reason"`
+}
+
+// TidyApplyReportView counts every row and lists the ones that were not
+// applied. NotListed is how many of those did not fit.
 type TidyApplyReportView struct {
-	ProposalID               string                `json:"proposal_id"`
-	Outcome                  string                `json:"outcome"`
-	CreatedAt                string                `json:"created_at"`
-	ProjectChangeCountBefore int64                 `json:"project_change_count_before"`
-	ProjectChangeCountAfter  int64                 `json:"project_change_count_after"`
-	Items                    []TidyApplyResultItem `json:"items"`
-	FreshSurveyRecommended   bool                  `json:"fresh_survey_recommended"`
-	UndoSummary              string                `json:"undo_summary"`
+	ProposalID             string              `json:"proposal_id"`
+	Outcome                string              `json:"outcome"`
+	CreatedAt              string              `json:"created_at"`
+	AppliedCount           int                 `json:"applied_count"`
+	SkippedCount           int                 `json:"skipped_count"`
+	FailedCount            int                 `json:"failed_count"`
+	OrderStatus            string              `json:"order_status"`
+	OrderDetail            string              `json:"order_detail,omitempty"`
+	Items                  []TidyReportRowView `json:"items"`
+	NotListed              int                 `json:"not_listed"`
+	FreshSurveyRecommended bool                `json:"fresh_survey_recommended"`
+	UndoSummary            string              `json:"undo_summary"`
+}
+
+type TidyReportRowView struct {
+	Name   string `json:"name"`
+	Status string `json:"status"`
+	Detail string `json:"detail"`
 }
 
 func (s *Service) TidyStation(ctx context.Context, host HostContext) StationResult {
@@ -62,21 +109,24 @@ func (s *Service) TidyStation(ctx context.Context, host HostContext) StationResu
 	case TidyProposalStatusOpen:
 		live.Value = "1 proposal"
 		live.Description = "A tidy-up proposal is ready to review."
+	case TidyStateOutdated:
+		live.Value = "Fresh survey needed"
+		live.Description = "The open proposal is from an earlier version."
 	case TidyProposalStatusAlreadyTidy:
 		live.Value = "Project tidy"
-		live.Description = "The latest survey found no supported cosmetic changes."
+		live.Description = "The latest survey found nothing to change."
 	case TidyProposalStatusApplied:
 		live.Value = "Tidy complete"
 		live.Description = "The latest approved tidy plan has been applied."
 	case TidyProposalStatusApplySkipped:
 		live.Value = "Fresh survey needed"
-		live.Description = "Every selected item was stale and skipped."
+		live.Description = "No selected row was changed."
 	case TidyProposalStatusApplyFailed:
 		live.Value = "Review tidy report"
 		live.Description = "The latest tidy apply reported failures."
 	default:
 		live.Value = "Ready"
-		live.Description = "Survey this project for cosmetic cleanup."
+		live.Description = "Survey this project for track names, order, colors and markers."
 	}
 	return live
 }
@@ -97,9 +147,9 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 		return TidySurfaceStatus{State: "none"}, nil
 	}
 	status := TidySurfaceStatus{
-		State: latest.Record.Status, ProposalID: latest.Record.ProposalID,
-		HasOpenProposal: latest.Record.Status == TidyProposalStatusOpen,
-		ItemCount:       len(latest.Record.Items), AlreadyTidy: latest.Record.AlreadyTidy,
+		State: tidySurfaceState(latest.Record), ProposalID: latest.Record.ProposalID,
+		HasOpenProposal: tidySurfaceState(latest.Record) == TidyProposalStatusOpen,
+		ItemCount:       latest.Record.itemCount(), AlreadyTidy: latest.Record.AlreadyTidy,
 		UpdatedAt: latest.Record.CreatedAt.UTC().Format(time.RFC3339Nano),
 	}
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
@@ -110,8 +160,15 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	return status, nil
 }
 
+func tidySurfaceState(record TidyProposalRecord) string {
+	if record.Outdated() {
+		return TidyStateOutdated
+	}
+	return record.Status
+}
+
 func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput) (TidyProposalView, error) {
-	if s == nil {
+	if s == nil || input.Offset < 0 || input.Offset > maxTidyPlanItems {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
 	}
 	store, err := tidyStoreForHost(host)
@@ -123,7 +180,7 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 		var found bool
 		stored, found, err = store.LatestProposal()
 		if err == nil && !found {
-			return TidyProposalView{State: "none", Items: []TidyProposalLine{}}, nil
+			return TidyProposalView{State: "none", Rows: []TidyRowView{}}, nil
 		}
 	} else {
 		if !validTidyID(input.ProposalID) {
@@ -134,33 +191,109 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 	if err != nil {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
 	}
+	state := tidySurfaceState(stored.Record)
 	view := TidyProposalView{
-		ProposalID: stored.Record.ProposalID, State: stored.Record.Status,
-		HasOpenProposal: stored.Record.Status == TidyProposalStatusOpen,
+		ProposalID: stored.Record.ProposalID, State: state,
+		HasOpenProposal: state == TidyProposalStatusOpen,
 		AlreadyTidy:     stored.Record.AlreadyTidy,
 		CreatedAt:       stored.Record.CreatedAt.UTC().Format(time.RFC3339Nano),
 		ConventionsNote: stored.Record.ConventionsNote,
-		Items:           append([]TidyProposalLine(nil), stored.Record.Items...),
+		UnplacedCount:   stored.Record.UnplacedCount,
+		TotalRows:       len(stored.Record.Rows), Offset: input.Offset,
+		Rows: tidyRowPage(stored.Record.Rows, input.Offset),
+	}
+	if input.Offset > 0 {
+		// The first page already carried the report.
+		return view, nil
 	}
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
 	} else if reportFound {
-		projection := tidyApplyReportProjection(report)
+		var rows []TidyProposalRow
+		if proposal, err := store.ReadProposal(report.Record.ProposalID); err == nil {
+			rows = proposal.Record.Rows
+		}
+		projection := tidyApplyReportProjection(report.Record, rows)
 		view.LastReport = &projection
 	}
 	return view, nil
 }
 
-func tidyApplyReportProjection(report TidyStoredApplyReport) TidyApplyReportView {
-	return TidyApplyReportView{
-		ProposalID: report.Record.ProposalID, Outcome: report.Record.Outcome,
-		CreatedAt:                report.Record.CreatedAt.UTC().Format(time.RFC3339Nano),
-		ProjectChangeCountBefore: report.Record.ProjectChangeCountBefore,
-		ProjectChangeCountAfter:  report.Record.ProjectChangeCountAfter,
-		Items:                    append([]TidyApplyResultItem(nil), report.Record.Items...),
-		FreshSurveyRecommended:   report.Record.Outcome == TidyReportOutcomeFullySkipped,
-		UndoSummary:              TidyUndoSentence,
+func tidyRowPage(rows []TidyProposalRow, offset int) []TidyRowView {
+	page := []TidyRowView{}
+	size := 0
+	for _, row := range rows[min(offset, len(rows)):] {
+		view := TidyRowView{
+			Selectable: row.ItemID != "", Type: row.Type, Label: row.Label, Name: row.Name, NewName: row.NewName,
+			Removed: row.Removed, Color: row.Color, NewColor: row.NewColor, Depth: row.Depth,
+			Kind: tidyKindLabels[row.Kind], KindOrder: row.KindOrder, Reason: row.Reason,
+		}
+		size += tidyEncodedSize(view)
+		if len(page) == maxTidyPageRows || len(page) > 0 && size > maxTidyPageBytes {
+			break
+		}
+		page = append(page, view)
 	}
+	return page
+}
+
+// tidyEncodedSize is the length of a value in JSON as the panel's message
+// carries it. Go writes "<" and "&" as six bytes, so it is never too low.
+func tidyEncodedSize(value any) int {
+	data, err := json.Marshal(value)
+	if err != nil {
+		return maxTidyPageBytes
+	}
+	return len(data) + 1
+}
+
+func tidyApplyReportProjection(record TidyApplyReportRecord, rows []TidyProposalRow) TidyApplyReportView {
+	view := TidyApplyReportView{
+		ProposalID: record.ProposalID, Outcome: record.Outcome,
+		CreatedAt:              record.CreatedAt.UTC().Format(time.RFC3339Nano),
+		OrderStatus:            TidyOrderStatusNone,
+		Items:                  []TidyReportRowView{},
+		FreshSurveyRecommended: record.Outcome == TidyReportOutcomeFullySkipped,
+		UndoSummary:            tidyUndoSummary(record.ProjectChangeCountBefore, record.ProjectChangeCountAfter),
+	}
+	view.AppliedCount, view.SkippedCount, view.FailedCount = tidyResultCounts(record.Items)
+	if record.Order != nil {
+		view.OrderStatus = record.Order.Status
+		view.OrderDetail = shortTidyDetail(record.Order.Reason + record.Order.Error)
+	}
+	names := make(map[string]string, len(rows))
+	for _, row := range rows {
+		names[row.ItemID] = row.title()
+	}
+	size := 0
+	for _, status := range []string{TidyApplyStatusFailed, TidyApplyStatusSkipped} {
+		for _, item := range record.Items {
+			if item.Status != status {
+				continue
+			}
+			name := names[item.ID]
+			if name == "" {
+				name = item.ID
+			}
+			row := TidyReportRowView{Name: name, Status: status, Detail: shortTidyDetail(item.Reason + item.Error)}
+			size += tidyEncodedSize(row)
+			if len(view.Items) == maxTidyReportRows || size > maxTidyReportBytes {
+				view.NotListed++
+				continue
+			}
+			view.Items = append(view.Items, row)
+		}
+	}
+	return view
+}
+
+// shortTidyDetail keeps one long REAPER error from filling the whole message.
+func shortTidyDetail(detail string) string {
+	runes := []rune(detail)
+	if len(runes) <= maxTidyDetailRunes {
+		return detail
+	}
+	return string(runes[:maxTidyDetailRunes]) + "…"
 }
 
 func (s *Service) DismissTidyProposal(host HostContext, input TidyProposalActionInput) (OperationResult, error) {

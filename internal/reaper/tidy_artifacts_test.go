@@ -88,7 +88,7 @@ func TestTidyArtifactStorePersistsAlreadyTidyAndDismissedLifecycle(t *testing.T)
 		t.Fatalf("dismissed = %+v, %v", dismissed, err)
 	}
 
-	already := TidySurveyProposal{ProposalID: "survey-tidy", AlreadyTidy: true, Lines: []TidyProposalLine{}}
+	already := TidySurveyProposal{ProposalID: "survey-tidy", AlreadyTidy: true}
 	stored, err := store.WriteProposal(already, created.Add(time.Minute))
 	if err != nil {
 		t.Fatal(err)

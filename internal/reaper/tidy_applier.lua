@@ -1,13 +1,15 @@
 -- ori-runner-mode: tidy-applier-v1
--- Canonical REAPER Project Tidy v1 applier. This chunk performs bounded JSON
+-- Canonical REAPER Project Tidy applier. This chunk performs bounded JSON
 -- parsing, whole-plan validation, and every stale-target check before returning
--- the two-phase execution contract consumed by the trusted runner.
+-- the two-phase execution contract consumed by the trusted runner. It needs
+-- runner version 3.
 
-local SCHEMA_VERSION = 1
-local MAX_PLAN_BYTES = 1024 * 1024
+local SCHEMA_VERSION = 2
+local MAX_PLAN_BYTES = 2 * 1024 * 1024
 local MAX_RESULT_BYTES = 1024 * 1024
-local MAX_ITEMS = 64
+local MAX_ITEMS = 1024
 local MAX_TRACKS = 2048
+local MAX_FOLDER_DEPTH = 128
 local MAX_MARKERS = 4096
 local MAX_ID_BYTES = 64
 local MAX_NAME_BYTES = 512
@@ -18,11 +20,11 @@ local MAX_MARKER_ID = 2147483647
 local MAX_CHANGE_COUNT = 9007199254740991
 local MAX_POSITION_SECONDS = 315576000
 local MAX_JSON_DEPTH = 32
-local MAX_JSON_TOKENS = 20000
+local MAX_JSON_TOKENS = 60000
 local CUSTOM_COLOR_FLAG = 0x1000000
 
 local VERBS = {
-  set_track_color = true,
+  tidy_track = true,
   rename_marker = true,
   rename_region = true,
   delete_marker = true,
@@ -329,10 +331,100 @@ local function valid_rgb(value)
   }
 end
 
+-- Folder depths read as a tree: a positive depth opens a group, a negative one
+-- closes that many after the track. Returns the parent of every track.
+local function group_parents(list)
+  local parents, stack = {}, {}
+  for _, entry in ipairs(list) do
+    parents[entry.guid] = stack[#stack] or ""
+    if entry.folder_depth > 0 then
+      stack[#stack + 1] = entry.guid
+    else
+      for _ = 1, math.min(-entry.folder_depth, #stack) do stack[#stack] = nil end
+    end
+  end
+  return parents, #stack == 0
+end
+
+local function valid_guid_list(value, maximum, known, label)
+  if not is_array(value) or #value > maximum then fail(label .. " is invalid") end
+  local list, seen = {}, {}
+  for index, raw in ipairs(value) do
+    local guid = valid_guid(raw)
+    if seen[guid] or not known[guid] then fail(label .. " has an unknown or repeated track") end
+    seen[guid] = true
+    list[index] = guid
+  end
+  return list
+end
+
+local function valid_track_order(value)
+  exact_object(value, {"current", "proposed", "movable"}, "track order")
+  if not is_array(value.current) or #value.current < 1 or #value.current > MAX_TRACKS then
+    fail("current track order is invalid")
+  end
+  local order, known = {current = {}}, {}
+  for index, raw in ipairs(value.current) do
+    exact_object(raw, {"guid", "folder_depth"}, "current track")
+    local guid = valid_guid(raw.guid)
+    if known[guid] then fail("current track order repeats a track") end
+    known[guid] = true
+    order.current[index] = {
+      guid = guid, folder_depth = valid_integer(raw.folder_depth, -MAX_FOLDER_DEPTH, MAX_FOLDER_DEPTH, "folder depth"),
+    }
+  end
+  order.proposed = valid_guid_list(value.proposed, MAX_TRACKS, known, "proposed track order")
+  order.movable = valid_guid_list(value.movable, MAX_TRACKS, known, "movable tracks")
+  if #order.proposed ~= #order.current then fail("proposed track order is incomplete") end
+
+  local closed
+  order.parents, closed = group_parents(order.current)
+  if not closed then fail("the last group is not closed, so no track can be moved") end
+  -- Every group must be one block in the proposed order: a track's parent is
+  -- the group that is open when the track is listed.
+  local remaining, open_groups = {}, {}
+  for _, entry in ipairs(order.current) do
+    local parent = order.parents[entry.guid]
+    remaining[parent] = (remaining[parent] or 0) + 1
+  end
+  for _, guid in ipairs(order.proposed) do
+    while #open_groups > 0 and remaining[open_groups[#open_groups]] == 0 do open_groups[#open_groups] = nil end
+    local parent = order.parents[guid]
+    if (open_groups[#open_groups] or "") ~= parent then fail("proposed track order would change a group") end
+    remaining[parent] = remaining[parent] - 1
+    if remaining[guid] then open_groups[#open_groups + 1] = guid end
+  end
+  return order
+end
+
+-- The Go service leaves out a payload field that does not change.
+local function valid_track_payload(value, snapshot_name, label)
+  if not is_object(value) then fail(label .. " payload must be an object") end
+  local payload = {}
+  for key, raw in pairs(value) do
+    if key == "color" then
+      payload.color = valid_rgb(raw)
+    elseif key == "new_name" then
+      payload.new_name = valid_text(raw, MAX_NAME_BYTES, true, label .. " new name")
+      if payload.new_name == snapshot_name then fail(label .. " rename is a no-op") end
+    elseif key == "move" and raw == true then
+      payload.move = true
+    else
+      fail(label .. " payload has unknown field " .. tostring(key))
+    end
+  end
+  if next(payload) == nil then fail(label .. " payload changes nothing") end
+  return payload
+end
+
 local function validate_plan(value)
-  exact_object(value, {"schema_version", "plan_id", "inspected_project", "items"}, "plan")
+  if not is_object(value) then fail("plan must be an object") end
+  local fields = {"schema_version", "plan_id", "inspected_project", "items"}
+  if value.track_order ~= nil then fields[#fields + 1] = "track_order" end
+  exact_object(value, fields, "plan")
   if value.schema_version ~= SCHEMA_VERSION then fail("unsupported schema version") end
   local plan = {schema_version = SCHEMA_VERSION, plan_id = valid_stable_id(value.plan_id, "plan ID")}
+  if value.track_order ~= nil then plan.track_order = valid_track_order(value.track_order) end
 
   exact_object(value.inspected_project, {"name", "path", "project_change_count"}, "inspected project")
   plan.inspected_project = {
@@ -358,11 +450,13 @@ local function validate_plan(value)
     item_ids[item.id] = true
     if not VERBS[item.verb] then fail("unknown verb " .. item.verb) end
 
-    if item.verb == "set_track_color" then
-      exact_object(raw.target, {"track_guid"}, label .. " target")
-      exact_object(raw.payload, {"color"}, label .. " payload")
-      item.target = {track_guid = valid_guid(raw.target.track_guid)}
-      item.payload = {color = valid_rgb(raw.payload.color)}
+    if item.verb == "tidy_track" then
+      exact_object(raw.target, {"track_guid", "snapshot_name"}, label .. " target")
+      item.target = {
+        track_guid = valid_guid(raw.target.track_guid),
+        snapshot_name = valid_text(raw.target.snapshot_name, MAX_NAME_BYTES, false, label .. " snapshot name"),
+      }
+      item.payload = valid_track_payload(raw.payload, item.target.snapshot_name, label)
       item.mutation_key = "track:" .. item.target.track_guid
     elseif item.verb == "rename_marker" or item.verb == "rename_region" then
       exact_object(raw.target, {"marker_id", "snapshot_name"}, label .. " target")
@@ -414,14 +508,29 @@ if project_name ~= plan.inspected_project.name or (project_path or "") ~= plan.i
 end
 local before_count = valid_integer(reaper.GetProjectStateChangeCount(project), 0, MAX_CHANGE_COUNT, "project change count")
 
+-- The live track list, front to back.
+local function read_tracks()
+  local list = {}
+  local track_count = valid_integer(reaper.CountTracks(project), 0, MAX_TRACKS, "track count")
+  for index = 0, track_count - 1 do
+    local track = reaper.GetTrack(project, index)
+    if not track then fail("track disappeared") end
+    local ok, name = reaper.GetTrackName(track, "")
+    -- REAPER shows a track that has no name as "Track" and its number.
+    if not ok or name == "Track " .. tostring(index + 1) then name = "" end
+    list[index + 1] = {
+      track = track, guid = valid_guid(reaper.GetTrackGUID(track)), name = name,
+      folder_depth = math.floor(reaper.GetMediaTrackInfo_Value(track, "I_FOLDERDEPTH")),
+    }
+  end
+  return list
+end
+
+local live_tracks = read_tracks()
 local tracks = {}
-local track_count = valid_integer(reaper.CountTracks(project), 0, MAX_TRACKS, "track count")
-for index = 0, track_count - 1 do
-  local track = reaper.GetTrack(project, index)
-  if not track then fail("track disappeared during preparation") end
-  local guid = valid_guid(reaper.GetTrackGUID(track))
-  if tracks[guid] then fail("duplicate live track GUID") end
-  tracks[guid] = track
+for _, entry in ipairs(live_tracks) do
+  if tracks[entry.guid] then fail("duplicate live track GUID") end
+  tracks[entry.guid] = entry
 end
 
 local markers = {}
@@ -453,17 +562,62 @@ local function pending(item, operation)
   has_mutations = true
 end
 
+-- Moves are one decision: the proposed order was worked out for one track list,
+-- so it is applied whole or not at all.
+local order = {status = "none"}
+local stale_tracks = {}
 for _, item in ipairs(plan.items) do
-  if item.verb == "set_track_color" then
-    local track = tracks[item.target.track_guid]
-    if not track then
-      skipped(item, "track GUID no longer exists")
-    else
-      local color = item.payload.color
-      local native = reaper.ColorToNative(color.red, color.green, color.blue) | CUSTOM_COLOR_FLAG
+  if item.verb == "tidy_track" then
+    local live = tracks[item.target.track_guid]
+    if not live or live.name ~= item.target.snapshot_name then stale_tracks[item.target.track_guid] = true end
+  end
+end
+if plan.track_order then
+  order.status = "pending"
+  local same = #live_tracks == #plan.track_order.current
+  for index, entry in ipairs(plan.track_order.current) do
+    local live = live_tracks[index]
+    same = same and live ~= nil and live.guid == entry.guid and live.folder_depth == entry.folder_depth
+  end
+  if not same then
+    order.status, order.reason = "skipped", "The track order or a group changed since the proposal"
+  else
+    for _, guid in ipairs(plan.track_order.movable) do
+      if stale_tracks[guid] then
+        order.status, order.reason = "skipped", "A track to move was renamed since the proposal"
+      end
+    end
+  end
+  if order.status == "pending" then has_mutations = true end
+end
+
+for _, item in ipairs(plan.items) do
+  if item.verb == "tidy_track" then
+    local live = tracks[item.target.track_guid]
+    local payload = item.payload
+    if not live then
+      skipped(item, "The track is no longer in the project")
+    elseif stale_tracks[item.target.track_guid] then
+      skipped(item, "The track was renamed since the proposal")
+    elseif payload.color or payload.new_name then
+      local native = payload.color and
+        (reaper.ColorToNative(payload.color.red, payload.color.green, payload.color.blue) | CUSTOM_COLOR_FLAG)
       pending(item, function()
-        return reaper.SetMediaTrackInfo_Value(track, "I_CUSTOMCOLOR", native)
+        if native and not reaper.SetMediaTrackInfo_Value(live.track, "I_CUSTOMCOLOR", native) then return false end
+        if payload.new_name then
+          return (reaper.GetSetMediaTrackInfo_String(live.track, "P_NAME", payload.new_name, true))
+        end
+        return true
       end)
+      prepared[#prepared].moves = payload.move
+    elseif order.status == "skipped" then
+      skipped(item, order.reason)
+    elseif order.status == "pending" then
+      -- Settled by the move itself.
+      prepared[#prepared + 1] = {id = item.id, verb = item.verb, status = "pending", moves = true}
+    else
+      -- Its place was its only change, and the rows left out keep it there.
+      skipped(item, "Nothing to move with the rows that were ticked")
     end
   elseif item.verb == "rename_marker" or item.verb == "rename_region" then
     local is_region = item.verb == "rename_region"
@@ -503,9 +657,63 @@ for _, item in ipairs(plan.items) do
   end
 end
 
+-- Moves the children of one group, front to back, each to just before the
+-- sibling that holds its place. Nothing is ever dropped at the open end of a
+-- group, so REAPER keeps every group as it is (see the track-order spike).
+local function move_children(siblings, wanted)
+  for position = 1, #wanted - 1 do
+    if siblings[position] ~= wanted[position] then
+      reaper.SetOnlyTrackSelected(tracks[wanted[position]].track)
+      local before = reaper.GetMediaTrackInfo_Value(tracks[siblings[position]].track, "IP_TRACKNUMBER") - 1
+      if not reaper.ReorderSelectedTracks(math.floor(before), 0) then error("REAPER refused to move a track", 0) end
+      for index = position, #siblings do
+        if siblings[index] == wanted[position] then table.remove(siblings, index); break end
+      end
+      table.insert(siblings, position, wanted[position])
+    end
+  end
+end
+
+local function move_tracks()
+  local parents = plan.track_order.parents
+  local siblings, wanted, groups = {}, {}, {}
+  for _, entry in ipairs(plan.track_order.current) do
+    local parent = parents[entry.guid]
+    if not siblings[parent] then siblings[parent], wanted[parent] = {}, {}; groups[#groups + 1] = parent end
+    table.insert(siblings[parent], entry.guid)
+  end
+  for _, guid in ipairs(plan.track_order.proposed) do table.insert(wanted[parents[guid]], guid) end
+  for _, group in ipairs(groups) do move_children(siblings[group], wanted[group]) end
+
+  local moved = read_tracks()
+  local moved_parents = group_parents(moved)
+  for index, guid in ipairs(plan.track_order.proposed) do
+    if not moved[index] or moved[index].guid ~= guid or moved_parents[guid] ~= parents[guid] then
+      error("the tracks did not end up in the proposed order", 0)
+    end
+  end
+end
+
+local function apply_order()
+  local selected = {}
+  for _, entry in ipairs(live_tracks) do selected[entry.guid] = reaper.IsTrackSelected(entry.track) end
+  reaper.PreventUIRefresh(1)
+  local ok, move_error = pcall(move_tracks)
+  local restored, restore_error = pcall(function()
+    for _, entry in ipairs(live_tracks) do reaper.SetTrackSelected(entry.track, selected[entry.guid]) end
+  end)
+  reaper.PreventUIRefresh(-1)
+  if ok and restored then
+    order.status = "applied"
+  else
+    order.status = "failed"
+    order.error = tostring(not ok and move_error or restore_error)
+  end
+end
+
 local function apply()
   for _, item in ipairs(prepared) do
-    if item.status == "pending" then
+    if item.status == "pending" and item.operation then
       local ok, result = pcall(item.operation)
       item.operation = nil
       if ok and result ~= false then
@@ -513,6 +721,16 @@ local function apply()
       else
         item.status = "failed"
         item.error = tostring(ok and "REAPER API refused the change" or result)
+      end
+    end
+  end
+  if order.status == "pending" then apply_order() end
+  for _, item in ipairs(prepared) do
+    if item.moves and (item.status == "pending" or item.status == "applied") then
+      if order.status == "failed" then
+        item.status, item.error = "failed", order.error
+      elseif item.status == "pending" then
+        item.status = "applied"
       end
     end
   end
@@ -556,14 +774,22 @@ local function finalize(after_count, fatal_error)
         item.error = result_text(fatal_error, "tidy apply failed")
       end
     end
+    if order.status == "pending" then order.status, order.error = "failed", fatal_error end
   end
+  if order.status == "pending" then fail("apply result contains a pending order") end
 
   local parts = {
-    '{"schema_version":1,"plan_id":', json_string(plan.plan_id),
+    '{"schema_version":', tostring(SCHEMA_VERSION), ',"plan_id":', json_string(plan.plan_id),
     ',"project_change_count_before":', tostring(before_count),
     ',"project_change_count_after":', tostring(after_count),
-    ',"items":[',
+    ',"order":{"status":', json_string(order.status),
   }
+  if order.status == "skipped" then
+    parts[#parts + 1] = ',"reason":' .. json_string(result_text(order.reason, "track order changed"))
+  elseif order.status == "failed" then
+    parts[#parts + 1] = ',"error":' .. json_string(result_text(order.error, "REAPER API failed"))
+  end
+  parts[#parts + 1] = '},"items":['
   for index, item in ipairs(prepared) do
     if item.status == "pending" then fail("apply result contains a pending item") end
     if index > 1 then parts[#parts + 1] = ',' end

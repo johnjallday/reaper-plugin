@@ -13,8 +13,8 @@ import (
 
 const (
 	tidyArtifactDirectory       = "tidy"
-	maxTidyArtifactStateBytes   = 256 << 10
-	maxTidyArtifactSummaryBytes = 1 << 20
+	maxTidyArtifactStateBytes   = 2 << 20
+	maxTidyArtifactSummaryBytes = 2 << 20
 
 	TidyProposalStatusOpen         = "open"
 	TidyProposalStatusDismissed    = "dismissed"
@@ -26,16 +26,43 @@ const (
 )
 
 type TidyProposalRecord struct {
-	SchemaVersion   int                `json:"schema_version"`
-	ProposalID      string             `json:"proposal_id"`
-	CreatedAt       time.Time          `json:"created_at"`
-	Status          string             `json:"status"`
-	AlreadyTidy     bool               `json:"already_tidy"`
-	PlanFile        string             `json:"plan_file,omitempty"`
-	SummaryFile     string             `json:"summary_file"`
-	Items           []TidyProposalLine `json:"items"`
-	ConventionsNote string             `json:"conventions_note,omitempty"`
-	SupersededBy    string             `json:"superseded_by,omitempty"`
+	SchemaVersion   int               `json:"schema_version"`
+	ProposalID      string            `json:"proposal_id"`
+	CreatedAt       time.Time         `json:"created_at"`
+	Status          string            `json:"status"`
+	AlreadyTidy     bool              `json:"already_tidy"`
+	PlanFile        string            `json:"plan_file,omitempty"`
+	SummaryFile     string            `json:"summary_file"`
+	Rows            []TidyProposalRow `json:"rows,omitempty"`
+	UnplacedCount   int               `json:"unplaced_count,omitempty"`
+	ConventionsNote string            `json:"conventions_note,omitempty"`
+	SupersededBy    string            `json:"superseded_by,omitempty"`
+	// LegacyItems are the lines of a proposal that 0.15.0 saved. They are kept
+	// when its status changes and never shown or applied.
+	LegacyItems []tidyLegacyLine `json:"items,omitempty"`
+}
+
+type tidyLegacyLine struct {
+	ItemID string `json:"item_id"`
+	Line   string `json:"line"`
+	Reason string `json:"reason"`
+}
+
+// Outdated reports an open proposal from before 0.16.0. It has no names, places
+// or order, so the person is asked for a fresh survey instead.
+func (r TidyProposalRecord) Outdated() bool {
+	return r.SchemaVersion == tidyLegacySchemaVersion && r.Status == TidyProposalStatusOpen
+}
+
+// itemCount is how many rows have something to tick.
+func (r TidyProposalRecord) itemCount() int {
+	count := 0
+	for _, row := range r.Rows {
+		if row.ItemID != "" {
+			count++
+		}
+	}
+	return count
 }
 
 type TidyStoredProposal struct {
@@ -91,8 +118,8 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 		SchemaVersion: TidySchemaVersion,
 		ProposalID:    proposal.ProposalID, CreatedAt: createdAt.UTC(),
 		Status: TidyProposalStatusOpen, SummaryFile: tidySummaryFileName(proposal.ProposalID),
-		Items:           append([]TidyProposalLine(nil), proposal.Lines...),
-		ConventionsNote: proposal.ConventionsNote,
+		Rows:          append([]TidyProposalRow(nil), proposal.Rows...),
+		UnplacedCount: proposal.UnplacedCount, ConventionsNote: proposal.ConventionsNote,
 	}
 	if proposal.AlreadyTidy {
 		record.Status = TidyProposalStatusAlreadyTidy
@@ -134,24 +161,35 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 
 func validateTidySurveyProposal(proposal TidySurveyProposal) error {
 	if proposal.AlreadyTidy {
-		if proposal.Plan != nil || len(proposal.Lines) != 0 {
+		if proposal.Plan != nil || len(proposal.Rows) != 0 {
 			return errors.New("already-tidy proposal has changes")
 		}
 		return nil
 	}
-	if proposal.Plan == nil || proposal.Plan.PlanID != proposal.ProposalID || proposal.Plan.Validate() != nil || len(proposal.Lines) != len(proposal.Plan.Items) {
+	if proposal.Plan == nil || proposal.Plan.PlanID != proposal.ProposalID || proposal.Plan.Validate() != nil {
 		return errors.New("tidy proposal plan is invalid")
 	}
-	seen := make(map[string]struct{}, len(proposal.Lines))
-	for index, line := range proposal.Lines {
-		if line.ItemID != proposal.Plan.Items[index].ID || invalidRequiredText(line.Line, 2048) ||
-			invalidRequiredText(line.Reason, maxTidyReasonBytes) || line.Reason != proposal.Plan.Items[index].Reason {
-			return errors.New("tidy proposal line is invalid")
+	return validateTidyRows(proposal.Rows, *proposal.Plan)
+}
+
+// validateTidyRows holds the rows a person reviews to the plan that would be
+// applied: the rows with something to tick are the plan's items, in order.
+func validateTidyRows(rows []TidyProposalRow, plan TidyEditPlan) error {
+	next := 0
+	for _, row := range rows {
+		if row.validate() != nil {
+			return errors.New("tidy proposal row is invalid")
 		}
-		if _, duplicate := seen[line.ItemID]; duplicate {
-			return errors.New("tidy proposal line is duplicated")
+		if row.ItemID == "" {
+			continue
 		}
-		seen[line.ItemID] = struct{}{}
+		if next >= len(plan.Items) || plan.Items[next].ID != row.ItemID || plan.Items[next].Reason != row.Reason {
+			return errors.New("tidy proposal rows and plan disagree")
+		}
+		next++
+	}
+	if next != len(plan.Items) {
+		return errors.New("tidy proposal rows and plan disagree")
 	}
 	return nil
 }
@@ -170,7 +208,7 @@ func (s *TidyArtifactStore) LatestProposal() (TidyStoredProposal, bool, error) {
 
 func (s *TidyArtifactStore) OpenProposal() (TidyStoredProposal, bool, error) {
 	latest, found, err := s.LatestProposal()
-	if err != nil || !found || latest.Record.Status != TidyProposalStatusOpen {
+	if err != nil || !found || latest.Record.Status != TidyProposalStatusOpen || latest.Record.Outdated() {
 		return TidyStoredProposal{}, false, err
 	}
 	return latest, true, nil
@@ -252,9 +290,22 @@ func (s *TidyArtifactStore) readRecord(path string) (TidyProposalRecord, error) 
 }
 
 func (r TidyProposalRecord) Validate() error {
-	if r.SchemaVersion != TidySchemaVersion || !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
-		!validTidyArtifactName(r.SummaryFile, "proposal-"+r.ProposalID+".md") || len(r.Items) > maxTidyPlanItems ||
+	if !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
+		!validTidyArtifactName(r.SummaryFile, "proposal-"+r.ProposalID+".md") || len(r.Rows) > maxTidyPlanItems ||
+		r.UnplacedCount < 0 || r.UnplacedCount > maxTidyTracks ||
 		invalidOptionalText(r.ConventionsNote, maxTidyResultTextBytes) {
+		return errors.New("tidy proposal record is invalid")
+	}
+	switch r.SchemaVersion {
+	case TidySchemaVersion:
+		if len(r.LegacyItems) != 0 {
+			return errors.New("tidy proposal record is invalid")
+		}
+	case tidyLegacySchemaVersion:
+		if len(r.Rows) != 0 || r.UnplacedCount != 0 {
+			return errors.New("tidy proposal record is invalid")
+		}
+	default:
 		return errors.New("tidy proposal record is invalid")
 	}
 	switch r.Status {
@@ -268,21 +319,16 @@ func (r TidyProposalRecord) Validate() error {
 			return errors.New("tidy supersession is invalid")
 		}
 	case TidyProposalStatusAlreadyTidy:
-		if !r.AlreadyTidy || r.PlanFile != "" || len(r.Items) != 0 || r.SupersededBy != "" {
+		if !r.AlreadyTidy || r.PlanFile != "" || len(r.Rows) != 0 || len(r.LegacyItems) != 0 || r.SupersededBy != "" {
 			return errors.New("already-tidy record is invalid")
 		}
 	default:
 		return errors.New("tidy proposal status is invalid")
 	}
-	seen := make(map[string]struct{}, len(r.Items))
-	for _, item := range r.Items {
-		if !validTidyID(item.ItemID) || invalidRequiredText(item.Line, 2048) || invalidRequiredText(item.Reason, maxTidyReasonBytes) {
-			return errors.New("tidy proposal item is invalid")
+	for _, row := range r.Rows {
+		if row.validate() != nil {
+			return errors.New("tidy proposal row is invalid")
 		}
-		if _, duplicate := seen[item.ItemID]; duplicate {
-			return errors.New("tidy proposal item is duplicated")
-		}
-		seen[item.ItemID] = struct{}{}
 	}
 	return nil
 }
@@ -297,7 +343,7 @@ func (s *TidyArtifactStore) loadRecordArtifacts(record TidyProposalRecord) (Tidy
 		return TidyStoredProposal{}, err
 	}
 	stored := TidyStoredProposal{Record: record, Summary: string(summaryData)}
-	if record.PlanFile == "" {
+	if record.PlanFile == "" || record.SchemaVersion == tidyLegacySchemaVersion {
 		return stored, nil
 	}
 	planData, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, record.PlanFile), s.tidyRoot, maxTidyPlanBytes)
@@ -305,13 +351,8 @@ func (s *TidyArtifactStore) loadRecordArtifacts(record TidyProposalRecord) (Tidy
 		return TidyStoredProposal{}, err
 	}
 	plan, err := DecodeTidyEditPlan(planData)
-	if err != nil || plan.PlanID != record.ProposalID || len(plan.Items) != len(record.Items) {
+	if err != nil || plan.PlanID != record.ProposalID || validateTidyRows(record.Rows, plan) != nil {
 		return TidyStoredProposal{}, errors.New("tidy proposal plan is invalid")
-	}
-	for index := range plan.Items {
-		if plan.Items[index].ID != record.Items[index].ItemID || plan.Items[index].Reason != record.Items[index].Reason {
-			return TidyStoredProposal{}, errors.New("tidy proposal artifacts disagree")
-		}
 	}
 	stored.Plan = &plan
 	return stored, nil
@@ -371,12 +412,19 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		summary.WriteString("> " + strings.ReplaceAll(proposal.ConventionsNote, "\n", " ") + "\n\n")
 	}
 	if proposal.AlreadyTidy {
-		summary.WriteString("## Project already tidy\n\nNo supported cosmetic changes were found.\n")
+		summary.WriteString("## Project already tidy\n\nNothing to change was found.\n")
+		if proposal.UnplacedCount > 0 {
+			summary.WriteString(fmt.Sprintf("\nTracks that no word places, left alone: %d.\n", proposal.UnplacedCount))
+		}
 		return summary.String()
 	}
-	summary.WriteString("## Proposed changes\n\n")
-	for _, line := range proposal.Lines {
-		summary.WriteString(fmt.Sprintf("- [ ] **%s** — %s\n", line.ItemID, line.Line))
+	summary.WriteString("## Every track, then markers\n\n")
+	for _, row := range proposal.Rows {
+		box := "- [ ] "
+		if row.ItemID == "" {
+			box = "- "
+		}
+		summary.WriteString(box + row.line() + ". " + row.Reason + "\n")
 	}
 	summary.WriteString("\nNothing in REAPER has been changed. Review the proposal before applying selected items.\n")
 	return summary.String()

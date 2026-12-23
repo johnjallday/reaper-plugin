@@ -1,5 +1,26 @@
 # Release notes
 
+## 0.16.0 — Tidy names and orders tracks
+
+- "Tidy up project" proposes track names and order as well as colors. The panel
+  lists every track in one row with its color, name and place, before and
+  after. Unticked tracks, and tracks that no word places, stay as they are.
+  Apply is still one undo step in REAPER.
+- Only a track with no name, or with a name a program gave it ("Audio 3"), gets
+  a new one, from its audio file or else its instrument. No track changes group.
+  A project whose last group is not closed keeps its order.
+- **Tidy needs version 3 of the Ori runner.** After the upgrade, update the
+  runner from live-control setup. Until then a survey says so and makes no
+  proposal.
+- Tidy's plans, proposals and reports are schema 2. An open proposal from 0.15.0
+  asks for a fresh survey; older reports still show. `tidy.apply_selection`
+  takes `selected_rows` and `selected_count`, `tidy.proposal.read` takes an
+  `offset`, and the assistant gets counts, never track or file names.
+- No new host feature or permission. The Surface protocol, the Reaper Song
+  blueprint **v12** and its default conventions are unchanged.
+- The macOS arm64 service reports `0.16.0`: 9,577,298 bytes, SHA-256
+  `5c6fc626b71656e029bf14a3e3c383ef56549949b626e934be0a72cc3f44a9d8`.
+
 ## 0.15.0 — REAPER Assistant setup and Studio guidance
 
 - Studio blueprint v2 separates setup suggestions from catalog answers. Cite

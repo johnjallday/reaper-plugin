@@ -87,11 +87,11 @@ func TestGenerateTidySurveyUsesConventionsAndOnlyExactDuplicates(t *testing.T) {
 			t.Fatalf("item has no convention/duplicate reason: %+v", item)
 		}
 	}
-	vocal := items["color-track-db7f23bb38b638448a8722fd017ee05b"]
+	vocal := items["track-db7f23bb38b638448a8722fd017ee05b"]
 	if vocal.Payload.Color == nil || *vocal.Payload.Color != (TidyRGB{Red: 55, Green: 126, Blue: 230}) {
 		t.Fatalf("vocal color item = %+v", vocal)
 	}
-	drums := items["color-track-771c2680b9fa2b48ad94adffa0a2a90c"]
+	drums := items["track-771c2680b9fa2b48ad94adffa0a2a90c"]
 	if drums.Payload.Color == nil || *drums.Payload.Color != (TidyRGB{Red: 220, Green: 68, Blue: 64}) {
 		t.Fatalf("drum bus role item = %+v", drums)
 	}
@@ -112,8 +112,8 @@ func TestGenerateTidySurveyUsesConventionsAndOnlyExactDuplicates(t *testing.T) {
 	if rename := items["rename-region-202"]; rename.Payload.NewName == nil || *rename.Payload.NewName != "Chorus 2" {
 		t.Fatalf("region rename = %+v", rename)
 	}
-	if len(proposal.Lines) != len(proposal.Plan.Items) {
-		t.Fatalf("human lines = %d, plan items = %d", len(proposal.Lines), len(proposal.Plan.Items))
+	if len(proposal.Rows) != len(proposal.Plan.Items)+1 || proposal.UnplacedCount != 1 {
+		t.Fatalf("rows = %d, plan items = %d, unplaced = %d", len(proposal.Rows), len(proposal.Plan.Items), proposal.UnplacedCount)
 	}
 }
 
@@ -129,8 +129,7 @@ func TestGenerateTidySurveyCustomConventionChangesProposal(t *testing.T) {
 	}
 	for _, item := range proposal.Plan.Items {
 		if item.Target.TrackGUID == tidyTestGUID {
-			if item.Payload.Color == nil || *item.Payload.Color != (TidyRGB{Red: 1, Green: 2, Blue: 3}) ||
-				!strings.Contains(item.Reason, "rgb(1, 2, 3)") {
+			if item.Payload.Color == nil || *item.Payload.Color != (TidyRGB{Red: 1, Green: 2, Blue: 3}) {
 				t.Fatalf("custom vocal item = %+v", item)
 			}
 			return
@@ -145,8 +144,8 @@ func TestGenerateTidySurveyAlreadyTidyAndUnknownRolesAreValidNoChangeOutcomes(t 
 		t.Fatal(err)
 	}
 	state := messyTidySurveyState()
-	state.Tracks[0].Color = tidyColor(55, 126, 230)
-	state.Tracks[1].Color = tidyColor(220, 68, 64)
+	state.Tracks[0].Name, state.Tracks[0].Color = "DRUM BUS", tidyColor(220, 68, 64)
+	state.Tracks[1].Name, state.Tracks[1].Color = "Vox 2", tidyColor(55, 126, 230)
 	state.Markers = []TidyInspectedMarker{
 		{EnumerationIndex: 0, ID: 1, PositionSeconds: 10, Name: "Chorus"},
 		{EnumerationIndex: 1, ID: 4, PositionSeconds: 10.0005, Name: "Chorus"},
@@ -156,7 +155,7 @@ func TestGenerateTidySurveyAlreadyTidyAndUnknownRolesAreValidNoChangeOutcomes(t 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !proposal.AlreadyTidy || proposal.Plan != nil || len(proposal.Lines) != 0 {
+	if !proposal.AlreadyTidy || proposal.Plan != nil || len(proposal.Rows) != 0 {
 		t.Fatalf("already-tidy proposal = %+v", proposal)
 	}
 
