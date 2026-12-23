@@ -43,7 +43,9 @@ type TidyProposalRow struct {
 	NewPlace  int      `json:"new_place,omitempty"`
 	Joins     bool     `json:"joins,omitempty"`
 	GroupOnly bool     `json:"group_only,omitempty"`
-	Reason    string   `json:"reason"`
+	// Stays marks a track that is left out of its kind's group; Reason says why.
+	Stays  bool   `json:"stays,omitempty"`
+	Reason string `json:"reason"`
 }
 
 func (r TidyProposalRow) validate() error {
@@ -55,7 +57,7 @@ func (r TidyProposalRow) validate() error {
 		valid = valid && validTidyTrackGUID(r.TrackGUID) && !r.Removed && r.Place > 0 && r.NewPlace > 0 &&
 			r.KindOrder >= 0 && (r.KindOrder == 0) == (r.Kind == "") &&
 			r.Depth >= -maxTidyFolderDepth && r.Depth <= maxTidyFolderDepth &&
-			(!r.Joins || tidyGroupKinds[r.Kind] && r.ItemID != "") && (!r.GroupOnly || r.Joins)
+			(!r.Joins || tidyGroupKinds[r.Kind] && r.ItemID != "" && !r.Stays) && (!r.GroupOnly || r.Joins)
 	case TidyRowGroup:
 		valid = valid && r.ItemID != "" && !r.Removed && tidyGroupKinds[r.Kind] && r.KindOrder > 0 && r.NewName == "" &&
 			!r.Joins && !r.GroupOnly && r.NewPlace == 0 && r.Place >= 0 && r.Place <= maxTidyTracks &&
@@ -84,7 +86,8 @@ func (r TidyProposalRow) title() string {
 }
 
 // line is the row in one sentence, for the Markdown files kept beside the song.
-func (r TidyProposalRow) line() string {
+// group says what became of the group that the track joins, or is empty.
+func (r TidyProposalRow) line(group string) string {
 	if r.Type == TidyRowMarker {
 		if r.Removed {
 			return fmt.Sprintf("%s %q → removed", r.Label, r.Name)
@@ -107,6 +110,9 @@ func (r TidyProposalRow) line() string {
 	}
 	if r.Place != r.NewPlace {
 		changes = append(changes, fmt.Sprintf("place %d → %d", r.Place, r.NewPlace))
+	}
+	if group != "" {
+		changes = append(changes, group)
 	}
 	if len(changes) == 0 {
 		changes = append(changes, "no change")
@@ -345,7 +351,7 @@ func tidyNameFromFile(file string) string {
 // tidyTrackRows lists the groups on offer and then every track, with what the
 // standard changes on it, and the plan items that would carry it out. leftAlone
 // counts the tracks that stay out of a group because of the sound.
-func tidyTrackRows(state TidyInspectedState, conventions TidyConventions) (rows []TidyProposalRow, items []TidyPlanItem, leftAlone int) {
+func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, withGroups bool) (rows []TidyProposalRow, items []TidyPlanItem, leftAlone int) {
 	tracks := state.Tracks
 	placements := placeTidyTracks(tracks, conventions.Roles)
 	used := make(map[string]bool, len(tracks))
@@ -362,7 +368,11 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions) (rows 
 		places[index] = place
 	}
 
-	proposals, notes, leftAlone := reader.propose(placements, conventions.Roles)
+	var proposals []tidyGroupProposal
+	var notes map[int]string
+	if withGroups {
+		proposals, notes, leftAlone = reader.propose(placements, conventions.Roles)
+	}
 	joins := make(map[int]bool)
 	for _, proposal := range proposals {
 		role := conventions.Roles[proposal.kind-1]
@@ -389,7 +399,7 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions) (rows 
 	for index, track := range tracks {
 		row := TidyProposalRow{
 			Type: TidyRowTrack, TrackGUID: track.GUID, Name: track.Name, Color: track.Color, Depth: track.FolderDepth,
-			Place: index + 1, NewPlace: places[index] + 1, Joins: joins[index],
+			Place: index + 1, NewPlace: places[index] + 1, Joins: joins[index], Stays: notes[index] != "" && !joins[index],
 			Reason: clipTidyReason(strings.TrimSpace(placements[index].reason + " " + notes[index])),
 		}
 		if kind := placements[index].kindOrder; kind > 0 {
@@ -442,8 +452,9 @@ func uniqueTidyName(name string, used map[string]bool) string {
 }
 
 // tidyOrderForRows works out the order for the rows that are ticked. It returns
-// nil when nothing moves.
-func tidyOrderForRows(rows []TidyProposalRow, ticked map[string]bool) *TidyTrackOrder {
+// nil when nothing moves. A renamed track keeps its slot, also when it has nothing
+// to tick, because its kind may be another now.
+func tidyOrderForRows(rows []TidyProposalRow, ticked, renamed map[string]bool) *TidyTrackOrder {
 	order := &TidyTrackOrder{Movable: []string{}, Groups: []string{}}
 	var groups []tidyOrderGroup
 	var names []string
@@ -463,7 +474,7 @@ func tidyOrderForRows(rows []TidyProposalRow, ticked map[string]bool) *TidyTrack
 		}
 		orderRow := tidyOrderRow{Depth: row.Depth, Kind: row.KindOrder, Joins: row.Joins}
 		orderRow.Ticked = row.ItemID != "" && ticked[row.ItemID]
-		orderRow.Idle = row.ItemID == "" || row.GroupOnly && !isTicked[row.KindOrder]
+		orderRow.Idle = !renamed[row.TrackGUID] && (row.ItemID == "" || row.GroupOnly && !isTicked[row.KindOrder])
 		if orderRow.Ticked && orderRow.Kind > 0 {
 			order.Movable = append(order.Movable, row.TrackGUID)
 		}

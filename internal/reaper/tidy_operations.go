@@ -337,7 +337,13 @@ func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, selected []bool
 		}
 		result.Items = append(result.Items, item)
 	}
-	result.TrackOrder = tidyOrderForRows(rows, ticked)
+	renamed := make(map[string]bool)
+	for _, row := range rows {
+		if name, exists := liveNames[row.TrackGUID]; row.Type == TidyRowTrack && exists && name != row.Name {
+			renamed[row.TrackGUID] = true
+		}
+	}
+	result.TrackOrder = tidyOrderForRows(rows, ticked, renamed)
 	moved := result.TrackOrder.movedGUIDs(result.Items)
 	for index, item := range result.Items {
 		if item.Verb != TidyVerbTidyTrack {

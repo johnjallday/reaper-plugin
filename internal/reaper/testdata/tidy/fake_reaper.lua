@@ -202,6 +202,7 @@ function track_value(name, key)
   for _, track in ipairs(project.tracks) do if track.name == name then return track.values[key] end end
 end
 
+function drop_api(name) r[name] = nil; return "ok" end
 function clear() project.tracks, project.undo = {}, {}; return touch() end
 
 function rename(from, to)

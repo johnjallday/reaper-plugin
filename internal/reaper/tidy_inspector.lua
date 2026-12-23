@@ -121,14 +121,15 @@ end
 
 -- One bit for each track group in which the track follows a VCA leader. This is
 -- the only form of these two calls that the runner's audit accepts: a mask of
--- zero sets nothing. A REAPER without the second call has 64 groups at most.
+-- zero sets nothing. When a call fails the track counts as a follower, because
+-- nothing says that it is not.
 local function follows_vca(track)
   if reaper.GetSetTrackGroupMembership(track, "VOLUME_VCA_FOLLOW", 0, 0) ~= 0 then return true end
   for offset = 32, 96, 32 do
     local ok, bits = pcall(function()
       return reaper.GetSetTrackGroupMembershipEx(track, "VOLUME_VCA_FOLLOW", offset, 0, 0)
     end)
-    if ok and bits ~= 0 then return true end
+    if not ok or bits ~= 0 then return true end
   end
   return false
 end

@@ -162,10 +162,10 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 
 func validateTidySurveyProposal(proposal TidySurveyProposal) error {
 	if proposal.AlreadyTidy {
-		if proposal.Plan != nil || len(proposal.Rows) != 0 {
+		if proposal.Plan != nil {
 			return errors.New("already-tidy proposal has changes")
 		}
-		return nil
+		return validateTidyRows(proposal.Rows, TidyEditPlan{})
 	}
 	if proposal.Plan == nil || proposal.Plan.PlanID != proposal.ProposalID || proposal.Plan.Validate() != nil {
 		return errors.New("tidy proposal plan is invalid")
@@ -320,7 +320,7 @@ func (r TidyProposalRecord) Validate() error {
 			return errors.New("tidy supersession is invalid")
 		}
 	case TidyProposalStatusAlreadyTidy:
-		if !r.AlreadyTidy || r.PlanFile != "" || len(r.Rows) != 0 || len(r.LegacyItems) != 0 || r.SupersededBy != "" {
+		if !r.AlreadyTidy || r.PlanFile != "" || r.itemCount() != 0 || len(r.LegacyItems) != 0 || r.SupersededBy != "" {
 			return errors.New("already-tidy record is invalid")
 		}
 	default:
@@ -417,6 +417,12 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		if proposal.UnplacedCount > 0 {
 			summary.WriteString(fmt.Sprintf("\nTracks that no word places, left alone: %d.\n", proposal.UnplacedCount))
 		}
+		for index, row := range proposal.Rows {
+			if index == 0 {
+				summary.WriteString("\nTracks that stay out of a group:\n\n")
+			}
+			summary.WriteString("- " + row.line("") + ". " + row.Reason + "\n")
+		}
 		return summary.String()
 	}
 	summary.WriteString("## Groups, then every track, then markers\n\n")
@@ -425,7 +431,11 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		if row.ItemID == "" {
 			box = "- "
 		}
-		summary.WriteString(box + row.line() + ". " + row.Reason + "\n")
+		group := ""
+		if row.Joins {
+			group = "joins a group when that is ticked"
+		}
+		summary.WriteString(box + row.line(group) + ". " + row.Reason + "\n")
 	}
 	summary.WriteString("\nNothing in REAPER has been changed. Review the proposal before applying selected items.\n")
 	return summary.String()

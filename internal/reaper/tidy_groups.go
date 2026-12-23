@@ -104,8 +104,13 @@ func (r tidyGroupReader) soundChange(index, at int) string {
 			}
 			return fmt.Sprintf("The group %s %s.", r.title(group), joinTidyWords(words))
 		}
-		if track.SendChannels > 2 && owner.Channels != r.state.Project.MasterChannels {
-			return fmt.Sprintf("This track sends more than two channels, and the group %s has not as many as the master.", r.title(group))
+		// What the group feeds: the group around it, or the master.
+		fed, name := r.state.Project.MasterChannels, "the master"
+		if parent := r.parents[group]; parent != tidyNoGroup {
+			fed, name = r.state.Tracks[parent].Channels, "the group around it"
+		}
+		if track.SendChannels > 2 && owner.Channels != fed {
+			return fmt.Sprintf("This track sends more than two channels, and the group %s has not as many as %s.", r.title(group), name)
 		}
 	}
 	return ""

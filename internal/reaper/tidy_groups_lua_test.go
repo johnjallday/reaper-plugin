@@ -212,6 +212,69 @@ func TestTidyLuaSoloAndChannels(t *testing.T) {
 	}
 }
 
+// A group inside another feeds that one and not the master, so a wide track would
+// lose the channels that the outer group gets.
+func TestTidyLuaWideTrackStaysOutOfANarrowInnerGroup(t *testing.T) {
+	lua := startTidyLua(t)
+	lua.add(`name="Band", depth=1, effect="VST: ReaComp", values={I_NCHAN=4}`, `name="Vox"`, `name="Kick", values={I_NCHAN=4}`,
+		`name="Drums", depth=1`, `name="Snare", depth=-2`)
+	_, view := lua.survey()
+	if row := tidyRowNamed(t, view, TidyRowTrack, "Kick"); row.Joins || !strings.Contains(row.Reason, "the group around it") {
+		t.Fatalf("Kick = %+v", row)
+	}
+
+	// The same after the survey: the track gets its channels only then.
+	lua.do(`set_track("Kick", "I_NCHAN", 2)`)
+	survey, view := lua.survey()
+	if view.Rows[0].Type != TidyRowGroup {
+		t.Fatalf("rows = %+v", view.Rows)
+	}
+	lua.do(`set_track("Kick", "I_NCHAN", 4)`)
+	result := lua.apply(survey.ProposalID, fmt.Sprintf("1-%d", survey.ItemCount), survey.ItemCount)
+	if result.SkippedCount == 0 || !strings.Contains(result.SkippedReasons[0].Reason, "more channels") {
+		t.Fatalf("result = %+v", result)
+	}
+}
+
+func TestTidyLuaCountsAnUnreadableVCAAsAChange(t *testing.T) {
+	lua := startTidyLua(t)
+	lua.do(`drop_api("GetSetTrackGroupMembershipEx")`)
+	lua.add(`name="Drums", depth=1, vca=40`, `name="Kick", depth=-1`, `name="Snare"`)
+	_, view := lua.survey()
+	if row := tidyRowNamed(t, view, TidyRowTrack, "Snare"); row.Joins || !strings.Contains(row.Reason, tidySoundChanges["vca"]) {
+		t.Fatalf("Snare = %+v", row)
+	}
+}
+
+func TestTidyLuaTidyProjectStillSaysWhatIsLeftAlone(t *testing.T) {
+	lua := startTidyLua(t)
+	lua.add(`name="Guitars", depth=1, effect="VST: ReaComp"`, `name="Gtr L", depth=-1`, `name="Gtr R"`)
+	survey, _ := lua.survey()
+	lua.apply(survey.ProposalID, "1-3", 3)
+	survey, view := lua.survey()
+	checkTidyOutput(t, "tidy.proposal.read", view)
+	if !survey.AlreadyTidy || survey.ItemCount != 0 || len(view.Rows) != 1 || view.Rows[0].Name != "Gtr R" || view.Rows[0].Selectable ||
+		!strings.Contains(view.Rows[0].Reason, `has the effect "VST: ReaComp"`) {
+		t.Fatalf("survey = %+v, rows = %+v", survey, view.Rows)
+	}
+}
+
+func TestTidyLuaRenamedTrackWithNothingToTickKeepsItsSlot(t *testing.T) {
+	lua := startTidyLua(t)
+	lua.add(`name="Kick"`, `name="Bass"`, `name="Snare"`, `name="Vox"`)
+	survey, _ := lua.survey()
+	lua.apply(survey.ProposalID, "3-5", 3) // Kick, Bass and Snare: colors and places.
+	lua.do("clear()")
+	lua.add(`name="Vox"`, `name="Bass"`, `name="Kick"`, `name="Snare"`)
+	survey, _ = lua.survey()
+	lua.do(`rename("Bass", "Mystery")`)
+	result := lua.apply(survey.ProposalID, fmt.Sprintf("1-%d", survey.ItemCount), survey.ItemCount)
+	if result.OrderStatus != TidyApplyStatusApplied {
+		t.Fatalf("result = %+v", result)
+	}
+	lua.wantTracks("Drums*, Drums/Kick*, Drums/Snare*, Mystery, Vox*")
+}
+
 func TestTidyLuaPanLawOfTheProject(t *testing.T) {
 	lua := startTidyLua(t)
 	lua.add(`name="Drums", depth=1`, `name="Kick", depth=-1`, `name="Snare"`)
@@ -280,7 +343,8 @@ func TestTidyLuaAcceptanceDemo(t *testing.T) {
 	survey, _ = lua.survey()
 	lua.do(`set_track("Vocals", "effect", "VST: ReaEQ")`)
 	result = lua.apply(survey.ProposalID, "2,8", 2)
-	if result.AppliedCount != 0 || result.SkippedCount != 2 || !strings.Contains(result.SkippedReasons[0].Reason, "now changes the sound") {
+	if result.AppliedCount != 0 || result.SkippedCount != 2 || !strings.Contains(result.SkippedReasons[0].Reason, "now changes the sound") ||
+		result.SkippedReasons[1].Reason != "Its group was skipped" {
 		t.Fatalf("result = %+v", result)
 	}
 	lua.wantTracks(before)

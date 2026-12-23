@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -56,6 +57,7 @@ type TidySurveyProposal struct {
 	GroupCount      int
 	LeftAloneCount  int
 	Soloed          bool
+	GroupsLeftOut   bool
 	ConventionsNote string
 }
 
@@ -286,7 +288,17 @@ func validTidyMarkerCase(value string) bool {
 	}
 }
 
+// GenerateTidySurvey makes the proposal for one project. When the group rows would
+// make it longer than a plan can be, it goes without groups and says so.
 func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, planID, conventionsNote string) (TidySurveyProposal, error) {
+	proposal, err := generateTidySurvey(state, conventions, planID, conventionsNote, true)
+	if errors.Is(err, ErrTidyProjectTooLarge) {
+		return generateTidySurvey(state, conventions, planID, conventionsNote, false)
+	}
+	return proposal, err
+}
+
+func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, planID, conventionsNote string, withGroups bool) (TidySurveyProposal, error) {
 	if state.Validate() != nil || !validTidyID(planID) || len(conventions.Roles) == 0 || !validTidyMarkerCase(conventions.MarkerCase) {
 		return TidySurveyProposal{}, ErrInvalidTidyPlan
 	}
@@ -297,9 +309,9 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 			Name: state.Project.Name, Path: state.Project.Path, ProjectChangeCount: state.Project.ProjectChangeCount,
 		},
 	}
-	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote}
+	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote, GroupsLeftOut: !withGroups}
 
-	proposal.Rows, plan.Items, proposal.LeftAloneCount = tidyTrackRows(state, conventions)
+	proposal.Rows, plan.Items, proposal.LeftAloneCount = tidyTrackRows(state, conventions, withGroups)
 	ticked := make(map[string]bool, len(plan.Items))
 	for _, item := range plan.Items {
 		ticked[item.ID] = item.Verb != TidyVerbGroupTracks
@@ -307,7 +319,7 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 			proposal.GroupCount++
 		}
 	}
-	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked)
+	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked, nil)
 	proposal.OrderKept = !newTidyGroupReader(state).closed
 	proposal.Soloed = state.Project.Soloed
 	proposal.ConventionsNote = strings.TrimSpace(conventionsNote + proposal.groupNotes())
@@ -361,8 +373,10 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 	}
 
 	if len(plan.Items) == 0 {
+		// What stays out of a group still says why, as many as a record can hold.
 		proposal.AlreadyTidy = true
-		proposal.Rows = nil
+		proposal.Rows = slices.DeleteFunc(proposal.Rows, func(row TidyProposalRow) bool { return !row.Stays })
+		proposal.Rows = proposal.Rows[:min(len(proposal.Rows), maxTidyPlanItems)]
 		return proposal, nil
 	}
 	if len(proposal.Rows) > maxTidyPlanItems {
@@ -383,6 +397,8 @@ func (p TidySurveyProposal) groupNotes() string {
 		notes += " " + tidyOrderKeptNote
 	} else if p.Soloed {
 		notes += " " + tidySoloedNote
+	} else if p.GroupsLeftOut {
+		notes += " The project has too many tracks to propose groups as well."
 	}
 	if p.LeftAloneCount > 0 {
 		notes += fmt.Sprintf(" %d track(s) stay out of their group, because joining it would change the sound.", p.LeftAloneCount)

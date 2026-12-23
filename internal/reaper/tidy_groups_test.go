@@ -74,6 +74,64 @@ func TestTidyGroupReasonStaysShort(t *testing.T) {
 	}
 }
 
+// A track with nothing to tick that was renamed since the survey is no longer the
+// kind the survey saw, so making a group leaves it in its slot.
+func TestTidyOrderLeavesARenamedIdleTrackInItsSlot(t *testing.T) {
+	color := TidyRGB{Red: 1}
+	row := func(number int, kind string, order int, joins bool) TidyProposalRow {
+		row := TidyProposalRow{
+			Type: TidyRowTrack, TrackGUID: fmt.Sprintf("{%08X-0000-4000-8000-000000000000}", number), Kind: kind, KindOrder: order,
+			Place: number, NewPlace: number, Joins: joins, GroupOnly: joins, Reason: "x",
+		}
+		if joins {
+			row.ItemID = fmt.Sprintf("track-%d", number)
+		}
+		return row
+	}
+	rows := []TidyProposalRow{
+		{ItemID: "group-drums", Type: TidyRowGroup, Kind: "drums", KindOrder: 1, NewColor: &color, Reason: "x"},
+		row(1, "drums", 1, true), row(2, "vocals", 5, false), row(3, "bass", 2, false), row(4, "drums", 1, true),
+	}
+	ticked := map[string]bool{"group-drums": true, "track-1": true, "track-4": true}
+	last := func(renamed map[string]bool) string {
+		order := tidyOrderForRows(rows, ticked, renamed)
+		return order.Proposed[len(order.Proposed)-1]
+	}
+	if got := last(nil); got != rows[2].TrackGUID {
+		t.Fatalf("the vocal is not last: %s", got)
+	}
+	if got := last(map[string]bool{rows[3].TrackGUID: true}); got != rows[3].TrackGUID {
+		t.Fatalf("the renamed bass left its slot: %s", got)
+	}
+}
+
+func TestTidyGoesWithoutGroupsWhenTheListWouldBeTooLong(t *testing.T) {
+	tracks := make([]TidyInspectedTrack, maxTidyPlanItems)
+	for index := range tracks {
+		tracks[index].Name = fmt.Sprintf("%s %d", []string{"Kick", "Vox"}[index%2], index)
+	}
+	proposal := surveyTidyGroups(t, tidyGroupState(tracks...))
+	if len(proposal.Rows) != maxTidyPlanItems || proposal.GroupCount != 0 || !strings.Contains(proposal.ConventionsNote, "too many tracks") {
+		t.Fatalf("%d rows, %d groups, note %q", len(proposal.Rows), proposal.GroupCount, proposal.ConventionsNote)
+	}
+}
+
+func TestTidyReportSaysWhichTracksWentIntoAGroup(t *testing.T) {
+	proposal := surveyTidyGroups(t, tidyGroupState(TidyInspectedTrack{Name: "Kick"}, TidyInspectedTrack{Name: "Snare"}))
+	stored := TidyStoredProposal{Record: TidyProposalRecord{Rows: proposal.Rows}}
+	record := TidyApplyReportRecord{ProposalID: "groups", Order: &TidyApplyOrder{Status: TidyApplyStatusApplied}}
+	for _, item := range proposal.Plan.Items {
+		record.Items = append(record.Items, TidyApplyResultItem{ID: item.ID, Verb: item.Verb, Status: TidyApplyStatusApplied})
+	}
+	if report := renderTidyApplyReport(stored, record); strings.Count(report, `put in the group "Drums"`) != 2 {
+		t.Fatal(report)
+	}
+	record.Items[0].Status = TidyApplyStatusSkipped
+	if report := renderTidyApplyReport(stored, record); strings.Contains(report, "put in the group") {
+		t.Fatal(report)
+	}
+}
+
 // tidyGroupPlanSlips are changes to the example plan that would do more than its
 // rows say. Go refuses each one, and so does the applier.
 var tidyGroupPlanSlips = map[string]func(plan *TidyEditPlan){

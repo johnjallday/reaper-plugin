@@ -604,14 +604,15 @@ end
 
 -- One bit for each track group in which the track follows a VCA leader. This is
 -- the only form of these two calls that the runner's audit accepts: a mask of
--- zero sets nothing. A REAPER without the second call has 64 groups at most.
+-- zero sets nothing. When a call fails the track counts as a follower, because
+-- nothing says that it is not.
 local function follows_vca(track)
   if reaper.GetSetTrackGroupMembership(track, "VOLUME_VCA_FOLLOW", 0, 0) ~= 0 then return true end
   for offset = 32, 96, 32 do
     local ok, bits = pcall(function()
       return reaper.GetSetTrackGroupMembershipEx(track, "VOLUME_VCA_FOLLOW", offset, 0, 0)
     end)
-    if ok and bits ~= 0 then return true end
+    if not ok or bits ~= 0 then return true end
   end
   return false
 end
@@ -765,7 +766,10 @@ local function group_problem(item)
           if #sound_changes(owner) > 0 then
             return "A group that a track would join or leave now changes the sound"
           end
-          if send_channels(live.track) > 2 and reaper.GetMediaTrackInfo_Value(owner, "I_NCHAN") ~= master_channels then
+          -- What the group feeds: the group around it, or the master.
+          local outer = tracks[live_parents[name]]
+          local fed = outer and reaper.GetMediaTrackInfo_Value(outer.track, "I_NCHAN") or master_channels
+          if send_channels(live.track) > 2 and reaper.GetMediaTrackInfo_Value(owner, "I_NCHAN") ~= fed then
             return "A track of the group sends more channels than the group passes on"
           end
         end
@@ -808,6 +812,13 @@ if plan.track_order then
   if order.status == "pending" then has_mutations = true end
 end
 
+local in_skipped_group = {}
+for _, item in ipairs(plan.items) do
+  if item.verb == "group_tracks" and not item.in_order then
+    for _, guid in ipairs(item.payload.tracks) do in_skipped_group[guid] = true end
+  end
+end
+
 for _, item in ipairs(plan.items) do
   if item.verb == "tidy_track" then
     local live = tracks[item.target.track_guid]
@@ -832,6 +843,8 @@ for _, item in ipairs(plan.items) do
     elseif order.status == "pending" and plan.track_order.moved[item.target.track_guid] then
       -- Settled by the move itself.
       prepared[#prepared + 1] = {id = item.id, verb = item.verb, status = "pending", moves = true}
+    elseif in_skipped_group[item.target.track_guid] then
+      skipped(item, "Its group was skipped")
     else
       -- Its place was its only change, and the rows left out keep it there.
       skipped(item, "Nothing to move with the rows that were ticked")

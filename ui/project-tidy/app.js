@@ -25,6 +25,8 @@ const nodes = {
   survey: document.querySelector("[data-survey]"),
   empty: document.querySelector("[data-empty]"),
   emptyMessage: document.querySelector("[data-empty-message]"),
+  stays: document.querySelector("[data-stays]"),
+  stayItems: document.querySelector("[data-stay-items]"),
   report: document.querySelector("[data-report]"),
   reportTitle: document.querySelector("[data-report-title]"),
   reportSummary: document.querySelector("[data-report-summary]"),
@@ -154,6 +156,10 @@ function render() {
   placeNodes = [];
   markNodes = [];
   nodes.items.replaceChildren(...(open ? proposal.rows.map(rowNode) : []));
+  // With nothing to change, the tracks left out of a group still say why.
+  const stays = proposal.state === "already_tidy" ? proposal.rows : [];
+  nodes.stays.hidden = !stays.length;
+  nodes.stayItems.replaceChildren(...stays.map(rowNode));
   renderSelection();
   renderReport();
 }
