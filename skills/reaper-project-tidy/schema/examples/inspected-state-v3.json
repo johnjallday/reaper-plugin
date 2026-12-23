@@ -1,10 +1,12 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "project": {
     "name": "Messy Project",
     "path": "/Users/producer/Songs/Messy Project.RPP",
     "save_dirty": true,
-    "project_change_count": 41
+    "project_change_count": 41,
+    "master_channels": 2,
+    "soloed": false
   },
   "tracks": [
     {
@@ -16,7 +18,12 @@
       "item_count": 3,
       "fx_count": 2,
       "files": ["lead_vox_01.wav"],
-      "instrument": ""
+      "instrument": "",
+      "channels": 2,
+      "send_channels": 2,
+      "solo_defeat": false,
+      "sound_changes": [],
+      "effect": ""
     },
     {
       "guid": "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}",
@@ -27,7 +34,28 @@
       "item_count": 1,
       "fx_count": 0,
       "files": ["kick_in.wav"],
-      "instrument": ""
+      "instrument": "",
+      "channels": 2,
+      "send_channels": 2,
+      "solo_defeat": false,
+      "sound_changes": [],
+      "effect": ""
+    },
+    {
+      "guid": "{0A5D1C52-7B0E-4F43-9D0C-3C2B0E6A1F77}",
+      "index": 2,
+      "name": "Snare Top",
+      "color": null,
+      "folder_depth": 0,
+      "item_count": 1,
+      "fx_count": 0,
+      "files": ["snare_top.wav"],
+      "instrument": "",
+      "channels": 2,
+      "send_channels": 2,
+      "solo_defeat": false,
+      "sound_changes": [],
+      "effect": ""
     }
   ],
   "markers": [

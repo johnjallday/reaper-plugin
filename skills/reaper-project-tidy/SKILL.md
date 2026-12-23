@@ -1,6 +1,6 @@
 ---
 name: reaper-project-tidy
-description: Survey an open REAPER project for track names, track order, track colors and marker/region cleanup, produce a reviewable proposal, and apply only approved rows as one undo step. Use when the user asks to tidy, clean up, or organize a REAPER project, name or sort its tracks, without changing its sound.
+description: Survey an open REAPER project for track names, track order, track groups, track colors and marker/region cleanup, produce a reviewable proposal, and apply only approved rows as one undo step. Use when the user asks to tidy, clean up, or organize a REAPER project, name, sort or group its tracks, without changing its sound.
 ---
 
 # REAPER Project Tidy (propose first, never sound)
@@ -12,10 +12,11 @@ Project Tidy is a two-phase workflow:
 2. **Apply** only the items the user approved with the canonical applier, then
    report applied, skipped, and failed items.
 
-The invariant is absolute: **tidy never changes how the project sounds.** The v2
-plan language can name, color and order tracks, rename markers/regions, and
-delete an exact duplicate marker. It cannot express item edits, FX, routing,
-gain, pan, tempo, render, or a track that changes group.
+The invariant is absolute: **tidy never changes how the project sounds.** The v3
+plan language can name, color and order tracks, put single tracks in a group,
+rename markers/regions, and delete an exact duplicate marker. It cannot express
+item edits, FX, sends, gain, pan, tempo or render. A group is joined or left only
+when nothing on it would change the sound.
 
 Read [`reaper-web-remote`](../reaper-web-remote/SKILL.md) first. It is the single
 source for Web Remote port discovery, reachability checks, runner discovery, and
@@ -27,17 +28,17 @@ Resolve paths relative to this skill directory:
 
 - `scripts/inspect_project.lua` — audited no-undo inspector
 - `scripts/apply_tidy_plan.lua` — strict two-phase applier
-- `schema/inspected-state-v2.json` — `state.json` contract
-- `schema/edit-plan-v2.json` — reviewed `plan.json` contract
-- `schema/apply-result-v2.json` — `apply_result.json` contract
+- `schema/inspected-state-v3.json` — `state.json` contract
+- `schema/edit-plan-v3.json` — reviewed `plan.json` contract
+- `schema/apply-result-v3.json` — `apply_result.json` contract
 - `schema/examples/` — complete valid examples
 
 Always copy and run these exact scripts. Never ask an LLM to compose replacement
 Lua and never append project-specific code to a canonical script. The LLM may
-compose the declarative plan JSON, which must validate against the closed v2
+compose the declarative plan JSON, which must validate against the closed v3
 contract before it is offered or applied.
 
-Both scripts need version 3 of the Ori runner in REAPER. An older runner refuses
+Both scripts need version 4 of the Ori runner in REAPER. An older runner refuses
 them with an `error: ... audit` status. Say that the runner needs updating from
 the plugin's live-control setup, and stop.
 
@@ -51,7 +52,7 @@ trusted agent operation `tidy.survey` with an empty input instead of using
 the one to call. The operation performs the
 live preflight, runs the exact canonical inspector through its audited no-undo
 path, validates the bounded state, verifies the host-injected project entry,
-loads or seeds `conventions.md`, generates only the closed v2 verbs, and
+loads or seeds `conventions.md`, generates only the closed v3 verbs, and
 persists the proposal artifacts. Its result holds counts only: no track, file or
 instrument name. Report those counts and point to the Project Tidy panel, where
 the user reviews the rows; never recreate its work with ad-hoc shell commands.
@@ -132,7 +133,7 @@ Otherwise:
 3. Require `last_status.txt` to equal `ok`.
 4. Read the new `state.json` only after checking that it is a regular,
    non-symlink file no larger than 4 MiB.
-5. Validate it against `schema/inspected-state-v2.json` or the plugin's
+5. Validate it against `schema/inspected-state-v3.json` or the plugin's
    executable `DecodeTidyInspectedState` validator.
 6. Record `project.project_change_count`. A second unchanged inspection must
    report the same count; the inspector itself creates no undo point.
@@ -158,10 +159,23 @@ a name or a place for it.
   (“Audio 3”), gets a new one: from its audio file, or else its instrument.
   Every other name is the user's and stays.
 - **Order:** drums, bass, guitars, keys, vocals, bus_fx, reference, whatever
-  order `conventions.md` lists them in; first come first within a kind. No track
-  changes group, and a group moves as one block. A track that is not placed or
-  not ticked keeps its slot. When the last group in the project is not closed,
-  no track moves; say so.
+  order `conventions.md` lists them in; first come first within a kind. A group
+  moves as one block. A track that is not placed or not ticked keeps its slot.
+  When the last group in the project is not closed, no track moves and no group
+  is proposed; say so.
+- **Groups:** only for drums, bass, guitars, keys and vocals, one row for each
+  kind, unticked at first. A kind that has no group and two or more loose tracks
+  gets a new, empty one. A kind that has one takes in its loose tracks, and
+  tracks that sit in a group of another kind. Only single tracks move, never a
+  group, and never a track more than one group deep. When two groups could be
+  the kind's, pick neither and say so. Nothing is deleted.
+- **Groups and the sound:** a track stays, with “Left alone: would change the
+  sound” and what on which group, unless every group it would join or leave is
+  neutral: no effect, 0 dB, centered, full width, no mute, phase or solo, plain
+  master send, no send, hardware output, envelope or VCA leader, and no pan law
+  that changes the level. `sound_changes` in the inspected state lists what is
+  not. Treat anything unknown as a change. While any track is soloed, propose no
+  group.
 
 Every proposed item needs a musician-readable line and a reason tied to one of:
 
@@ -169,9 +183,9 @@ Every proposed item needs a musician-readable line and a reason tied to one of:
 - the configured marker/region casing or numbering rule; or
 - an exact duplicate rule visible in the inspected state.
 
-### 3. Build only v2 items
+### 3. Build only v3 items
 
-A plan has `schema_version: 2`, one stable `plan_id`, the inspected project name,
+A plan has `schema_version: 3`, one stable `plan_id`, the inspected project name,
 path, and change count, 1–1024 uniquely identified items, and a `track_order`
 when any track moves. Stable item IDs use only letters, digits, `.`, `_`, and
 `-` and do not change when the proposal is filtered for apply.
@@ -181,20 +195,25 @@ The only verbs and shapes are:
 | Verb | Target snapshot | Payload |
 |---|---|---|
 | `tidy_track` | `track_guid` + exact `snapshot_name`, empty for no name | any of `new_name`, RGB `color`, `move: true` |
+| `group_tracks`, new group | empty | `new_name`, RGB `color`, `tracks` (two or more GUIDs) |
+| `group_tracks`, group that is there | `track_guid` + exact `snapshot_name` | `tracks` (one or more GUIDs) |
 | `rename_marker` | marker `marker_id` + exact `snapshot_name` | `new_name` |
 | `rename_region` | region `marker_id` + exact `snapshot_name` | `new_name` |
 | `delete_marker` | marker ID + exact snapshot name + exact position in seconds | a different `survivor_marker_id` |
 
 `track_order` holds the whole inspected list with its folder depths, the whole
-list as it should be, and the ticked tracks that may move. A track with
-`move: true` is one that changes slot among the tracks beside it.
+list as it should be, the ticked tracks that may move, and the IDs of the
+`group_tracks` items that are carried out. In the list as it should be, a new
+group stands as its item ID. A track with `move: true` is one that changes group,
+or slot among the tracks beside it. Every track in a group item needs its own
+ticked row.
 
 For deletion, target and survivor must currently share the exact binary64
 position and have the same name or one empty name. A 1 ms tolerance is not safe:
 REAPER preserves distinct markers at +0.5 ms and +1 ms. Serialize seconds with
 enough precision for a binary64 round trip; never round to milliseconds.
 
-Use `schema/examples/edit-plan-v2.json` as the complete example. Unknown verbs,
+Use `schema/examples/edit-plan-v3.json` as the complete example. Unknown verbs,
 unknown fields, duplicate JSON keys, malformed payloads, duplicate item IDs,
 duplicate mutation targets, unsupported versions, trailing JSON, and oversized
 files are whole-plan refusals. Do not silently drop invalid items.
@@ -214,9 +233,11 @@ exchange and never changes REAPER.
 
 ## Review boundary
 
-Stop after presenting the proposal. Items default checked, but the user may
-uncheck any item or dismiss the proposal. Dismissal touches only workspace
-proposal state. A newer survey supersedes an older open proposal.
+Stop after presenting the proposal. Items default checked, except the groups,
+which the user has to check. The user may uncheck any item or dismiss the
+proposal. A track whose own row is unchecked stays out of its group. Dismissal
+touches only workspace proposal state. A newer survey supersedes an older open
+proposal.
 
 Apply receives only the rows the user selected. Rebuild a selected-only plan from
 the already validated persisted proposal, and work the track order out again for
@@ -242,7 +263,7 @@ open project is a hard stop.
 
 ### 2. Stage the selected plan atomically
 
-1. Validate the selected-only document again against the v2 plan contract.
+1. Validate the selected-only document again against the v3 plan contract.
 2. Require at least one selected item.
 3. Write it to a mode-`0600` temp file inside `~/.ori-reaper`.
 4. Close the temp file and atomically rename it to
@@ -262,9 +283,11 @@ The applier performs these phases synchronously:
 3. stable GUID and typed marker/region lookup;
 4. snapshot, track-order and exact-duplicate checks, producing pending or
    skipped rows. A renamed track is skipped. If the track list, its order or a
-   group changed, no track is moved at all;
+   group changed, no track is moved at all. A group is checked again for what
+   would change the sound, and skipped whole with the reason if anything does;
 5. one runner-owned undo block for all pending changes: names and colors, then
-   the order, then a check that every track is where the plan put it;
+   the groups and the order, then a check that every track is where the plan put
+   it and that a new group is neutral;
 6. result finalization after `Undo_EndBlock`, when the project change count is
    authoritative; and
 7. atomic replacement of `apply_result.json`.
@@ -275,7 +298,7 @@ point. A fully stale plan writes skipped rows but likewise creates no undo point
 ### 4. Read and report the result
 
 Require a regular, non-symlink `apply_result.json` no larger than 1 MiB and
-validate it against `schema/apply-result-v2.json`. Bind each result row to the
+validate it against `schema/apply-result-v3.json`. Bind each result row to the
 selected plan in the same order by both stable item ID and verb. `order` says
 whether the tracks were moved; when it is `skipped` or `failed`, tell the user
 that no track moved, or what went wrong, with the reason.
@@ -316,7 +339,7 @@ file artifact remains the recoverable source if note creation fails.
 - Propose first. Never auto-apply.
 - Never move or rename a track by another route, such as `tracks.edit`.
 - Run only the checked-in canonical scripts.
-- Keep plan JSON declarative and limited to the four verbs.
+- Keep plan JSON declarative and limited to the five verbs.
 - Never target tracks by index or markers by enumeration index.
 - Never use a millisecond dedupe tolerance.
 - Never launch/quit REAPER or use app automation.

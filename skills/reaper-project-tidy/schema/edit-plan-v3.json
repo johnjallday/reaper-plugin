@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ori.local/schemas/reaper-project-tidy/edit-plan-v2.json",
-  "title": "REAPER Project Tidy edit plan v2",
+  "$id": "https://ori.local/schemas/reaper-project-tidy/edit-plan-v3.json",
+  "title": "REAPER Project Tidy edit plan v3",
   "type": "object",
   "properties": {
-    "schema_version": { "const": 2 },
+    "schema_version": { "const": 3 },
     "plan_id": { "$ref": "#/$defs/stable_id" },
     "inspected_project": {
       "type": "object",
@@ -29,7 +29,8 @@
           { "$ref": "#/$defs/tidy_track" },
           { "$ref": "#/$defs/rename_marker" },
           { "$ref": "#/$defs/rename_region" },
-          { "$ref": "#/$defs/delete_marker" }
+          { "$ref": "#/$defs/delete_marker" },
+          { "$ref": "#/$defs/group_tracks" }
         ]
       }
     },
@@ -54,10 +55,28 @@
             "additionalProperties": false
           }
         },
-        "proposed": { "$ref": "#/$defs/guids" },
-        "movable": { "$ref": "#/$defs/guids" }
+        "proposed": {
+          "description": "Track GUIDs, and the item ID of each new group",
+          "type": "array",
+          "maxItems": 3072,
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/guid" },
+              { "$ref": "#/$defs/stable_id" }
+            ]
+          }
+        },
+        "movable": { "$ref": "#/$defs/guids" },
+        "groups": {
+          "description": "The group_tracks items that the order was worked out with",
+          "type": "array",
+          "maxItems": 1024,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/stable_id" }
+        }
       },
-      "required": ["current", "proposed", "movable"],
+      "required": ["current", "proposed", "movable", "groups"],
       "additionalProperties": false
     }
   },
@@ -203,6 +222,60 @@
       },
       "required": ["id", "verb", "target", "payload", "reason"],
       "additionalProperties": false
+    },
+    "group_tracks": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "#/$defs/stable_id" },
+            "verb": { "const": "group_tracks" },
+            "target": {
+              "description": "A new group",
+              "type": "object",
+              "maxProperties": 0
+            },
+            "payload": {
+              "type": "object",
+              "properties": {
+                "new_name": { "$ref": "#/$defs/new_name" },
+                "color": { "$ref": "#/$defs/rgb" },
+                "tracks": { "$ref": "#/$defs/guids" }
+              },
+              "required": ["new_name", "color"],
+              "additionalProperties": false
+            },
+            "reason": { "$ref": "#/$defs/reason" }
+          },
+          "required": ["id", "verb", "target", "payload", "reason"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": { "$ref": "#/$defs/stable_id" },
+            "verb": { "const": "group_tracks" },
+            "target": {
+              "type": "object",
+              "properties": {
+                "track_guid": { "$ref": "#/$defs/guid" },
+                "snapshot_name": { "$ref": "#/$defs/name" }
+              },
+              "required": ["track_guid", "snapshot_name"],
+              "additionalProperties": false
+            },
+            "payload": {
+              "type": "object",
+              "properties": { "tracks": { "$ref": "#/$defs/guids" } },
+              "required": [],
+              "additionalProperties": false
+            },
+            "reason": { "$ref": "#/$defs/reason" }
+          },
+          "required": ["id", "verb", "target", "payload", "reason"],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

@@ -1,9 +1,9 @@
 -- ori-runner-mode: read-only-inspector-v1
 -- Canonical REAPER Project Tidy inspector. The trusted runner accepts this
 -- file only through its audited no-undo path and allowlists every REAPER API
--- referenced below as a pure read. It needs runner version 3.
+-- referenced below as a pure read. It needs runner version 4.
 
-local SCHEMA_VERSION = 2
+local SCHEMA_VERSION = 3
 local MAX_OUTPUT_BYTES = 4 * 1024 * 1024
 local MAX_TRACKS = 2048
 local MAX_MARKERS = 4096
@@ -17,6 +17,7 @@ local MAX_MARKER_ID = 2147483647
 local MAX_CHANGE_COUNT = 9007199254740991
 local MAX_POSITION_SECONDS = 315576000
 local MAX_FOLDER_DEPTH = 128
+local MAX_CHANNELS = 128
 local CUSTOM_COLOR_FLAG = 0x1000000
 local COLOR_MASK = 0xFFFFFF
 
@@ -106,6 +107,72 @@ local function instrument_name(track)
   return ok and usable_source_name(name) and name or ""
 end
 
+local function first_effect(track)
+  if reaper.TrackFX_GetCount(track) == 0 then return "" end
+  local ok, name = reaper.TrackFX_GetFXName(track, 0, "")
+  return ok and usable_source_name(name) and name or ""
+end
+
+-- BEGIN SOUND CHECKS. The same text is in the inspector and in the applier.
+local function config_number(name)
+  local ok, value = reaper.get_config_var_string(name)
+  return ok and tonumber(value) or nil
+end
+
+-- One bit for each track group in which the track follows a VCA leader. This is
+-- the only form of these two calls that the runner's audit accepts: a mask of
+-- zero sets nothing. A REAPER without the second call has 64 groups at most.
+local function follows_vca(track)
+  if reaper.GetSetTrackGroupMembership(track, "VOLUME_VCA_FOLLOW", 0, 0) ~= 0 then return true end
+  for offset = 32, 96, 32 do
+    local ok, bits = pcall(function()
+      return reaper.GetSetTrackGroupMembershipEx(track, "VOLUME_VCA_FOLLOW", offset, 0, 0)
+    end)
+    if ok and bits ~= 0 then return true end
+  end
+  return false
+end
+
+-- What on a group's own track changes the sound of the tracks in it. The renders
+-- in scripts/spikes/reaper-track-group settled the list; whatever they could not
+-- rule out is on it.
+local function sound_changes(track)
+  local changes = {}
+  local function value(key) return reaper.GetMediaTrackInfo_Value(track, key) end
+  local function same(code, neutral)
+    if not neutral then changes[#changes + 1] = code end
+  end
+  same("effect", reaper.TrackFX_GetCount(track) == 0)
+  same("input_effect", reaper.TrackFX_GetRecCount(track) == 0)
+  same("fader", value("D_VOL") == 1)
+  same("pan", value("D_PAN") == 0 and value("D_DUALPANL") == -1 and value("D_DUALPANR") == 1)
+  same("width", value("D_WIDTH") == 1)
+  same("mute", value("B_MUTE") == 0)
+  same("phase", value("B_PHASE") == 0)
+  same("solo", value("I_SOLO") == 0)
+  same("solo_defeat", value("B_SOLO_DEFEAT") == 0)
+  same("master_send", value("B_MAINSEND") == 1 and value("C_MAINSEND_OFFS") == 0 and value("C_MAINSEND_NCH") == 0)
+  same("send", reaper.GetTrackNumSends(track, 0) == 0)
+  same("hardware_output", reaper.GetTrackNumSends(track, 1) == 0)
+  same("envelope", reaper.CountTrackEnvelopes(track) == 0)
+  same("vca", not follows_vca(track))
+  local mode, law, taper = value("I_PANMODE"), value("D_PANLAW"), value("I_PANLAW_FLAGS")
+  if mode < 0 then mode = config_number("panmode") end
+  if law < 0 then law = config_number("panlaw") end
+  if taper < 0 then taper = config_number("panlawflags") end
+  same("pan_mode", mode == 0 or mode == 3 or mode == 5 or mode == 6)
+  same("pan_law", law == 1 or law ~= nil and math.abs(law - math.sqrt(2)) < 1e-4 and mode == 3 and taper == 3)
+  return changes
+end
+
+-- The highest channel that the track's master send reaches.
+local function send_channels(track)
+  local count = reaper.GetMediaTrackInfo_Value(track, "C_MAINSEND_NCH")
+  if count <= 0 then count = reaper.GetMediaTrackInfo_Value(track, "I_NCHAN") end
+  return math.floor(reaper.GetMediaTrackInfo_Value(track, "C_MAINSEND_OFFS") + count)
+end
+-- END SOUND CHECKS.
+
 local chunks = {}
 local output_bytes = 0
 local function append(value)
@@ -135,7 +202,15 @@ append('{"schema_version":' .. tostring(SCHEMA_VERSION))
 append(',"project":{"name":' .. json_string(project_name))
 append(',"path":' .. json_string(project_path))
 append(',"save_dirty":' .. tostring(save_dirty))
-append(',"project_change_count":' .. tostring(project_change_count) .. '}')
+append(',"project_change_count":' .. tostring(project_change_count))
+append(',"master_channels":' .. tostring(bounded_integer(
+  reaper.GetMediaTrackInfo_Value(reaper.GetMasterTrack(project), "I_NCHAN"), 0, MAX_CHANNELS, "master channels"
+)))
+local soloed = false
+for index = 0, track_count - 1 do
+  soloed = soloed or reaper.GetMediaTrackInfo_Value(reaper.GetTrack(project, index), "I_SOLO") ~= 0
+end
+append(',"soloed":' .. tostring(soloed) .. '}')
 
 append(',"tracks":[')
 for index = 0, track_count - 1 do
@@ -165,7 +240,16 @@ for index = 0, track_count - 1 do
   append(',"item_count":' .. tostring(item_count))
   append(',"fx_count":' .. tostring(fx_count))
   append(',"files":' .. files_json(track, item_count))
-  append(',"instrument":' .. json_string(instrument_name(track)) .. '}')
+  append(',"instrument":' .. json_string(instrument_name(track)))
+  append(',"channels":' .. tostring(bounded_integer(
+    reaper.GetMediaTrackInfo_Value(track, "I_NCHAN"), 0, MAX_CHANNELS, "channel count"
+  )))
+  append(',"send_channels":' .. tostring(bounded_integer(send_channels(track), 0, 2 * MAX_CHANNELS, "sent channels")))
+  append(',"solo_defeat":' .. tostring(reaper.GetMediaTrackInfo_Value(track, "B_SOLO_DEFEAT") ~= 0))
+  local changes = folder_depth > 0 and sound_changes(track) or {}
+  for position, code in ipairs(changes) do changes[position] = json_string(code) end
+  append(',"sound_changes":[' .. table.concat(changes, ",") .. ']')
+  append(',"effect":' .. json_string(folder_depth > 0 and first_effect(track) or "") .. '}')
 end
 append(']')
 

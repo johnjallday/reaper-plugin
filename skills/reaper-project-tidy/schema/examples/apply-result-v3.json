@@ -1,25 +1,15 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "plan_id": "tidy-plan-001",
   "project_change_count_before": 44,
   "project_change_count_after": 47,
   "order": { "status": "applied" },
   "items": [
-    {
-      "id": "tidy-vocals",
-      "verb": "tidy_track",
-      "status": "applied"
-    },
-    {
-      "id": "tidy-kick",
-      "verb": "tidy_track",
-      "status": "applied"
-    },
-    {
-      "id": "rename-marker-1",
-      "verb": "rename_marker",
-      "status": "applied"
-    },
+    { "id": "group-drums", "verb": "group_tracks", "status": "applied" },
+    { "id": "tidy-vocals", "verb": "tidy_track", "status": "applied" },
+    { "id": "tidy-kick", "verb": "tidy_track", "status": "applied" },
+    { "id": "tidy-snare", "verb": "tidy_track", "status": "applied" },
+    { "id": "rename-marker-1", "verb": "rename_marker", "status": "applied" },
     {
       "id": "rename-region-2",
       "verb": "rename_region",

@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ori.local/schemas/reaper-project-tidy/inspected-state-v2.json",
-  "title": "REAPER Project Tidy inspected state v2",
+  "$id": "https://ori.local/schemas/reaper-project-tidy/inspected-state-v3.json",
+  "title": "REAPER Project Tidy inspected state v3",
   "type": "object",
   "properties": {
-    "schema_version": { "const": 2 },
+    "schema_version": { "const": 3 },
     "project": {
       "type": "object",
       "properties": {
@@ -15,9 +15,18 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9007199254740991
-        }
+        },
+        "master_channels": { "type": "integer", "minimum": 0, "maximum": 128 },
+        "soloed": { "description": "Any track is soloed", "type": "boolean" }
       },
-      "required": ["name", "path", "save_dirty", "project_change_count"],
+      "required": [
+        "name",
+        "path",
+        "save_dirty",
+        "project_change_count",
+        "master_channels",
+        "soloed"
+      ],
       "additionalProperties": false
     },
     "tracks": {
@@ -29,9 +38,7 @@
           "guid": { "$ref": "#/$defs/guid" },
           "index": { "type": "integer", "minimum": 0, "maximum": 2047 },
           "name": { "type": "string", "maxLength": 512 },
-          "color": {
-            "oneOf": [{ "$ref": "#/$defs/rgb" }, { "type": "null" }]
-          },
+          "color": { "oneOf": [{ "$ref": "#/$defs/rgb" }, { "type": "null" }] },
           "folder_depth": {
             "type": "integer",
             "minimum": -128,
@@ -45,7 +52,46 @@
             "maxItems": 4,
             "items": { "type": "string", "minLength": 1, "maxLength": 256 }
           },
-          "instrument": { "type": "string", "maxLength": 256 }
+          "instrument": { "type": "string", "maxLength": 256 },
+          "channels": { "type": "integer", "minimum": 0, "maximum": 128 },
+          "send_channels": {
+            "description": "The highest channel the master send reaches",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 256
+          },
+          "solo_defeat": { "type": "boolean" },
+          "sound_changes": {
+            "description": "What on a group's own track changes the sound of the tracks in it; empty for a neutral group and for a track that is no group",
+            "type": "array",
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "effect",
+                "input_effect",
+                "fader",
+                "pan",
+                "width",
+                "mute",
+                "phase",
+                "solo",
+                "solo_defeat",
+                "master_send",
+                "send",
+                "hardware_output",
+                "envelope",
+                "vca",
+                "pan_mode",
+                "pan_law"
+              ]
+            }
+          },
+          "effect": {
+            "description": "The first effect on a group's own track",
+            "type": "string",
+            "maxLength": 256
+          }
         },
         "required": [
           "guid",
@@ -56,7 +102,12 @@
           "item_count",
           "fx_count",
           "files",
-          "instrument"
+          "instrument",
+          "channels",
+          "send_channels",
+          "solo_defeat",
+          "sound_changes",
+          "effect"
         ],
         "additionalProperties": false
       }
@@ -100,9 +151,7 @@
         "is_region": { "const": false },
         "position_seconds": { "$ref": "#/$defs/position" },
         "name": { "type": "string", "maxLength": 512 },
-        "color": {
-          "oneOf": [{ "$ref": "#/$defs/rgb" }, { "type": "null" }]
-        }
+        "color": { "oneOf": [{ "$ref": "#/$defs/rgb" }, { "type": "null" }] }
       },
       "required": [
         "enumeration_index",
@@ -127,9 +176,7 @@
         "position_seconds": { "$ref": "#/$defs/position" },
         "end_seconds": { "$ref": "#/$defs/position" },
         "name": { "type": "string", "maxLength": 512 },
-        "color": {
-          "oneOf": [{ "$ref": "#/$defs/rgb" }, { "type": "null" }]
-        }
+        "color": { "oneOf": [{ "$ref": "#/$defs/rgb" }, { "type": "null" }] }
       },
       "required": [
         "enumeration_index",

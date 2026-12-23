@@ -147,7 +147,7 @@ func tidyResultCounts(items []TidyApplyResultItem) (applied, skipped, failed int
 
 func (r TidyApplyReportRecord) Validate() error {
 	legacy := r.SchemaVersion == tidyLegacySchemaVersion
-	if !legacy && r.SchemaVersion != TidySchemaVersion || legacy != (r.Order == nil) || !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
+	if !legacy && r.SchemaVersion != TidySchemaVersion && r.SchemaVersion != tidyRowsSchemaVersion || legacy != (r.Order == nil) || !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
 		!validTidyArtifactName(r.ResultFile, tidyApplyResultFileName(r.ProposalID)) ||
 		!validTidyArtifactName(r.MarkdownFile, tidyApplyReportFileName(r.ProposalID)) ||
 		r.ProjectChangeCountBefore < 0 || r.ProjectChangeCountAfter < r.ProjectChangeCountBefore ||
@@ -243,7 +243,7 @@ func (s *TidyArtifactStore) listApplyReportRecords() ([]TidyApplyReportRecord, e
 }
 
 func (s *TidyArtifactStore) loadApplyReport(record TidyApplyReportRecord) (TidyStoredApplyReport, error) {
-	if record.SchemaVersion == tidyLegacySchemaVersion {
+	if record.SchemaVersion != TidySchemaVersion {
 		// The record holds everything the panel shows of an old report.
 		return TidyStoredApplyReport{Record: record}, nil
 	}

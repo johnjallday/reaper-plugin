@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ori.local/schemas/reaper-project-tidy/apply-result-v2.json",
-  "title": "REAPER Project Tidy apply result v2",
+  "$id": "https://ori.local/schemas/reaper-project-tidy/apply-result-v3.json",
+  "title": "REAPER Project Tidy apply result v3",
   "type": "object",
   "properties": {
-    "schema_version": { "const": 2 },
+    "schema_version": { "const": 3 },
     "plan_id": { "$ref": "#/$defs/stable_id" },
     "project_change_count_before": { "$ref": "#/$defs/change_count" },
     "project_change_count_after": { "$ref": "#/$defs/change_count" },
@@ -71,7 +71,13 @@
     },
     "verb": {
       "type": "string",
-      "enum": ["tidy_track", "rename_marker", "rename_region", "delete_marker"]
+      "enum": [
+        "tidy_track",
+        "rename_marker",
+        "rename_region",
+        "delete_marker",
+        "group_tracks"
+      ]
     },
     "reason": { "type": "string", "minLength": 1, "maxLength": 2048 },
     "applied": {

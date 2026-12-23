@@ -170,6 +170,11 @@ func TestInstalledRunnerKeepsInspectorOutsideUndoAndRefreshPath(t *testing.T) {
 			t.Fatalf("installed runner allowlist is missing %s", api)
 		}
 	}
+	for api := range tidyApplierAllowedAPIs {
+		if !strings.Contains(runnerLua, api+" = true") {
+			t.Fatalf("installed runner allowlist is missing %s", api)
+		}
+	}
 }
 
 func TestRunnerSurfacesREAPERErrorText(t *testing.T) {

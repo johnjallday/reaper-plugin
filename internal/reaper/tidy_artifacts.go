@@ -48,10 +48,11 @@ type tidyLegacyLine struct {
 	Reason string `json:"reason"`
 }
 
-// Outdated reports an open proposal from before 0.16.0. It has no names, places
-// or order, so the person is asked for a fresh survey instead.
+// Outdated reports an open proposal that an earlier version saved. It offers no
+// groups and did not look at the sound, so the person is asked for a fresh survey
+// instead.
 func (r TidyProposalRecord) Outdated() bool {
-	return r.SchemaVersion == tidyLegacySchemaVersion && r.Status == TidyProposalStatusOpen
+	return r.SchemaVersion != TidySchemaVersion && r.Status == TidyProposalStatusOpen
 }
 
 // itemCount is how many rows have something to tick.
@@ -297,7 +298,7 @@ func (r TidyProposalRecord) Validate() error {
 		return errors.New("tidy proposal record is invalid")
 	}
 	switch r.SchemaVersion {
-	case TidySchemaVersion:
+	case TidySchemaVersion, tidyRowsSchemaVersion:
 		if len(r.LegacyItems) != 0 {
 			return errors.New("tidy proposal record is invalid")
 		}
@@ -343,7 +344,7 @@ func (s *TidyArtifactStore) loadRecordArtifacts(record TidyProposalRecord) (Tidy
 		return TidyStoredProposal{}, err
 	}
 	stored := TidyStoredProposal{Record: record, Summary: string(summaryData)}
-	if record.PlanFile == "" || record.SchemaVersion == tidyLegacySchemaVersion {
+	if record.PlanFile == "" || record.SchemaVersion != TidySchemaVersion {
 		return stored, nil
 	}
 	planData, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, record.PlanFile), s.tidyRoot, maxTidyPlanBytes)
@@ -418,7 +419,7 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		}
 		return summary.String()
 	}
-	summary.WriteString("## Every track, then markers\n\n")
+	summary.WriteString("## Groups, then every track, then markers\n\n")
 	for _, row := range proposal.Rows {
 		box := "- [ ] "
 		if row.ItemID == "" {

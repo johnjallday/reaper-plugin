@@ -16,7 +16,7 @@ const (
 	tidyConventionsFileName = "conventions.md"
 	maxTidyConventionsBytes = 64 << 10
 
-	tidyOrderKeptNote = "The last group in this project is not closed, so no track is moved."
+	tidyOrderKeptNote = "The last group in this project is not closed, so no track is moved and no group is proposed."
 )
 
 //go:embed tidy_defaults.md
@@ -50,7 +50,12 @@ type TidySurveyProposal struct {
 	// UnplacedCount is how many tracks no word places.
 	UnplacedCount int
 	// OrderKept means the project ends inside an open group, so nothing moves.
-	OrderKept       bool
+	OrderKept bool
+	// GroupCount is how many group rows there are, and LeftAloneCount how many
+	// tracks stay out of a group because joining would change the sound.
+	GroupCount      int
+	LeftAloneCount  int
+	Soloed          bool
 	ConventionsNote string
 }
 
@@ -294,22 +299,20 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 	}
 	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote}
 
-	proposal.Rows, plan.Items = tidyTrackRows(state.Tracks, conventions)
+	proposal.Rows, plan.Items, proposal.LeftAloneCount = tidyTrackRows(state, conventions)
 	ticked := make(map[string]bool, len(plan.Items))
 	for _, item := range plan.Items {
-		ticked[item.ID] = true
+		ticked[item.ID] = item.Verb != TidyVerbGroupTracks
+		if item.Verb == TidyVerbGroupTracks {
+			proposal.GroupCount++
+		}
 	}
 	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked)
-	depths := make([]int, len(state.Tracks))
-	for index, track := range state.Tracks {
-		depths[index] = track.FolderDepth
-	}
-	if _, closed := tidyTrackTree(depths); !closed {
-		proposal.OrderKept = true
-		proposal.ConventionsNote = strings.TrimSpace(conventionsNote + " " + tidyOrderKeptNote)
-	}
+	proposal.OrderKept = !newTidyGroupReader(state).closed
+	proposal.Soloed = state.Project.Soloed
+	proposal.ConventionsNote = strings.TrimSpace(conventionsNote + proposal.groupNotes())
 	for _, row := range proposal.Rows {
-		if row.KindOrder == 0 {
+		if row.Type == TidyRowTrack && row.KindOrder == 0 {
 			proposal.UnplacedCount++
 		}
 	}
@@ -370,6 +373,21 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 	}
 	proposal.Plan = &plan
 	return proposal, nil
+}
+
+// groupNotes says why tracks or groups were left out, in counts. Each sentence
+// starts with a space.
+func (p TidySurveyProposal) groupNotes() string {
+	notes := ""
+	if p.OrderKept {
+		notes += " " + tidyOrderKeptNote
+	} else if p.Soloed {
+		notes += " " + tidySoloedNote
+	}
+	if p.LeftAloneCount > 0 {
+		notes += fmt.Sprintf(" %d track(s) stay out of their group, because joining it would change the sound.", p.LeftAloneCount)
+	}
+	return notes
 }
 
 func normalizeTidyWords(value string) string {

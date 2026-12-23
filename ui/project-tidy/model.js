@@ -61,6 +61,7 @@ function normalizeRow(row) {
   return {
     selectable: row?.selectable === true,
     track: row?.type === "track",
+    group: row?.type === "group",
     label: safeText(row?.label, 512),
     name: safeText(row?.name, 512),
     newName: safeText(row?.new_name, 512),
@@ -70,12 +71,16 @@ function normalizeRow(row) {
     depth: Number.isInteger(row?.depth) ? row.depth : 0,
     kind: safeText(row?.kind, 64),
     kindOrder: safeCount(row?.kind_order),
+    joins: row?.joins === true,
+    groupOnly: row?.group_only === true,
+    groupPlace: safeCount(row?.group_place),
     reason: safeText(row?.reason, 1024),
   };
 }
 
 // The rows stay as the plugin sent them: a row is picked by its number among
-// the ones that can be ticked, so dropping one would pick another track.
+// the ones that can be ticked, so dropping one would pick another track. Every
+// row starts ticked but the groups.
 export function normalizeProposal(value = {}) {
   const state = STATES.has(value.state) ? value.state : "none";
   const id = safeText(value.proposal_id, 64);
@@ -96,7 +101,11 @@ export function normalizeProposal(value = {}) {
     rows,
     selectable: number,
     selected: new Set(
-      open ? Array.from({ length: number }, (_, index) => index + 1) : [],
+      open
+        ? rows
+            .filter((row) => row.number && !row.group)
+            .map((row) => row.number)
+        : [],
     ),
     lastReport: normalizeReport(value.last_report),
   };
@@ -124,23 +133,65 @@ export function toggleSelection(proposal, number, checked) {
   return { ...proposal, selected };
 }
 
-export function canApply(proposal) {
-  return Boolean(proposal?.open && proposal.selected.size > 0);
+// The kinds whose group row is ticked.
+function tickedGroups(proposal) {
+  return proposal.rows.filter(
+    (row) => row.group && proposal.selected.has(row.number),
+  );
 }
 
-// Place before and after for each row, counted from 1; null for a marker.
+// The rows that can be ticked now. A track that only its group would change has
+// nothing to do until the group's row is ticked.
+export function openRows(proposal) {
+  const kinds = new Set(tickedGroups(proposal).map((row) => row.kindOrder));
+  return new Set(
+    proposal.rows
+      .filter(
+        (row) => row.number && (!row.groupOnly || kinds.has(row.kindOrder)),
+      )
+      .map((row) => row.number),
+  );
+}
+
+// What an apply would carry out, as rising row numbers.
+export function selection(proposal) {
+  return [...openRows(proposal)].filter((number) =>
+    proposal.selected.has(number),
+  );
+}
+
+export function canApply(proposal) {
+  return Boolean(proposal?.open && selection(proposal).length > 0);
+}
+
+// Place before and after for each row, counted from 1; null for a marker. A new
+// group has no place before, and none after until enough of its tracks join.
 export function trackPlaces(proposal) {
   const tracks = proposal.rows.filter((row) => row.track);
+  const groups = tickedGroups(proposal);
+  const ticked = new Set(selection(proposal));
+  const open = openRows(proposal);
   const after = [];
   trackOrder(
     tracks.map((row) => ({
       depth: row.depth,
       kind: row.kindOrder,
-      ticked: proposal.selected.has(row.number),
+      ticked: ticked.has(row.number),
+      idle: !open.has(row.number),
+      joins: row.joins,
     })),
+    groups.map((row) => ({ kind: row.kindOrder, at: row.groupPlace - 1 })),
   ).forEach((index, place) => (after[index] = place + 1));
   let index = -1;
   return proposal.rows.map((row) => {
+    if (row.group) {
+      const position = groups.indexOf(row);
+      const made = position < 0 ? 0 : after[tracks.length + position] || 0;
+      return {
+        before: row.groupPlace,
+        after: row.groupPlace ? after[row.groupPlace - 1] : made,
+      };
+    }
     if (!row.track) return null;
     index += 1;
     return { before: index + 1, after: after[index] };
@@ -150,8 +201,9 @@ export function trackPlaces(proposal) {
 // "1-40,42": short enough for an assistant to copy, with a count to check it.
 export function applyVariables(proposal) {
   if (!canApply(proposal)) return null;
+  const numbers = selection(proposal);
   const ranges = [];
-  for (const number of [...proposal.selected].sort((a, b) => a - b)) {
+  for (const number of numbers) {
     const last = ranges.at(-1);
     if (last && last[1] === number - 1) last[1] = number;
     else ranges.push([number, number]);
@@ -163,7 +215,7 @@ export function applyVariables(proposal) {
         first === last ? `${first}` : `${first}-${last}`,
       )
       .join(","),
-    selected_count: proposal.selected.size,
+    selected_count: numbers.length,
   };
 }
 
@@ -183,7 +235,10 @@ export function proposalMessage(proposal) {
   switch (proposal?.state) {
     case "open": {
       const count = proposal.selectable;
-      const changes = `${count} change${count === 1 ? "" : "s"} ready for review.`;
+      const groups = proposal.rows.some((row) => row.group)
+        ? " Groups start unticked: tick one to put its tracks in it."
+        : "";
+      const changes = `${count} change${count === 1 ? "" : "s"} ready for review.${groups}`;
       if (!proposal.unplaced) return changes;
       return `${changes} ${proposal.unplaced} track${proposal.unplaced === 1 ? " is" : "s are"} left alone because no word places ${proposal.unplaced === 1 ? "it" : "them"}.`;
     }

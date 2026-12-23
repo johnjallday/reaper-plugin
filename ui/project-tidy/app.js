@@ -3,9 +3,11 @@ import {
   applyVariables,
   canApply,
   normalizeProposal,
+  openRows,
   proposalMessage,
   readProposal,
   reportSummary,
+  selection,
   toggleSelection,
   trackPlaces,
 } from "./model.js";
@@ -32,6 +34,7 @@ const nodes = {
 };
 let proposal = normalizeProposal();
 let placeNodes = [];
+let markNodes = [];
 let shownStatus = "";
 let readFailed = false;
 let visible = true;
@@ -102,15 +105,17 @@ function nameNode(item) {
 
 function colorNode(item) {
   const cell = element("span", "row-color");
-  if (!item.track) return cell;
-  cell.append(swatch(item.color));
-  if (item.newColor)
-    cell.append(element("span", "row-arrow", "→"), swatch(item.newColor));
+  const isNew = item.group && !item.groupPlace;
+  if (!item.track && !item.group) return cell;
+  if (!isNew) cell.append(swatch(item.color));
+  if (item.newColor && !isNew) cell.append(element("span", "row-arrow", "→"));
+  if (item.newColor) cell.append(swatch(item.newColor));
   return cell;
 }
 
 function rowNode(item) {
   const row = element(item.selectable ? "label" : "div", "proposal-item");
+  row.classList.toggle("is-group", item.group);
   const mark = document.createElement(item.selectable ? "input" : "span");
   if (item.selectable) {
     mark.type = "checkbox";
@@ -124,6 +129,7 @@ function rowNode(item) {
   }
   const place = element("span", "row-place");
   placeNodes.push(place);
+  markNodes.push(mark);
   row.append(
     mark,
     place,
@@ -146,21 +152,26 @@ function render() {
   nodes.conventions.hidden = !proposal.conventionsNote;
   nodes.conventions.textContent = proposal.conventionsNote;
   placeNodes = [];
+  markNodes = [];
   nodes.items.replaceChildren(...(open ? proposal.rows.map(rowNode) : []));
   renderSelection();
   renderReport();
 }
 
 function renderSelection() {
-  nodes.count.textContent = `${proposal.selected.size} of ${proposal.selectable} selected`;
+  const open = openRows(proposal);
+  nodes.count.textContent = `${selection(proposal).length} of ${open.size} selected`;
   nodes.apply.disabled = !canApply(proposal);
   if (!proposal.open) return;
   trackPlaces(proposal).forEach((place, index) => {
+    const { number } = proposal.rows[index];
+    if (number) markNodes[index].disabled = !open.has(number);
     if (!place) return;
-    const moves = place.before !== place.after;
+    const moves = place.after > 0 && place.before !== place.after;
+    const before = place.before || "new";
     placeNodes[index].textContent = moves
-      ? `${place.before} → ${place.after}`
-      : `${place.before}`;
+      ? `${before} → ${place.after}`
+      : `${before}`;
     placeNodes[index].classList.toggle("is-moved", moves);
   });
 }

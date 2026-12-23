@@ -107,6 +107,8 @@ func TestTidyInspectedStateRejectsMalformedShapes(t *testing.T) {
 	tests := map[string]func(*TidyInspectedState){
 		"schema version":            func(state *TidyInspectedState) { state.SchemaVersion = 1 },
 		"file with a folder":        func(state *TidyInspectedState) { state.Tracks[0].Files = []string{"/songs/kick.wav"} },
+		"unknown sound change":      func(state *TidyInspectedState) { state.Tracks[1].SoundChanges = []string{"reverb"} },
+		"too many channels":         func(state *TidyInspectedState) { state.Tracks[0].Channels = 129 },
 		"too many files":            func(state *TidyInspectedState) { state.Tracks[0].Files = []string{"a", "b", "c", "d", "e"} },
 		"noncontiguous track index": func(state *TidyInspectedState) { state.Tracks[1].Index = 9 },
 		"duplicate guid":            func(state *TidyInspectedState) { state.Tracks[1].GUID = state.Tracks[0].GUID },
@@ -128,8 +130,12 @@ func TestTidyInspectedStateRejectsMalformedShapes(t *testing.T) {
 	}
 }
 
-func TestTidyPlanContractAllowsExactlyFourCosmeticVerbs(t *testing.T) {
+func TestTidyPlanContractAllowsExactlyFiveVerbs(t *testing.T) {
 	plan := validTidyPlanFixture()
+	plan.Items = append(plan.Items, TidyPlanItem{
+		ID: "group-vocals", Verb: TidyVerbGroupTracks, Reason: "two loose tracks",
+		Payload: TidyPlanPayload{NewName: tidyString("Vocals"), Color: tidyColor(1, 2, 3), Tracks: []string{tidyTestGUID}},
+	})
 	if err := plan.Validate(); err != nil {
 		t.Fatalf("Validate() error = %v", err)
 	}
@@ -137,7 +143,7 @@ func TestTidyPlanContractAllowsExactlyFourCosmeticVerbs(t *testing.T) {
 	for _, item := range plan.Items {
 		got[item.Verb] = true
 	}
-	want := []string{TidyVerbTidyTrack, TidyVerbRenameMarker, TidyVerbRenameRegion, TidyVerbDeleteMarker}
+	want := []string{TidyVerbTidyTrack, TidyVerbRenameMarker, TidyVerbRenameRegion, TidyVerbDeleteMarker, TidyVerbGroupTracks}
 	for _, verb := range want {
 		if !got[verb] || !validTidyVerb(verb) {
 			t.Fatalf("verb %q is not in the frozen contract", verb)
@@ -156,6 +162,7 @@ func TestDecodeTidyPlanRejectsUnknownVerbsAndMalformedPayloadsAsWholePlan(t *tes
 		t.Fatal(err)
 	}
 	tests := map[string][]byte{
+		"version 0.16.0's plan":        bytesReplaceOnce(t, valid, `"schema_version":3`, `"schema_version":2`),
 		"unknown verb":                 bytesReplaceOnce(t, valid, `"tidy_track"`, `"set_track_volume"`),
 		"unexpected payload field":     bytesReplaceOnce(t, valid, `"color":{"red":30`, `"volume_db":-3,"color":{"red":30`),
 		"track row changes nothing":    bytesReplaceOnce(t, valid, `"color":{"red":30,"green":90,"blue":220}`, ``),
@@ -163,8 +170,8 @@ func TestDecodeTidyPlanRejectsUnknownVerbsAndMalformedPayloadsAsWholePlan(t *tes
 		"marker moved":                 bytesReplaceOnce(t, valid, `"new_name":"Chorus"`, `"new_name":"Chorus","move":true`),
 		"delete without survivor":      bytesReplaceOnce(t, valid, `"survivor_marker_id":1`, `"new_name":"gone"`),
 		"duplicate item id":            bytesReplaceOnce(t, valid, `"rename-marker-1"`, `"tidy-vocals"`),
-		"duplicate JSON key":           []byte(`{"schema_version":2,"schema_version":2}`),
-		"version 0.15.0's plan":        bytesReplaceOnce(t, valid, `"schema_version":2`, `"schema_version":1`),
+		"duplicate JSON key":           []byte(`{"schema_version":3,"schema_version":3}`),
+		"version 0.15.0's plan":        bytesReplaceOnce(t, valid, `"schema_version":3`, `"schema_version":1`),
 		"trailing document":            append(append([]byte(nil), valid...), []byte(` {}`)...),
 	}
 	for name, data := range tests {
@@ -280,7 +287,7 @@ func TestTidyDecodersEnforceDocumentBoundsAndClosedObjects(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	unknown := bytesReplaceOnce(t, planJSON, `"schema_version":2`, `"schema_version":2,"extra":true`)
+	unknown := bytesReplaceOnce(t, planJSON, `"schema_version":3`, `"schema_version":3,"extra":true`)
 	if _, err := DecodeTidyEditPlan(unknown); !errors.Is(err, ErrInvalidTidyPlan) {
 		t.Fatalf("unknown field error = %v", err)
 	}
@@ -292,7 +299,7 @@ func TestTidyDecodersEnforceDocumentBoundsAndClosedObjects(t *testing.T) {
 
 func TestCheckedInTidySchemasAndExamplesStayExecutable(t *testing.T) {
 	schemaRoot := filepath.Join("..", "..", "skills", "reaper-project-tidy", "schema")
-	for _, filename := range []string{"inspected-state-v2.json", "edit-plan-v2.json", "apply-result-v2.json"} {
+	for _, filename := range []string{"inspected-state-v3.json", "edit-plan-v3.json", "apply-result-v3.json"} {
 		data, err := os.ReadFile(filepath.Join(schemaRoot, filename))
 		if err != nil {
 			t.Fatalf("read schema %s: %v", filename, err)
@@ -310,9 +317,9 @@ func TestCheckedInTidySchemasAndExamplesStayExecutable(t *testing.T) {
 		filename string
 		decode   func([]byte) error
 	}{
-		{"inspected-state-v2.json", func(data []byte) error { _, err := DecodeTidyInspectedState(data); return err }},
-		{"edit-plan-v2.json", func(data []byte) error { _, err := DecodeTidyEditPlan(data); return err }},
-		{"apply-result-v2.json", func(data []byte) error { _, err := DecodeTidyApplyResult(data); return err }},
+		{"inspected-state-v3.json", func(data []byte) error { _, err := DecodeTidyInspectedState(data); return err }},
+		{"edit-plan-v3.json", func(data []byte) error { _, err := DecodeTidyEditPlan(data); return err }},
+		{"apply-result-v3.json", func(data []byte) error { _, err := DecodeTidyApplyResult(data); return err }},
 	}
 	for _, example := range examples {
 		data, err := os.ReadFile(filepath.Join(schemaRoot, "examples", example.filename))

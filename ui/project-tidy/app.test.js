@@ -50,6 +50,7 @@ test("proposal checklist uses safe text nodes and disables empty apply", async (
     app.includes("mark.checked = proposal.selected.has(item.number)"),
     true,
   );
+  assert.match(app, /markNodes\[index\]\.disabled = !open\.has\(number\)/);
 });
 
 test("the poll reads the proposal only when its status changed", async () => {

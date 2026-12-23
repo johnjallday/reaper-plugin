@@ -264,14 +264,15 @@ func TestTidyLuaThreeHundredTracks(t *testing.T) {
 		lua.do(`add{name="%s %d"}`, []string{"Vox", "Gtr", "Kick"}[number%3], number)
 	}
 	survey, view := lua.survey()
-	if survey.ItemCount != 300 || view.TotalRows != 300 || len(view.Rows) == 300 {
+	if survey.ItemCount != 303 || view.TotalRows != 303 || len(view.Rows) == 300 {
 		t.Fatalf("survey = %+v, rows on the first page = %d", survey, len(view.Rows))
 	}
-	result := lua.apply(survey.ProposalID, "1-300", 300)
+	// Every row but the three groups, which come first. They are all that is left.
+	result := lua.apply(survey.ProposalID, "4-303", 300)
 	if result.AppliedCount != 300 || result.OrderStatus != TidyApplyStatusApplied {
 		t.Fatalf("result = %+v", result)
 	}
-	if again, _ := lua.survey(); !again.AlreadyTidy {
-		t.Fatalf("a second survey = %+v", again)
+	if _, view = lua.survey(); !view.Rows[0].Selectable || view.Rows[0].Type != TidyRowGroup || !view.Rows[3].GroupOnly {
+		t.Fatalf("a second survey = %+v", view.Rows[:4])
 	}
 }

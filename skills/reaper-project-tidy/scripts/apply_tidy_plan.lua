@@ -2,9 +2,9 @@
 -- Canonical REAPER Project Tidy applier. This chunk performs bounded JSON
 -- parsing, whole-plan validation, and every stale-target check before returning
 -- the two-phase execution contract consumed by the trusted runner. It needs
--- runner version 3.
+-- runner version 4.
 
-local SCHEMA_VERSION = 2
+local SCHEMA_VERSION = 3
 local MAX_PLAN_BYTES = 2 * 1024 * 1024
 local MAX_RESULT_BYTES = 1024 * 1024
 local MAX_ITEMS = 1024
@@ -28,6 +28,7 @@ local VERBS = {
   rename_marker = true,
   rename_region = true,
   delete_marker = true,
+  group_tracks = true,
 }
 
 local JSON_NULL = {}
@@ -346,24 +347,52 @@ local function group_parents(list)
   return parents, #stack == 0
 end
 
-local function valid_guid_list(value, maximum, known, label)
+-- Track GUIDs, and in the proposed order the IDs of new groups.
+local function valid_name_list(value, maximum, known, label)
   if not is_array(value) or #value > maximum then fail(label .. " is invalid") end
   local list, seen = {}, {}
-  for index, raw in ipairs(value) do
-    local guid = valid_guid(raw)
-    if seen[guid] or not known[guid] then fail(label .. " has an unknown or repeated track") end
-    seen[guid] = true
-    list[index] = guid
+  for index, name in ipairs(value) do
+    if type(name) ~= "string" or seen[name] or not known[name] then fail(label .. " has an unknown or repeated track") end
+    seen[name] = true
+    list[index] = name
   end
   return list
 end
 
-local function valid_track_order(value)
-  exact_object(value, {"current", "proposed", "movable"}, "track order")
+-- Lists what moves: whatever changes group, and whatever changes slot among the
+-- ones that stay beside it. A new group counts from the slot of its first track,
+-- where it is made.
+local function moved_tracks(order)
+  local slots, next_slot, moved, listed = {}, {}, {}, {}
+  local function is_new(name) return name ~= "" and not order.parents[name] end
+  local function stays(name) return order.parents[name] == order.wanted[name] end
+  for _, entry in ipairs(order.current) do
+    local parent, name = order.parents[entry.guid], entry.guid
+    if not stays(name) then name = order.wanted[name] end
+    if name == entry.guid or is_new(name) and not listed[name] then
+      listed[name] = true
+      slots[parent] = slots[parent] or {}
+      table.insert(slots[parent], name)
+    end
+  end
+  for _, name in ipairs(order.proposed) do
+    if stays(name) or is_new(name) then
+      local parent = order.wanted[name]
+      next_slot[parent] = (next_slot[parent] or 0) + 1
+      moved[name] = is_new(name) or slots[parent][next_slot[parent]] ~= name
+    else
+      moved[name] = true
+    end
+  end
+  return moved
+end
+
+local function valid_track_order(value, items)
+  exact_object(value, {"current", "proposed", "movable", "groups"}, "track order")
   if not is_array(value.current) or #value.current < 1 or #value.current > MAX_TRACKS then
     fail("current track order is invalid")
   end
-  local order, known = {current = {}}, {}
+  local order, known = {current = {}, groups = {}}, {}
   for index, raw in ipairs(value.current) do
     exact_object(raw, {"guid", "folder_depth"}, "current track")
     local guid = valid_guid(raw.guid)
@@ -373,28 +402,89 @@ local function valid_track_order(value)
       guid = guid, folder_depth = valid_integer(raw.folder_depth, -MAX_FOLDER_DEPTH, MAX_FOLDER_DEPTH, "folder depth"),
     }
   end
-  order.proposed = valid_guid_list(value.proposed, MAX_TRACKS, known, "proposed track order")
-  order.movable = valid_guid_list(value.movable, MAX_TRACKS, known, "movable tracks")
-  if #order.proposed ~= #order.current then fail("proposed track order is incomplete") end
+  local is_movable = {}
+  order.movable = valid_name_list(value.movable, MAX_TRACKS, known, "movable tracks")
+  for _, guid in ipairs(order.movable) do is_movable[guid] = true end
 
   local closed
   order.parents, closed = group_parents(order.current)
   if not closed then fail("the last group is not closed, so no track can be moved") end
+  local is_group = {}
+  for _, parent in pairs(order.parents) do is_group[parent] = true end
+
+  -- wanted is each track's group afterwards. Only the group items that the order
+  -- names may change it, and only for single tracks: loose ones, or ones that are
+  -- one group deep and join a group that is there.
+  local by_id, joined = {}, {}
+  order.wanted = {}
+  for guid, parent in pairs(order.parents) do order.wanted[guid] = parent end
+  for _, item in ipairs(items) do if item.verb == "group_tracks" then by_id[item.id] = item end end
+  if not is_array(value.groups) or #value.groups > MAX_ITEMS then fail("groups to make are invalid") end
+  for index, id in ipairs(value.groups) do
+    local item = type(id) == "string" and by_id[id]
+    if not item or item.in_order then fail("the track order names an unknown or repeated group") end
+    item.in_order = true
+    order.groups[index] = item
+    local existing = item.target.track_guid
+    item.group = existing or item.id
+    if existing and not is_group[existing] then fail("the group to join is not a group") end
+    if #item.payload.tracks < (existing and 1 or 2) then fail("a group has too few tracks") end
+    if not existing then
+      if known[item.id] then fail("a new group has the name of a track") end
+      known[item.id] = true
+      order.wanted[item.id] = ""
+    end
+    for _, guid in ipairs(item.payload.tracks) do
+      local parent = order.parents[guid]
+      if not parent or joined[guid] or is_group[guid] or not is_movable[guid] or parent == existing or
+          (parent ~= "" and (not existing or order.parents[parent] ~= "")) then
+        fail("a track cannot join the group")
+      end
+      joined[guid] = true
+      order.wanted[guid] = item.group
+    end
+  end
+
+  order.proposed = valid_name_list(value.proposed, MAX_TRACKS + MAX_ITEMS, known, "proposed track order")
+  local total = 0
+  for _ in pairs(order.wanted) do total = total + 1 end
+  if #order.proposed ~= total then fail("proposed track order is incomplete") end
   -- Every group must be one block in the proposed order: a track's parent is
   -- the group that is open when the track is listed.
   local remaining, open_groups = {}, {}
-  for _, entry in ipairs(order.current) do
-    local parent = order.parents[entry.guid]
-    remaining[parent] = (remaining[parent] or 0) + 1
-  end
-  for _, guid in ipairs(order.proposed) do
+  for _, parent in pairs(order.wanted) do remaining[parent] = (remaining[parent] or 0) + 1 end
+  for _, name in ipairs(order.proposed) do
     while #open_groups > 0 and remaining[open_groups[#open_groups]] == 0 do open_groups[#open_groups] = nil end
-    local parent = order.parents[guid]
+    local parent = order.wanted[name]
     if (open_groups[#open_groups] or "") ~= parent then fail("proposed track order would change a group") end
     remaining[parent] = remaining[parent] - 1
-    if remaining[guid] then open_groups[#open_groups + 1] = guid end
+    if remaining[name] then open_groups[#open_groups + 1] = name end
   end
+  order.moved = moved_tracks(order)
   return order
+end
+
+-- What a group row does: its tracks, and for a new group its name and color.
+local function valid_group_payload(value, is_new, label)
+  if not is_object(value) then fail(label .. " payload must be an object") end
+  local payload, seen = {tracks = {}}, {}
+  for key, raw in pairs(value) do
+    if key == "tracks" and is_array(raw) and #raw <= MAX_TRACKS then
+      for index, guid in ipairs(raw) do
+        payload.tracks[index] = valid_guid(guid)
+        if seen[guid] then fail(label .. " repeats a track") end
+        seen[guid] = true
+      end
+    elseif is_new and key == "new_name" then
+      payload.new_name = valid_text(raw, MAX_NAME_BYTES, true, label .. " new name")
+    elseif is_new and key == "color" then
+      payload.color = valid_rgb(raw)
+    else
+      fail(label .. " payload has unknown field " .. tostring(key))
+    end
+  end
+  if is_new and not (payload.new_name and payload.color) then fail(label .. " has no name or color") end
+  return payload
 end
 
 -- The Go service leaves out a payload field that does not change.
@@ -424,7 +514,6 @@ local function validate_plan(value)
   exact_object(value, fields, "plan")
   if value.schema_version ~= SCHEMA_VERSION then fail("unsupported schema version") end
   local plan = {schema_version = SCHEMA_VERSION, plan_id = valid_stable_id(value.plan_id, "plan ID")}
-  if value.track_order ~= nil then plan.track_order = valid_track_order(value.track_order) end
 
   exact_object(value.inspected_project, {"name", "path", "project_change_count"}, "inspected project")
   plan.inspected_project = {
@@ -458,6 +547,19 @@ local function validate_plan(value)
       }
       item.payload = valid_track_payload(raw.payload, item.target.snapshot_name, label)
       item.mutation_key = "track:" .. item.target.track_guid
+    elseif item.verb == "group_tracks" then
+      if not is_object(raw.target) then fail(label .. " target must be an object") end
+      local is_new = next(raw.target) == nil
+      item.target = {}
+      if not is_new then
+        exact_object(raw.target, {"track_guid", "snapshot_name"}, label .. " target")
+        item.target = {
+          track_guid = valid_guid(raw.target.track_guid),
+          snapshot_name = valid_text(raw.target.snapshot_name, MAX_NAME_BYTES, false, label .. " snapshot name"),
+        }
+      end
+      item.payload = valid_group_payload(raw.payload, is_new, label)
+      item.mutation_key = "group:" .. item.id
     elseif item.verb == "rename_marker" or item.verb == "rename_region" then
       exact_object(raw.target, {"marker_id", "snapshot_name"}, label .. " target")
       exact_object(raw.payload, {"new_name"}, label .. " payload")
@@ -486,12 +588,73 @@ local function validate_plan(value)
     mutation_targets[item.mutation_key] = true
     plan.items[#plan.items + 1] = item
   end
+  if value.track_order ~= nil then plan.track_order = valid_track_order(value.track_order, plan.items) end
   return plan
 end
 
 local function marker_key(is_region, id)
   return (is_region and "region:" or "marker:") .. tostring(id)
 end
+
+-- BEGIN SOUND CHECKS. The same text is in the inspector and in the applier.
+local function config_number(name)
+  local ok, value = reaper.get_config_var_string(name)
+  return ok and tonumber(value) or nil
+end
+
+-- One bit for each track group in which the track follows a VCA leader. This is
+-- the only form of these two calls that the runner's audit accepts: a mask of
+-- zero sets nothing. A REAPER without the second call has 64 groups at most.
+local function follows_vca(track)
+  if reaper.GetSetTrackGroupMembership(track, "VOLUME_VCA_FOLLOW", 0, 0) ~= 0 then return true end
+  for offset = 32, 96, 32 do
+    local ok, bits = pcall(function()
+      return reaper.GetSetTrackGroupMembershipEx(track, "VOLUME_VCA_FOLLOW", offset, 0, 0)
+    end)
+    if ok and bits ~= 0 then return true end
+  end
+  return false
+end
+
+-- What on a group's own track changes the sound of the tracks in it. The renders
+-- in scripts/spikes/reaper-track-group settled the list; whatever they could not
+-- rule out is on it.
+local function sound_changes(track)
+  local changes = {}
+  local function value(key) return reaper.GetMediaTrackInfo_Value(track, key) end
+  local function same(code, neutral)
+    if not neutral then changes[#changes + 1] = code end
+  end
+  same("effect", reaper.TrackFX_GetCount(track) == 0)
+  same("input_effect", reaper.TrackFX_GetRecCount(track) == 0)
+  same("fader", value("D_VOL") == 1)
+  same("pan", value("D_PAN") == 0 and value("D_DUALPANL") == -1 and value("D_DUALPANR") == 1)
+  same("width", value("D_WIDTH") == 1)
+  same("mute", value("B_MUTE") == 0)
+  same("phase", value("B_PHASE") == 0)
+  same("solo", value("I_SOLO") == 0)
+  same("solo_defeat", value("B_SOLO_DEFEAT") == 0)
+  same("master_send", value("B_MAINSEND") == 1 and value("C_MAINSEND_OFFS") == 0 and value("C_MAINSEND_NCH") == 0)
+  same("send", reaper.GetTrackNumSends(track, 0) == 0)
+  same("hardware_output", reaper.GetTrackNumSends(track, 1) == 0)
+  same("envelope", reaper.CountTrackEnvelopes(track) == 0)
+  same("vca", not follows_vca(track))
+  local mode, law, taper = value("I_PANMODE"), value("D_PANLAW"), value("I_PANLAW_FLAGS")
+  if mode < 0 then mode = config_number("panmode") end
+  if law < 0 then law = config_number("panlaw") end
+  if taper < 0 then taper = config_number("panlawflags") end
+  same("pan_mode", mode == 0 or mode == 3 or mode == 5 or mode == 6)
+  same("pan_law", law == 1 or law ~= nil and math.abs(law - math.sqrt(2)) < 1e-4 and mode == 3 and taper == 3)
+  return changes
+end
+
+-- The highest channel that the track's master send reaches.
+local function send_channels(track)
+  local count = reaper.GetMediaTrackInfo_Value(track, "C_MAINSEND_NCH")
+  if count <= 0 then count = reaper.GetMediaTrackInfo_Value(track, "I_NCHAN") end
+  return math.floor(reaper.GetMediaTrackInfo_Value(track, "C_MAINSEND_OFFS") + count)
+end
+-- END SOUND CHECKS.
 
 local home = os.getenv("HOME") or os.getenv("USERPROFILE")
 if not home or home == "" then fail("home directory is unavailable") end
@@ -562,10 +725,59 @@ local function pending(item, operation)
   has_mutations = true
 end
 
+local stale_tracks = {}
+local live_parents = group_parents(live_tracks)
+local master_channels = reaper.GetMediaTrackInfo_Value(reaper.GetMasterTrack(project), "I_NCHAN")
+
+-- Why a group cannot be made or joined now, or nil. These sentences reach an
+-- assistant, so none names anything in the project.
+local function group_problem(item)
+  local existing = item.target.track_guid
+  if #item.payload.tracks == 0 then return "None of its tracks were ticked" end
+  if not existing and #item.payload.tracks < 2 then return "Fewer than two of its tracks were ticked" end
+  if existing then
+    if not tracks[existing] then return "The group is no longer in the project" end
+    if tracks[existing].name ~= item.target.snapshot_name then return "The group was renamed since the proposal" end
+  end
+  for _, entry in ipairs(live_tracks) do
+    if reaper.GetMediaTrackInfo_Value(entry.track, "I_SOLO") ~= 0 then
+      return "A track is soloed, so a group could change the sound"
+    end
+  end
+  for _, guid in ipairs(item.payload.tracks) do
+    local live = tracks[guid]
+    if not live then return "A track of the group is no longer in the project" end
+    if stale_tracks[guid] then return "A track of the group was renamed since the proposal" end
+    if reaper.GetMediaTrackInfo_Value(live.track, "B_SOLO_DEFEAT") ~= 0 then
+      return "A track of the group has solo defeat on, so the group would change the sound"
+    end
+    -- Every group that the move adds to the track's way to the master or takes
+    -- from it; one on both ways changes nothing.
+    local around, joins = {}, {}
+    local group = live_parents[guid]
+    while group ~= "" do around[group] = true; group = live_parents[group] end
+    group = existing or ""
+    while group ~= "" do joins[group] = true; group = live_parents[group] end
+    for _, pair in ipairs({{around, joins}, {joins, around}}) do
+      for name in pairs(pair[1]) do
+        if not pair[2][name] then
+          local owner = tracks[name].track
+          if #sound_changes(owner) > 0 then
+            return "A group that a track would join or leave now changes the sound"
+          end
+          if send_channels(live.track) > 2 and reaper.GetMediaTrackInfo_Value(owner, "I_NCHAN") ~= master_channels then
+            return "A track of the group sends more channels than the group passes on"
+          end
+        end
+      end
+    end
+  end
+  return nil
+end
+
 -- Moves are one decision: the proposed order was worked out for one track list,
 -- so it is applied whole or not at all.
 local order = {status = "none"}
-local stale_tracks = {}
 for _, item in ipairs(plan.items) do
   if item.verb == "tidy_track" then
     local live = tracks[item.target.track_guid]
@@ -585,6 +797,11 @@ if plan.track_order then
     for _, guid in ipairs(plan.track_order.movable) do
       if stale_tracks[guid] then
         order.status, order.reason = "skipped", "A track to move was renamed since the proposal"
+      end
+    end
+    for _, item in ipairs(plan.track_order.groups) do
+      if group_problem(item) then
+        order.status, order.reason = "skipped", "A group to make or join changed since the proposal"
       end
     end
   end
@@ -612,12 +829,21 @@ for _, item in ipairs(plan.items) do
       prepared[#prepared].moves = payload.move
     elseif order.status == "skipped" then
       skipped(item, order.reason)
-    elseif order.status == "pending" then
+    elseif order.status == "pending" and plan.track_order.moved[item.target.track_guid] then
       -- Settled by the move itself.
       prepared[#prepared + 1] = {id = item.id, verb = item.verb, status = "pending", moves = true}
     else
       -- Its place was its only change, and the rows left out keep it there.
       skipped(item, "Nothing to move with the rows that were ticked")
+    end
+  elseif item.verb == "group_tracks" then
+    local problem = group_problem(item)
+    if problem then
+      skipped(item, problem)
+    elseif item.in_order and order.status == "pending" then
+      prepared[#prepared + 1] = {id = item.id, verb = item.verb, status = "pending", moves = true}
+    else
+      skipped(item, order.reason or "The group changed since the proposal")
     end
   elseif item.verb == "rename_marker" or item.verb == "rename_region" then
     local is_region = item.verb == "rename_region"
@@ -674,22 +900,83 @@ local function move_children(siblings, wanted)
   end
 end
 
-local function move_tracks()
-  local parents = plan.track_order.parents
-  local siblings, wanted, groups = {}, {}, {}
-  for _, entry in ipairs(plan.track_order.current) do
-    local parent = parents[entry.guid]
-    if not siblings[parent] then siblings[parent], wanted[parent] = {}, {}; groups[#groups + 1] = parent end
-    table.insert(siblings[parent], entry.guid)
+-- Makes the group of an item where its first track is and puts it in tracks under
+-- the item's ID. It is empty and neutral: no defaults, 0 dB, a pan law of its own,
+-- because a project's pan law would lower everything in it, and as many channels
+-- as the master.
+local new_tracks = {}
+local function make_group(item)
+  local first = tracks[item.payload.tracks[1]].track
+  local index = math.floor(reaper.GetMediaTrackInfo_Value(first, "IP_TRACKNUMBER")) - 1
+  reaper.InsertTrackAtIndex(index, false)
+  local group = reaper.GetTrack(project, index)
+  local guid = group and valid_guid(reaper.GetTrackGUID(group))
+  if not guid or tracks[guid] then error("REAPER did not make the group", 0) end
+  new_tracks[#new_tracks + 1] = {track = group, guid = guid, item = item}
+  tracks[item.id] = new_tracks[#new_tracks]
+  local color = item.payload.color
+  local native = reaper.ColorToNative(color.red, color.green, color.blue) | CUSTOM_COLOR_FLAG
+  if not (reaper.GetSetMediaTrackInfo_String(group, "P_NAME", item.payload.new_name, true)) or
+      not reaper.SetMediaTrackInfo_Value(group, "I_CUSTOMCOLOR", native) or
+      not reaper.SetMediaTrackInfo_Value(group, "D_PANLAW", 1) or
+      not reaper.SetMediaTrackInfo_Value(group, "I_NCHAN", master_channels) then
+    error("REAPER refused to set up the group", 0)
   end
-  for _, guid in ipairs(plan.track_order.proposed) do table.insert(wanted[parents[guid]], guid) end
+end
+
+-- Puts a track in a group: before the first track in it, or, when the group has
+-- none, right behind the group's own track, which REAPER then makes a group.
+local function join_group(guid, group)
+  local first
+  local list = read_tracks()
+  local parents = group_parents(list)
+  local group_guid = tracks[group].guid
+  for _, entry in ipairs(list) do
+    if parents[entry.guid] == group_guid then first = entry.track; break end
+  end
+  local before = reaper.GetMediaTrackInfo_Value(first or tracks[group].track, "IP_TRACKNUMBER")
+  if first then before = before - 1 end
+  reaper.SetOnlyTrackSelected(tracks[guid].track)
+  if not reaper.ReorderSelectedTracks(math.floor(before), first and 0 or 1) then error("REAPER refused to move a track", 0) end
+end
+
+local function move_tracks()
+  local plan_order = plan.track_order
+  for _, item in ipairs(plan_order.groups) do
+    if not item.target.track_guid then make_group(item) end
+    -- Each goes to the front, so the last one first leaves them in order.
+    for index = #item.payload.tracks, 1, -1 do join_group(item.payload.tracks[index], item.group) end
+  end
+
+  local names = {}
+  for _, entry in ipairs(new_tracks) do names[entry.guid] = entry.item.id end
+  local list = read_tracks()
+  local parents = group_parents(list)
+  local siblings, wanted, groups = {}, {}, {}
+  for _, entry in ipairs(list) do
+    local name = names[entry.guid] or entry.guid
+    local parent = names[parents[entry.guid]] or parents[entry.guid]
+    if parent ~= plan_order.wanted[name] then error("a track did not end up in its group", 0) end
+    if not siblings[parent] then siblings[parent], wanted[parent] = {}, {}; groups[#groups + 1] = parent end
+    table.insert(siblings[parent], name)
+  end
+  for _, name in ipairs(plan_order.proposed) do table.insert(wanted[plan_order.wanted[name]], name) end
   for _, group in ipairs(groups) do move_children(siblings[group], wanted[group]) end
 
   local moved = read_tracks()
   local moved_parents = group_parents(moved)
-  for index, guid in ipairs(plan.track_order.proposed) do
-    if not moved[index] or moved[index].guid ~= guid or moved_parents[guid] ~= parents[guid] then
+  if #moved ~= #plan_order.proposed then error("the tracks did not end up in the proposed order", 0) end
+  for index, name in ipairs(plan_order.proposed) do
+    local guid = moved[index].guid
+    local parent = moved_parents[guid]
+    if (names[guid] or guid) ~= name or (names[parent] or parent) ~= plan_order.wanted[name] then
       error("the tracks did not end up in the proposed order", 0)
+    end
+  end
+  for _, entry in ipairs(new_tracks) do
+    if #sound_changes(entry.track) > 0 or
+        reaper.GetMediaTrackInfo_Value(entry.track, "I_NCHAN") ~= master_channels then
+      error("the new group would change the sound", 0)
     end
   end
 end
@@ -701,6 +988,7 @@ local function apply_order()
   local ok, move_error = pcall(move_tracks)
   local restored, restore_error = pcall(function()
     for _, entry in ipairs(live_tracks) do reaper.SetTrackSelected(entry.track, selected[entry.guid]) end
+    for _, entry in ipairs(new_tracks) do reaper.SetTrackSelected(entry.track, false) end
   end)
   reaper.PreventUIRefresh(-1)
   if ok and restored then

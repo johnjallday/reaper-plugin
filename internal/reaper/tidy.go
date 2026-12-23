@@ -12,10 +12,12 @@ import (
 
 // TidySchemaVersion is the inspected-state, edit-plan, and apply-result schema
 // version Project Tidy reads and writes. Version 2 (0.16.0) gives every track
-// one row with color, name and place. Proposals and reports that 0.15.0 saved
-// carry tidyLegacySchemaVersion; they are listed, never applied.
+// one row with color, name and place. Version 3 (0.17.0) adds groups. A proposal
+// that an earlier version saved is listed, never applied: 0.16.0's carry
+// tidyRowsSchemaVersion, 0.15.0's tidyLegacySchemaVersion.
 const (
-	TidySchemaVersion       = 2
+	TidySchemaVersion       = 3
+	tidyRowsSchemaVersion   = 2
 	tidyLegacySchemaVersion = 1
 )
 
@@ -24,6 +26,7 @@ const (
 	TidyVerbRenameMarker = "rename_marker"
 	TidyVerbRenameRegion = "rename_region"
 	TidyVerbDeleteMarker = "delete_marker"
+	TidyVerbGroupTracks  = "group_tracks"
 
 	TidyApplyStatusApplied = "applied"
 	TidyApplyStatusSkipped = "skipped"
@@ -48,6 +51,7 @@ const (
 	maxTidyChangeCount     = 9_007_199_254_740_991 // Largest exact JSON/Lua integer.
 	maxTidyPositionSeconds = 315_576_000           // Ten years.
 	maxTidyFolderDepth     = 128
+	maxTidyChannels        = 128
 	maxTidyIDBytes         = 64
 )
 
@@ -82,6 +86,9 @@ type TidyInspectedProject struct {
 	Path               string `json:"path"`
 	SaveDirty          bool   `json:"save_dirty"`
 	ProjectChangeCount int64  `json:"project_change_count"`
+	MasterChannels     int    `json:"master_channels"`
+	// Soloed means that any track is soloed.
+	Soloed bool `json:"soloed"`
 }
 
 type TidyInspectedTrack struct {
@@ -97,6 +104,16 @@ type TidyInspectedTrack struct {
 	// The proposal's reasons quote them; no survey or apply result does.
 	Files      []string `json:"files"`
 	Instrument string   `json:"instrument"`
+	// Channels is the track's own count, SendChannels the highest channel its
+	// master send reaches.
+	Channels     int  `json:"channels"`
+	SendChannels int  `json:"send_channels"`
+	SoloDefeat   bool `json:"solo_defeat"`
+	// SoundChanges says what on a group's own track changes the sound of the
+	// tracks in it, in the words of tidySoundChanges. It is empty for a neutral
+	// group and for a track that is no group. Effect is that track's first effect.
+	SoundChanges []string `json:"sound_changes"`
+	Effect       string   `json:"effect"`
 }
 
 type TidyInspectedMarker struct {
@@ -150,6 +167,9 @@ type TidyPlanPayload struct {
 	// Move marks a track whose place changes. The place itself is in
 	// TidyTrackOrder, because it depends on every other ticked track.
 	Move bool `json:"move,omitempty"`
+	// Tracks are the GUIDs that group_tracks puts in the group. The target is the
+	// group that is there; a new group has none, and NewName and Color instead.
+	Tracks []string `json:"tracks,omitempty"`
 }
 
 // TidyApplyResult is apply_result.json. The mutation runner finalizes
@@ -224,6 +244,7 @@ func (s TidyInspectedState) Validate() error {
 	if s.SchemaVersion != TidySchemaVersion || invalidRequiredText(s.Project.Name, maxTidyNameBytes) ||
 		invalidOptionalText(s.Project.Path, maxTidyPathBytes) || s.Project.ProjectChangeCount < 0 ||
 		s.Project.ProjectChangeCount > maxTidyChangeCount ||
+		s.Project.MasterChannels < 0 || s.Project.MasterChannels > maxTidyChannels ||
 		len(s.Tracks) > maxTidyTracks || len(s.Markers) > maxTidyMarkers {
 		return ErrInvalidTidyState
 	}
@@ -235,8 +256,15 @@ func (s TidyInspectedState) Validate() error {
 			track.FolderDepth < -maxTidyFolderDepth || track.FolderDepth > maxTidyFolderDepth ||
 			track.ItemCount < 0 || track.ItemCount > maxTidyObjectCount ||
 			track.FXCount < 0 || track.FXCount > maxTidyObjectCount || !validOptionalTidyRGB(track.Color) ||
-			len(track.Files) > maxTidyTrackFiles || invalidOptionalText(track.Instrument, maxTidySourceNameBytes) {
+			len(track.Files) > maxTidyTrackFiles || invalidOptionalText(track.Instrument, maxTidySourceNameBytes) ||
+			track.Channels < 0 || track.Channels > maxTidyChannels || track.SendChannels < 0 || track.SendChannels > 2*maxTidyChannels ||
+			len(track.SoundChanges) > len(tidySoundChanges) || invalidOptionalText(track.Effect, maxTidySourceNameBytes) {
 			return ErrInvalidTidyState
+		}
+		for _, change := range track.SoundChanges {
+			if tidySoundChanges[change] == "" {
+				return ErrInvalidTidyState
+			}
 		}
 		for _, file := range track.Files {
 			if invalidRequiredText(file, maxTidySourceNameBytes) || strings.ContainsAny(file, `/\`) {
@@ -277,8 +305,7 @@ func (p TidyEditPlan) Validate() error {
 		invalidRequiredText(p.InspectedProject.Name, maxTidyNameBytes) ||
 		invalidOptionalText(p.InspectedProject.Path, maxTidyPathBytes) ||
 		p.InspectedProject.ProjectChangeCount < 0 || p.InspectedProject.ProjectChangeCount > maxTidyChangeCount ||
-		len(p.Items) < 1 || len(p.Items) > maxTidyPlanItems ||
-		p.TrackOrder != nil && p.TrackOrder.validate() != nil {
+		len(p.Items) < 1 || len(p.Items) > maxTidyPlanItems {
 		return ErrInvalidTidyPlan
 	}
 
@@ -298,6 +325,11 @@ func (p TidyEditPlan) Validate() error {
 		}
 		targets[key] = struct{}{}
 	}
+	if p.TrackOrder != nil {
+		if _, err := p.TrackOrder.arrangement(p.Items); err != nil {
+			return ErrInvalidTidyPlan
+		}
+	}
 	return nil
 }
 
@@ -316,7 +348,7 @@ func (i TidyPlanItem) validateShape() error {
 		return target.SnapshotPositionSeconds == nil
 	}
 
-	if i.Verb != TidyVerbTidyTrack && payload.Move {
+	if i.Verb != TidyVerbTidyTrack && payload.Move || i.Verb != TidyVerbGroupTracks && len(payload.Tracks) > 0 {
 		return ErrInvalidTidyPlan
 	}
 	switch i.Verb {
@@ -343,6 +375,24 @@ func (i TidyPlanItem) validateShape() error {
 			*payload.SurvivorMarkerID == *target.MarkerID {
 			return ErrInvalidTidyPlan
 		}
+	case TidyVerbGroupTracks:
+		// An item with fewer tracks than it needs is one whose tracks the person
+		// left out. The applier reports it skipped.
+		isNew := target.TrackGUID == ""
+		if target.MarkerID != nil || target.SnapshotPositionSeconds != nil || payload.SurvivorMarkerID != nil ||
+			isNew != (target.SnapshotName == nil) || isNew != (payload.NewName != nil) || isNew != (payload.Color != nil) ||
+			!validOptionalTidyRGB(payload.Color) || len(payload.Tracks) > maxTidyTracks {
+			return ErrInvalidTidyPlan
+		}
+		if isNew && invalidRequiredText(*payload.NewName, maxTidyNameBytes) ||
+			!isNew && (!validTidyTrackGUID(target.TrackGUID) || invalidOptionalText(*target.SnapshotName, maxTidyNameBytes)) {
+			return ErrInvalidTidyPlan
+		}
+		for _, guid := range payload.Tracks {
+			if !validTidyTrackGUID(guid) {
+				return ErrInvalidTidyPlan
+			}
+		}
 	default:
 		return ErrInvalidTidyPlan
 	}
@@ -352,6 +402,9 @@ func (i TidyPlanItem) validateShape() error {
 func (i TidyPlanItem) mutationTargetKey() string {
 	if i.Verb == TidyVerbTidyTrack {
 		return "track:" + i.Target.TrackGUID
+	}
+	if i.Verb == TidyVerbGroupTracks {
+		return "group:" + i.ID
 	}
 	kind := "marker:"
 	if i.Verb == TidyVerbRenameRegion {
@@ -449,7 +502,7 @@ func validOptionalTidyRGB(color *TidyRGB) bool {
 
 func validTidyVerb(verb string) bool {
 	switch verb {
-	case TidyVerbTidyTrack, TidyVerbRenameMarker, TidyVerbRenameRegion, TidyVerbDeleteMarker:
+	case TidyVerbTidyTrack, TidyVerbRenameMarker, TidyVerbRenameRegion, TidyVerbDeleteMarker, TidyVerbGroupTracks:
 		return true
 	default:
 		return false

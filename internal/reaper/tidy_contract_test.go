@@ -119,7 +119,7 @@ func TestTidyLimitsMatchTheLuaScripts(t *testing.T) {
 	shared := map[string]int{
 		"SCHEMA_VERSION": TidySchemaVersion, "MAX_PLAN_BYTES": maxTidyPlanBytes, "MAX_RESULT_BYTES": maxTidyResultBytes,
 		"MAX_OUTPUT_BYTES": maxTidyStateBytes, "MAX_ITEMS": maxTidyPlanItems, "MAX_TRACKS": maxTidyTracks,
-		"MAX_FOLDER_DEPTH": maxTidyFolderDepth, "MAX_MARKERS": maxTidyMarkers, "MAX_ID_BYTES": maxTidyIDBytes,
+		"MAX_FOLDER_DEPTH": maxTidyFolderDepth, "MAX_CHANNELS": maxTidyChannels, "MAX_MARKERS": maxTidyMarkers, "MAX_ID_BYTES": maxTidyIDBytes,
 		"MAX_NAME_BYTES": maxTidyNameBytes, "MAX_PATH_BYTES": maxTidyPathBytes, "MAX_REASON_BYTES": maxTidyReasonBytes,
 		"MAX_RESULT_TEXT_BYTES": maxTidyResultTextBytes, "MAX_SOURCE_NAME_BYTES": maxTidySourceNameBytes,
 		"MAX_TRACK_FILES": maxTidyTrackFiles, "MAX_OBJECT_COUNT": maxTidyObjectCount, "MAX_MARKER_ID": maxTidyMarkerID,

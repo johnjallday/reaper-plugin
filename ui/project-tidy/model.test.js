@@ -8,6 +8,7 @@ import {
   normalizeProposal,
   normalizeReport,
   proposalMessage,
+  openRows,
   readProposal,
   reportSummary,
   toggleSelection,
@@ -38,8 +39,8 @@ test("the panel orders tracks as the plugin does", async () => {
     ),
   );
   assert.ok(cases.length > 0);
-  for (const { name, rows, order } of cases)
-    assert.deepEqual(trackOrder(rows), order, name);
+  for (const { name, rows, groups, order } of cases)
+    assert.deepEqual(trackOrder(rows, groups), order, name);
 });
 
 test("tracks inside groups are indented", () => {
@@ -85,6 +86,67 @@ test("places follow the ticked rows", () => {
     trackPlaces(proposal).map((place) => place?.after),
     [1, 2, 3, undefined],
   );
+});
+
+const group = (kindOrder, extra = {}) => ({
+  selectable: true,
+  type: "group",
+  label: "New group",
+  name: "Drums",
+  depth: 0,
+  kind_order: kindOrder,
+  reason: "2 loose tracks",
+  ...extra,
+});
+
+test("a group starts unticked, and its tracks can stay out of it", () => {
+  let proposal = open([
+    group(1),
+    track("Vox", 5),
+    track("Kick", 1, { joins: true }),
+    track("Snare", 1, { joins: true, group_only: true }),
+    track("Tom", 1, { joins: true, group_only: true }),
+  ]);
+  const places = () => trackPlaces(proposal).map((place) => place.after);
+  assert.match(proposalMessage(proposal), /Groups start unticked/);
+  // Snare and Tom have nothing to do without the group.
+  assert.deepEqual([...openRows(proposal)], [1, 2, 3]);
+  assert.equal(applyVariables(proposal).selected_rows, "2-3");
+  assert.deepEqual(places(), [0, 2, 1, 3, 4]);
+
+  proposal = toggleSelection(proposal, 1, true);
+  assert.deepEqual(applyVariables(proposal), {
+    proposal_id: "p-1",
+    selected_rows: "1-5",
+    selected_count: 5,
+  });
+  assert.deepEqual(places(), [1, 5, 2, 3, 4]);
+
+  proposal = toggleSelection(proposal, 4, false);
+  assert.equal(applyVariables(proposal).selected_rows, "1-3,5");
+  // Snare stays loose, behind the group and the vocal.
+  assert.deepEqual(places(), [1, 4, 2, 5, 3]);
+
+  // One track makes no group.
+  proposal = toggleSelection(proposal, 5, false);
+  assert.equal(places()[0], 0);
+});
+
+test("a track joins the group that is there", () => {
+  let proposal = open([
+    group(1, { label: "Group", group_place: 2 }),
+    track("Kick", 1, { joins: true, group_only: true }),
+    track("Drums", 0, { depth: 1 }),
+    track("Snare", 1, { depth: -1 }),
+  ]);
+  assert.equal(canApply(proposal), true);
+  proposal = toggleSelection(proposal, 1, true);
+  assert.deepEqual(trackPlaces(proposal), [
+    { before: 2, after: 1 },
+    { before: 1, after: 3 },
+    { before: 2, after: 1 },
+    { before: 3, after: 2 },
+  ]);
 });
 
 test("the selection is sent as ranges with a count", () => {
