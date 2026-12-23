@@ -111,20 +111,21 @@ func TestProposeTidyNameOnlyForNamesAProgramGave(t *testing.T) {
 			t.Errorf("%q is a default name", name)
 		}
 	}
-	for _, name := range []string{"Vox 2", "Audio FX", "Track of the year", "808", "Midi keys", "A"} {
-		if name != "808" && isDefaultTidyName(name) {
+	for _, name := range []string{"Vox 2", "Audio FX", "Track of the year", "808", "909 2", "Midi keys", "A"} {
+		if isDefaultTidyName(name) {
 			t.Errorf("%q is the owner's name", name)
 		}
 	}
 	for want, track := range map[string]TidyInspectedTrack{
-		"Kick In":    {Files: []string{"kick_in.wav"}},
-		"Snare Top":  {Files: []string{"02-snare_top-glued-01.wav"}},
-		"Vox":        {Files: []string{"05-vox-261223_1530.wav"}},
-		"Bass DI":    {Files: []string{"Audio 3.wav", "Bass_DI.wav"}},
-		"ReaSynth":   {Files: []string{"01-261223_1530.wav"}, Instrument: "VSTi: ReaSynth (Cockos)"},
-		"Mini V3":    {Instrument: "VST3i: Mini V3 (Arturia) (2 out)"},
-		"Clav Synth": {Instrument: "AUi: Clav Synth (Maker)"},
-		"":           {Files: []string{"01.wav"}},
+		"Kick In":          {Files: []string{"kick_in.wav"}},
+		"12 String Guitar": {Files: []string{"12-string guitar.wav"}},
+		"Snare Top":        {Files: []string{"02-snare_top-glued-01.wav"}},
+		"Vox":              {Files: []string{"05-vox-261223_1530.wav"}},
+		"Bass DI":          {Files: []string{"Audio 3.wav", "Bass_DI.wav"}},
+		"ReaSynth":         {Files: []string{"01-261223_1530.wav"}, Instrument: "VSTi: ReaSynth (Cockos)"},
+		"Mini V3":          {Instrument: "VST3i: Mini V3 (Arturia) (2 out)"},
+		"Clav Synth":       {Instrument: "AUi: Clav Synth (Maker)"},
+		"":                 {Files: []string{"01.wav"}},
 	} {
 		if got := proposeTidyName(track); got != want {
 			t.Errorf("name for %+v = %q, want %q", track, got, want)

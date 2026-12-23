@@ -71,7 +71,7 @@ func TestTidyServiceProjectsLastReportAndFreshSurveyRecommendation(t *testing.T)
 	service := &Service{}
 	view, err := service.ReadTidyProposal(host, TidyProposalReadInput{})
 	if err != nil || view.LastReport == nil || !view.LastReport.FreshSurveyRecommended ||
-		view.LastReport.UndoSummary != TidyUndoSentence || view.State != TidyProposalStatusApplySkipped {
+		view.LastReport.UndoSummary != "" || view.State != TidyProposalStatusApplySkipped {
 		t.Fatalf("report view = %+v, %v", view, err)
 	}
 	status, err := service.TidyStatus(host)

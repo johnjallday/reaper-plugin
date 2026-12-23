@@ -71,7 +71,8 @@ removed.
 
 Apply runs only checked rows in one REAPER undo step and persists
 applied/skipped/failed reports. A track renamed since the survey is skipped, and
-if the track order changed since then no track is moved. Neither phase has an
+if the track order changed since then no track is moved. A project whose last
+group is not closed keeps its order, and the proposal says so. Neither phase has an
 `.rpp` fallback or a vocabulary for sound-affecting edits. `tidy.survey` and
 `tidy.apply_selection` answer the assistant with counts only: no track, file or
 instrument name reaches a model through them. Tidy needs version 3 of the Ori

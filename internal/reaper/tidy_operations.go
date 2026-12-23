@@ -19,8 +19,9 @@ var canonicalTidyInspectorLua string
 //go:embed tidy_applier.lua
 var canonicalTidyApplierLua string
 
-// errTidyRunnerOutdated reaches the assistant and the person, so it says what
-// to do. A runner older than tidyRunnerVersion refuses Tidy's scripts.
+// errTidyRunnerOutdated is worded for the person. RunTidySurvey turns it into an
+// outcome, because Ori hides the text of an error. A runner older than
+// tidyRunnerVersion refuses Tidy's scripts.
 var errTidyRunnerOutdated = errors.New("the Ori runner registered in REAPER is older than this plugin; update it from live-control setup, then survey again")
 
 // TidySurveyResult answers the assistant, so it holds counts only: no track,
@@ -28,7 +29,7 @@ var errTidyRunnerOutdated = errors.New("the Ori runner registered in REAPER is o
 type TidySurveyResult struct {
 	Outcome            string `json:"outcome"`
 	Summary            string `json:"summary"`
-	ProposalID         string `json:"proposal_id"`
+	ProposalID         string `json:"proposal_id,omitempty"`
 	ItemCount          int    `json:"item_count"`
 	TrackCount         int    `json:"track_count"`
 	UnplacedCount      int    `json:"unplaced_count"`
@@ -67,6 +68,12 @@ type TidyReasonCount struct {
 	Count  int    `json:"count"`
 }
 
+// The outcomes of a survey that made no proposal.
+const (
+	TidySurveyRunnerOutdated = "runner_outdated"
+	TidySurveyTooLarge       = "too_large"
+)
+
 const (
 	maxTidySelectionBytes = 8 << 10
 	maxTidyReasonCounts   = 16
@@ -86,6 +93,9 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	}
 
 	state, err := s.runTidyInspection(ctx, host)
+	if errors.Is(err, errTidyRunnerOutdated) {
+		return TidySurveyResult{Outcome: TidySurveyRunnerOutdated, Summary: "No survey was made: " + err.Error() + "."}, nil
+	}
 	if err != nil {
 		return TidySurveyResult{}, err
 	}
@@ -100,7 +110,10 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	}
 	proposal, err := GenerateTidySurvey(state, conventions.Conventions, proposalID, conventions.Note)
 	if errors.Is(err, ErrTidyProjectTooLarge) {
-		return TidySurveyResult{}, err
+		return TidySurveyResult{
+			Outcome: TidySurveyTooLarge, Summary: "No proposal was made: " + err.Error() + ".",
+			TrackCount: len(state.Tracks), ProjectChangeCount: state.Project.ProjectChangeCount,
+		}, nil
 	}
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey proposal is invalid")
@@ -123,6 +136,9 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	}
 	if proposal.UnplacedCount > 0 {
 		summary += fmt.Sprintf(" %d track(s) that no word places are left alone.", proposal.UnplacedCount)
+	}
+	if proposal.OrderKept {
+		summary += " " + tidyOrderKeptNote
 	}
 	return TidySurveyResult{
 		Outcome: outcome, Summary: summary, ProposalID: proposalID,
@@ -196,7 +212,7 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 		AppliedCount:             applied, SkippedCount: skipped, FailedCount: failed,
 		SkippedReasons: tidySkippedReasons(applyResult.Items),
 		OrderStatus:    applyResult.Order.Status, OrderReason: applyResult.Order.Reason,
-		UndoSummary: TidyUndoSentence,
+		UndoSummary: tidyUndoSummary(applyResult.ProjectChangeCountBefore, applyResult.ProjectChangeCountAfter),
 	}, nil
 }
 
@@ -307,7 +323,7 @@ func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, selected []bool
 			continue
 		}
 		// A row whose only change was its place stays in the plan when the rows
-		// left out mean it no longer moves.
+		// left out mean it no longer moves. The applier reports it skipped.
 		onlyPlace := item.Payload.Color == nil && item.Payload.NewName == nil
 		result.Items[index].Payload.Move = moved[item.Target.TrackGUID] || onlyPlace
 	}

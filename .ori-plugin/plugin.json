@@ -1355,7 +1355,9 @@
                 "maxLength": 32,
                 "enum": [
                   "proposal",
-                  "already_tidy"
+                  "already_tidy",
+                  "runner_outdated",
+                  "too_large"
                 ]
               },
               "summary": {
@@ -1394,7 +1396,6 @@
             "required": [
               "outcome",
               "summary",
-              "proposal_id",
               "item_count",
               "track_count",
               "unplaced_count",

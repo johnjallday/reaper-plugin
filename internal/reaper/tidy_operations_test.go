@@ -3,7 +3,6 @@ package reaper
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -238,9 +237,16 @@ func TestTidySurveySaysWhenTheRunnerIsTooOld(t *testing.T) {
 		probes := ProbeSet{WebRemote: probe, Transport: probe, Runner: runnerProbeStub{observation: RunnerObservation{State: ProbeReady, Root: runnerRoot, CommandID: commandID, Version: version}}}
 		service := NewService(NewManagerFromEnv(), probes, runnerRootStub{root: runnerRoot})
 		service.client.http = server.Client()
-		_, err := service.RunTidySurvey(context.Background(), HostContext{WorkspaceID: "w", WorkspaceRoot: root, ProjectEntry: project})
-		if err == nil || errors.Is(err, errTidyRunnerOutdated) != want {
-			t.Errorf("runner version %d: error = %v", version, err)
+		result, err := service.RunTidySurvey(context.Background(), HostContext{WorkspaceID: "w", WorkspaceRoot: root, ProjectEntry: project})
+		if want != (err == nil) || want != (result.Outcome == TidySurveyRunnerOutdated) {
+			t.Errorf("runner version %d: %+v, error = %v", version, result, err)
+		}
+		if want {
+			// Ori hides the text of an error, so the advice is in the answer.
+			if !strings.Contains(result.Summary, "update it from live-control setup") {
+				t.Errorf("summary = %q", result.Summary)
+			}
+			checkTidyOutput(t, "tidy.survey", result)
 		}
 	}
 }

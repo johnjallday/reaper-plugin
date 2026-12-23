@@ -254,7 +254,7 @@ func tidyApplyReportProjection(record TidyApplyReportRecord, rows []TidyProposal
 		OrderStatus:            TidyOrderStatusNone,
 		Items:                  []TidyReportRowView{},
 		FreshSurveyRecommended: record.Outcome == TidyReportOutcomeFullySkipped,
-		UndoSummary:            TidyUndoSentence,
+		UndoSummary:            tidyUndoSummary(record.ProjectChangeCountBefore, record.ProjectChangeCountAfter),
 	}
 	view.AppliedCount, view.SkippedCount, view.FailedCount = tidyResultCounts(record.Items)
 	if record.Order != nil {

@@ -20,6 +20,15 @@ const (
 	TidyUndoSentence = "All applied changes are a single undo step in REAPER (one Ctrl+Z reverts everything)."
 )
 
+// tidyUndoSummary is empty when the pass changed nothing: an undo would then
+// take back the person's own last step.
+func tidyUndoSummary(before, after int64) string {
+	if after == before {
+		return ""
+	}
+	return TidyUndoSentence
+}
+
 type TidyApplyReportRecord struct {
 	SchemaVersion            int       `json:"schema_version"`
 	ProposalID               string    `json:"proposal_id"`
@@ -91,10 +100,12 @@ func (s *TidyArtifactStore) WriteApplyReport(proposalID string, result TidyApply
 	default:
 		proposal.Record.Status = TidyProposalStatusApplyFailed
 	}
-	if err := s.writeRecord(proposal.Record); err != nil {
+	// The panel reads again when the proposal's status changes, so the report is
+	// written first.
+	if err := s.writeApplyReportRecord(record); err != nil {
 		return TidyStoredApplyReport{}, err
 	}
-	if err := s.writeApplyReportRecord(record); err != nil {
+	if err := s.writeRecord(proposal.Record); err != nil {
 		return TidyStoredApplyReport{}, err
 	}
 	return TidyStoredApplyReport{Record: record, Result: result, Markdown: markdown}, nil
@@ -250,7 +261,7 @@ func (s *TidyArtifactStore) loadApplyReport(record TidyApplyReportRecord) (TidyS
 		}
 	}
 	markdown, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, record.MarkdownFile), s.tidyRoot, maxTidyArtifactSummaryBytes)
-	if err != nil || !strings.Contains(string(markdown), TidyUndoSentence) {
+	if err != nil || !strings.Contains(string(markdown), tidyUndoSummary(record.ProjectChangeCountBefore, record.ProjectChangeCountAfter)) {
 		return TidyStoredApplyReport{}, errors.New("tidy apply report Markdown is invalid")
 	}
 	return TidyStoredApplyReport{Record: record, Result: result, Markdown: string(markdown)}, nil
@@ -312,7 +323,11 @@ func renderTidyApplyReport(proposal TidyStoredProposal, record TidyApplyReportRe
 	if record.Outcome == TidyReportOutcomeFullySkipped {
 		report.WriteString("Run a fresh survey before trying to apply this cleanup again.\n\n")
 	}
-	report.WriteString(TidyUndoSentence + "\n")
+	if undo := tidyUndoSummary(record.ProjectChangeCountBefore, record.ProjectChangeCountAfter); undo != "" {
+		report.WriteString(undo + "\n")
+	} else {
+		report.WriteString("REAPER was not changed, so there is nothing to undo.\n")
+	}
 	return report.String()
 }
 

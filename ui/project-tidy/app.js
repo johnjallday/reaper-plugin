@@ -57,7 +57,7 @@ function renderReport() {
   nodes.reportItems.replaceChildren();
   if (!report) return;
   nodes.undoNote.textContent = report.undoSummary;
-  nodes.undoNote.hidden = report.applied === 0;
+  nodes.undoNote.hidden = !report.undoSummary;
   nodes.reportTitle.textContent = report.freshSurveyRecommended
     ? "Fresh survey needed"
     : `Tidy report · ${report.outcome.replaceAll("_", " ")}`;

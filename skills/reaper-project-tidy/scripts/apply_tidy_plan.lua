@@ -616,8 +616,8 @@ for _, item in ipairs(plan.items) do
       -- Settled by the move itself.
       prepared[#prepared + 1] = {id = item.id, verb = item.verb, status = "pending", moves = true}
     else
-      -- Nothing left to move with the rows that were ticked.
-      prepared[#prepared + 1] = {id = item.id, verb = item.verb, status = "applied"}
+      -- Its place was its only change, and the rows left out keep it there.
+      skipped(item, "Nothing to move with the rows that were ticked")
     end
   elseif item.verb == "rename_marker" or item.verb == "rename_region" then
     local is_region = item.verb == "rename_region"

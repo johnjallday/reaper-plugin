@@ -218,6 +218,46 @@ func TestTidyLuaRenamedTrackKeepsItsPlace(t *testing.T) {
 	lua.wantTracks("Lead!, Kick In*, Bass DI*, Guitars*, Guitars/Gtr L*, Guitars/Gtr R*, Mystery, ReaSynth*")
 }
 
+// With the other row left out nothing can move. An undo offered then would take
+// back the person's own last step.
+func TestTidyLuaRowThatCannotMoveIsSkippedWithoutAnUndo(t *testing.T) {
+	lua := startTidyLua(t)
+	lua.do(`add{name="Vox"}`)
+	lua.do(`add{name="Bass"}`)
+	survey, _ := lua.survey()
+	if colored := lua.apply(survey.ProposalID, "1", 1); colored.AppliedCount != 1 || colored.UndoSummary != TidyUndoSentence {
+		t.Fatalf("first pass = %+v", colored)
+	}
+	survey, _ = lua.survey()
+	result := lua.apply(survey.ProposalID, "1", 1)
+	checkTidyOutput(t, "tidy.apply_selection", result)
+	if result.AppliedCount != 0 || result.SkippedCount != 1 || result.UndoSummary != "" ||
+		result.ProjectChangeCountAfter != result.ProjectChangeCountBefore || !strings.Contains(result.SkippedReasons[0].Reason, "Nothing to move") {
+		t.Fatalf("result = %+v", result)
+	}
+	view, err := lua.service.ReadTidyProposal(lua.host, TidyProposalReadInput{})
+	if err != nil || view.LastReport == nil || view.LastReport.UndoSummary != "" {
+		t.Fatalf("report = %+v, %v", view.LastReport, err)
+	}
+	lua.wantTracks("Vox*, Bass")
+}
+
+func TestTidyLuaSaysWhyAnOpenGroupKeepsTheOrder(t *testing.T) {
+	lua := startTidyLua(t)
+	lua.do(`add{name="Vox"}`)
+	lua.do(`add{name="Kick"}`)
+	lua.do(`add{name="Guitars", depth=1}`)
+	lua.do(`add{name="Gtr"}`)
+	survey, view := lua.survey()
+	checkTidyOutput(t, "tidy.survey", survey)
+	if !strings.Contains(survey.Summary, tidyOrderKeptNote) || !strings.Contains(view.ConventionsNote, tidyOrderKeptNote) {
+		t.Fatalf("summary = %q, note = %q", survey.Summary, view.ConventionsNote)
+	}
+	if result := lua.apply(survey.ProposalID, "1-4", 4); result.OrderStatus != TidyOrderStatusNone || result.AppliedCount != 4 {
+		t.Fatalf("result = %+v", result)
+	}
+}
+
 func TestTidyLuaThreeHundredTracks(t *testing.T) {
 	lua := startTidyLua(t)
 	for number := 1; number <= 300; number++ {

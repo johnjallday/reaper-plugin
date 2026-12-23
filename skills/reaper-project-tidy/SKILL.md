@@ -55,6 +55,8 @@ loads or seeds `conventions.md`, generates only the closed v2 verbs, and
 persists the proposal artifacts. Its result holds counts only: no track, file or
 instrument name. Report those counts and point to the Project Tidy panel, where
 the user reviews the rows; never recreate its work with ad-hoc shell commands.
+The outcomes `runner_outdated` and `too_large` mean that no proposal was made:
+tell the user what `summary` says and stop.
 
 For Apply, call the trusted `tidy.apply_selection` operation through
 `plugin_reaper_plugin_reaper_live_control_tidy_apply_selection`, passing only
@@ -155,9 +157,11 @@ a name or a place for it.
 - **Name:** only a track with no name, or with the name a program gave it
   (“Audio 3”), gets a new one: from its audio file, or else its instrument.
   Every other name is the user's and stays.
-- **Order:** the kinds in the order the conventions list them, first come first
-  within a kind. No track changes group, and a group moves as one block. A track
-  that is not placed or not ticked keeps its slot.
+- **Order:** drums, bass, guitars, keys, vocals, bus_fx, reference, whatever
+  order `conventions.md` lists them in; first come first within a kind. No track
+  changes group, and a group moves as one block. A track that is not placed or
+  not ticked keeps its slot. When the last group in the project is not closed,
+  no track moves; say so.
 
 Every proposed item needs a musician-readable line and a reason tied to one of:
 

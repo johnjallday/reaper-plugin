@@ -15,6 +15,8 @@ import (
 const (
 	tidyConventionsFileName = "conventions.md"
 	maxTidyConventionsBytes = 64 << 10
+
+	tidyOrderKeptNote = "The last group in this project is not closed, so no track is moved."
 )
 
 //go:embed tidy_defaults.md
@@ -46,7 +48,9 @@ type TidySurveyProposal struct {
 	Rows        []TidyProposalRow
 	AlreadyTidy bool
 	// UnplacedCount is how many tracks no word places.
-	UnplacedCount   int
+	UnplacedCount int
+	// OrderKept means the project ends inside an open group, so nothing moves.
+	OrderKept       bool
 	ConventionsNote string
 }
 
@@ -296,6 +300,14 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 		ticked[item.ID] = true
 	}
 	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked)
+	depths := make([]int, len(state.Tracks))
+	for index, track := range state.Tracks {
+		depths[index] = track.FolderDepth
+	}
+	if _, closed := tidyTrackTree(depths); !closed {
+		proposal.OrderKept = true
+		proposal.ConventionsNote = strings.TrimSpace(conventionsNote + " " + tidyOrderKeptNote)
+	}
 	for _, row := range proposal.Rows {
 		if row.KindOrder == 0 {
 			proposal.UnplacedCount++

@@ -261,11 +261,14 @@ func splitTidyDigits(value string) string {
 }
 
 var (
-	tidyDefaultName = regexp.MustCompile(`(?i)^(?:(?:(?:new|audio|midi|inst|instrument) )?track|audio|midi|inst|instrument|untitled|recording)?[ _#-]*\d*$`)
+	// A bare number has at most two digits: "07" is a track number, "808" a drum.
+	tidyDefaultName = regexp.MustCompile(`(?i)^(?:(?:(?:(?:new|audio|midi|inst|instrument) )?track|audio|midi|inst|instrument|untitled|recording)[ _#-]*\d*|[ _#-]*\d{0,2})$`)
 	// "3-Audio", as Live names its tracks.
 	tidyNumberedDefaultName = regexp.MustCompile(`(?i)^\d+[ _-]+(?:audio|midi)$`)
 
 	tidyFileNumberPrefix = regexp.MustCompile(`^\d{1,2}[-_. ]+`)
+	// "12-string guitar": the number belongs to the name.
+	tidyStringCount      = regexp.MustCompile(`(?i)^\d{1,2}[-_ ]string\b`)
 	tidyFileStampSuffix  = regexp.MustCompile(`[-_ ]+\d{6}[-_]\d{4,6}(?:[-_ ]\d+)?$`)
 	tidyFileRenderSuffix = regexp.MustCompile(`(?i)[-_ ]+(?:glued|render|rendered|consolidated|bounce|bounced)(?:[-_ ]*\d+)?$`)
 
@@ -306,7 +309,9 @@ func tidyNameFromFile(file string) string {
 	name := strings.TrimSuffix(file, path.Ext(file))
 	name = tidyFileRenderSuffix.ReplaceAllString(name, "")
 	name = tidyFileStampSuffix.ReplaceAllString(name, "")
-	name = tidyFileNumberPrefix.ReplaceAllString(name, "")
+	if !tidyStringCount.MatchString(name) {
+		name = tidyFileNumberPrefix.ReplaceAllString(name, "")
+	}
 	words := strings.FieldsFunc(name, func(r rune) bool { return r == '_' || r == '-' || unicode.IsSpace(r) })
 	name = strings.Join(words, " ")
 	if isDefaultTidyName(name) || !strings.ContainsFunc(name, unicode.IsLetter) {
