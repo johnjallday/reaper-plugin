@@ -52,12 +52,18 @@ trusted agent operation `tidy.survey` with an empty input instead of using
 the one to call. The operation performs the
 live preflight, runs the exact canonical inspector through its audited no-undo
 path, validates the bounded state, verifies the host-injected project entry,
-loads or seeds `conventions.md`, generates only the closed v3 verbs, and
+follows the studio's session rules, generates only the closed v3 verbs, and
 persists the proposal artifacts. Its result holds counts only: no track, file or
 instrument name. Report those counts and point to the Project Tidy panel, where
 the user reviews the rows; never recreate its work with ad-hoc shell commands.
 The outcomes `runner_outdated` and `too_large` mean that no proposal was made:
 tell the user what `summary` says and stop.
+
+The user sets the session rules and the type of a project in the Project Tidy
+panel, under **Edit rules**; no agent operation reads or changes them. When no
+type is chosen yet, the survey uses the rules for every session, with the
+standard order and names. When the user wants another color, word, order, name
+style or group, point to that page.
 
 For Apply, call the trusted `tidy.apply_selection` operation through
 `plugin_reaper_plugin_reaper_live_control_tidy_apply_selection`, passing only
@@ -65,7 +71,9 @@ the host-validated `proposal_id`, `selected_rows` and `selected_count`, copied
 exactly. `selected_rows` lists the ticked rows as ranges, such as `1-40,42`; the
 count must match it or the call is refused. The operation owns fresh
 inspection, selected-only filtering, canonical application, and artifact-report
-persistence. Then call `workspace_save_note` once with the bounded human report;
+persistence. The outcome `outdated` means that the session rules or the type of
+the project changed after the proposal and nothing was applied: say so, ask for a
+fresh survey, and stop. After any other outcome, call `workspace_save_note` once with the bounded human report;
 never rerun the REAPER operation because note creation failed.
 
 The direct shell procedure below remains the portable path when this skill is
@@ -143,13 +151,15 @@ not identities. Tracks are targeted by their opaque braced GUID. Markers and
 regions are targeted by `(is_region, id)` because REAPER permits a marker and a
 region to share one numeric ID.
 
-### 2. Read conventions
+### 2. Follow the session rules
 
-Read `<workspace-project>/conventions.md` before proposing anything. For an old
-workspace where it is missing, seed the plugin's Reaper Song defaults first. If
-it is empty or unusable, use those defaults and say so.
+In Ori the trusted operation follows the rules that the user keeps once for the
+whole studio. Outside Ori there is no rules page: use the standard, which has the
+kinds, colors and words of the Reaper Song blueprint, and say so. Never read,
+create or change a `conventions.md` in a song: earlier versions did, and Tidy no
+longer follows it.
 
-Place each track in one kind of the conventions, by the first of these that
+Place each track in one kind of the rules, by the first of these that
 names one: its own name, its audio file names, its instrument. A group is placed
 by its own name, or else by the kind all its tracks share. Say which it was. A
 track that nothing places is listed and left alone: never guess a kind, a color,
@@ -157,14 +167,16 @@ a name or a place for it.
 
 - **Name:** only a track with no name, or with the name a program gave it
   (“Audio 3”), gets a new one: from its audio file, or else its instrument.
-  Every other name is the user's and stays.
-- **Order:** drums, bass, guitars, keys, vocals, bus_fx, reference, whatever
-  order `conventions.md` lists them in; first come first within a kind. A group
+  Every other name is the user's and stays, unless the rules for this type of
+  project put the names of placed tracks in Title Case or UPPER CASE.
+- **Order:** drums, bass, guitars, keys, vocals, buses and effects, reference,
+  unless the rules for this type of project say otherwise; first come first
+  within a kind. A group
   moves as one block. A track that is not placed or not ticked keeps its slot.
   When the last group in the project is not closed, no track moves and no group
   is proposed; say so.
-- **Groups:** only for drums, bass, guitars, keys and vocals, one row for each
-  kind, unticked at first. A kind that has no group and two or more loose tracks
+- **Groups:** for every kind except buses and effects and reference, one row for
+  each kind, unticked at first unless the rules for this type tick it. A kind that has no group and two or more loose tracks
   gets a new, empty one. A kind that has one takes in its loose tracks, and
   tracks that sit in a group of another kind. Only single tracks move, never a
   group, and never a track more than one group deep. When two groups could be
@@ -180,7 +192,8 @@ a name or a place for it.
 Every proposed item needs a musician-readable line and a reason tied to one of:
 
 - the word that places the track, and where it was found;
-- the configured marker/region casing or numbering rule; or
+- the letter case that the rules set for track names;
+- the standard marker/region casing or numbering rule; or
 - an exact duplicate rule visible in the inspected state.
 
 ### 3. Build only v3 items
@@ -234,7 +247,7 @@ exchange and never changes REAPER.
 ## Review boundary
 
 Stop after presenting the proposal. Items default checked, except the groups,
-which the user has to check. The user may uncheck any item or dismiss the
+which the user has to check when the rules do not. The user may uncheck any item or dismiss the
 proposal. A track whose own row is unchecked stays out of its group. Dismissal
 touches only workspace proposal state. A newer survey supersedes an older open
 proposal.
