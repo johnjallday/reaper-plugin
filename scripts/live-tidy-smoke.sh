@@ -52,21 +52,35 @@ import json, os, sys, tempfile
 mode, state_path, plan_path = sys.argv[1:]
 state = json.load(open(state_path))
 tracks = {track["name"]: track for track in state["tracks"]}
+vox, drums = tracks["Vox 2"]["guid"], tracks["DRUM BUS"]["guid"]
+assert [track["guid"] for track in state["tracks"]] == [vox, drums]
 plan = {
-    "schema_version": 1,
+    "schema_version": 2,
     "plan_id": "live-tidy-smoke",
     "inspected_project": {
         "name": state["project"]["name"],
         "path": state["project"]["path"],
         "project_change_count": state["project"]["project_change_count"],
     },
+    "track_order": {
+        "current": [{"guid": track["guid"], "folder_depth": track["folder_depth"]} for track in state["tracks"]],
+        "proposed": [drums, vox],
+        "movable": [vox, drums],
+    },
     "items": [
         {
-            "id": "color-vocals-custom",
-            "verb": "set_track_color",
-            "target": {"track_guid": tracks["Vox 2"]["guid"]},
-            "payload": {"color": {"red": 1, "green": 2, "blue": 3}},
-            "reason": "live smoke: custom convention changed vocals to rgb(1, 2, 3)",
+            "id": "tidy-vocals",
+            "verb": "tidy_track",
+            "target": {"track_guid": vox, "snapshot_name": "Vox 2"},
+            "payload": {"new_name": "Lead Vox", "color": {"red": 1, "green": 2, "blue": 3}, "move": True},
+            "reason": "live smoke: a new name, color and place",
+        },
+        {
+            "id": "tidy-drums",
+            "verb": "tidy_track",
+            "target": {"track_guid": drums, "snapshot_name": "DRUM BUS"},
+            "payload": {"move": True},
+            "reason": "live smoke: a new place only",
         },
         {
             "id": "rename-marker-1",
@@ -96,10 +110,11 @@ if mode == "unknown":
 elif mode == "malformed":
     plan["items"][0]["payload"]["volume_db"] = -3
 elif mode == "stale":
-    plan["items"][0]["target"]["track_guid"] = "{00000000-0000-0000-0000-000000000000}"
-    plan["items"][1]["target"]["snapshot_name"] = "not-chorus"
-    plan["items"][2]["target"]["snapshot_name"] = "not-region"
-    plan["items"][3]["target"]["snapshot_position_seconds"] = 10.001
+    plan["items"][0]["target"]["snapshot_name"] = "not-vox"
+    plan["items"][1]["target"]["snapshot_name"] = "not-drums"
+    plan["items"][2]["target"]["snapshot_name"] = "not-chorus"
+    plan["items"][3]["target"]["snapshot_name"] = "not-region"
+    plan["items"][4]["target"]["snapshot_position_seconds"] = 10.001
 elif mode != "valid":
     raise SystemExit("unknown plan fixture mode")
 fd, temp_path = tempfile.mkstemp(prefix=".plan-", dir=os.path.dirname(plan_path))
@@ -144,8 +159,9 @@ import json, os, sys
 path = sys.argv[1]
 result = json.load(open(path))
 assert result["project_change_count_before"] == result["project_change_count_after"]
-assert len(result["items"]) == 4
+assert len(result["items"]) == 5
 assert all(item["status"] == "skipped" and item["reason"] for item in result["items"])
+assert result["order"]["status"] == "skipped" and result["order"]["reason"]
 assert os.path.getsize(path) <= 1024 * 1024
 PY
 [ ! -L "$root/apply_result.json" ]
@@ -153,15 +169,16 @@ PY
 inspect
 cmp "$work/baseline.json" "$root/state.json"
 
-# Apply four cosmetic changes in one runner-owned undo block.
+# Apply five reviewed rows in one runner-owned undo block.
 write_plan valid
 status=$(run_lua "$applier")
 [ "$status" = ok ] || { echo "valid plan status=$status" >&2; exit 1; }
 python3 - "$root/apply_result.json" <<'PY'
 import json, sys
 result = json.load(open(sys.argv[1]))
-assert len(result["items"]) == 4
+assert len(result["items"]) == 5
 assert all(item["status"] == "applied" for item in result["items"])
+assert result["order"] == {"status": "applied"}
 print(json.dumps(result, indent=2))
 PY
 inspect
@@ -171,7 +188,8 @@ import json, sys
 result, state = (json.load(open(path)) for path in sys.argv[1:])
 tracks = {track["name"]: track for track in state["tracks"]}
 markers = {(marker["is_region"], marker["id"]): marker for marker in state["markers"]}
-assert tracks["Vox 2"]["color"] == {"red": 1, "green": 2, "blue": 3}
+assert [track["name"] for track in state["tracks"]] == ["DRUM BUS", "Lead Vox"]
+assert tracks["Lead Vox"]["color"] == {"red": 1, "green": 2, "blue": 3}
 assert tracks["DRUM BUS"]["color"] is None
 assert markers[(False, 1)]["name"] == "Chorus"
 assert markers[(True, 202)]["name"] == "Chorus 2"
@@ -181,7 +199,7 @@ assert result["project_change_count_after"] == state["project"]["project_change_
 PY
 
 # The deferred inspector created no intervening undo point. One REAPER undo
-# must therefore restore every applied color/rename/deletion together.
+# must therefore restore every applied name/color/place/deletion together.
 curl -fsS -m 8 "http://127.0.0.1:$port/_/40029" >/dev/null
 sleep 0.2
 inspect
@@ -197,4 +215,4 @@ PY
 [ "$(stat -f %m "$fixture")" = "$fixture_mtime" ]
 "$switcher" restore "$fixture" "$previous"
 opened=false
-echo "live tidy smoke passed: refusal, stale skip, atomic result, four cosmetic changes, one undo, original project restored"
+echo "live tidy smoke passed: refusal, stale skip, atomic result, five rows with a name and a move, one undo, original project restored"

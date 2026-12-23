@@ -3,10 +3,12 @@ package reaper
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -92,8 +94,9 @@ func TestRunTidySurveyUsesCanonicalInspectorAndPersistsProposal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkTidyOutput(t, "tidy.survey", result)
 	proposal, err := stored.ReadProposal(result.ProposalID)
-	if err != nil || proposal.Plan == nil || len(proposal.Record.Items) != result.ItemCount {
+	if err != nil || proposal.Plan == nil || proposal.Record.itemCount() != result.ItemCount {
 		t.Fatalf("stored proposal = %+v, %v", proposal, err)
 	}
 	gotProject, err := os.ReadFile(projectEntry)
@@ -166,7 +169,8 @@ func TestRunTidyApplySelectionStagesOnlyCheckedItemsAndPersistsReport(t *testing
 			}
 			resultData, _ := json.Marshal(TidyApplyResult{
 				SchemaVersion: TidySchemaVersion, PlanID: selected.PlanID,
-				ProjectChangeCountBefore: 80, ProjectChangeCountAfter: 81, Items: items,
+				ProjectChangeCountBefore: 80, ProjectChangeCountAfter: 81,
+				Order: TidyApplyOrder{Status: TidyOrderStatusNone}, Items: items,
 			})
 			if writeErr := os.WriteFile(filepath.Join(runnerRoot, "apply_result.json"), append(resultData, '\n'), 0o600); writeErr != nil {
 				t.Error(writeErr)
@@ -191,11 +195,12 @@ func TestRunTidyApplySelectionStagesOnlyCheckedItemsAndPersistsReport(t *testing
 	selectedIDs := []string{plan.Items[0].ID, plan.Items[2].ID}
 	result, err := service.RunTidyApplySelection(context.Background(), HostContext{
 		WorkspaceID: "workspace-1", WorkspaceRoot: projectRoot, ProjectEntry: projectEntry,
-	}, TidyApplySelectionInput{ProposalID: plan.PlanID, SelectedItemIDs: selectedIDs})
+	}, TidyApplySelectionInput{ProposalID: plan.PlanID, SelectedRows: "1,3", SelectedCount: 2})
 	if err != nil {
 		t.Fatalf("RunTidyApplySelection() error = %v", err)
 	}
-	if actionCalls != 2 || result.Outcome != TidyReportOutcomeApplied || len(result.Items) != 2 || result.UndoSummary != TidyUndoSentence {
+	checkTidyOutput(t, "tidy.apply_selection", result)
+	if actionCalls != 2 || result.Outcome != TidyReportOutcomeApplied || result.AppliedCount != 2 || result.UndoSummary != TidyUndoSentence {
 		t.Fatalf("apply result = %+v, calls=%d", result, actionCalls)
 	}
 	stagedData, err := os.ReadFile(filepath.Join(runnerRoot, "plan.json"))
@@ -209,6 +214,48 @@ func TestRunTidyApplySelectionStagesOnlyCheckedItemsAndPersistsReport(t *testing
 	report, err := store.ReadApplyReport(plan.PlanID)
 	if err != nil || len(report.Record.Items) != 2 {
 		t.Fatalf("stored report = %+v, %v", report, err)
+	}
+}
+
+func TestTidySurveySaysWhenTheRunnerIsTooOld(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "song.rpp")
+	if err := os.WriteFile(project, []byte("<REAPER_PROJECT\n>\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	runnerRoot := t.TempDir()
+	commandID := "_RSdeadBEEF"
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		refusal := "error: read-only audit: API TrackFX_GetInstrument is not read-only"
+		if err := os.WriteFile(filepath.Join(runnerRoot, "last_status.txt"), []byte(refusal), 0o600); err != nil {
+			t.Error(err)
+		}
+	}))
+	defer server.Close()
+	port, _ := strconv.Atoi(strings.TrimPrefix(server.URL, "http://127.0.0.1:"))
+	probe := clientProbe{web: WebRemoteObservation{State: ProbeReady, Port: port}, transport: LiveTransportObservation{State: TransportAvailable, Port: port}}
+	for version, want := range map[int]bool{0: true, tidyRunnerVersion - 1: true, tidyRunnerVersion: false} {
+		probes := ProbeSet{WebRemote: probe, Transport: probe, Runner: runnerProbeStub{observation: RunnerObservation{State: ProbeReady, Root: runnerRoot, CommandID: commandID, Version: version}}}
+		service := NewService(NewManagerFromEnv(), probes, runnerRootStub{root: runnerRoot})
+		service.client.http = server.Client()
+		_, err := service.RunTidySurvey(context.Background(), HostContext{WorkspaceID: "w", WorkspaceRoot: root, ProjectEntry: project})
+		if err == nil || errors.Is(err, errTidyRunnerOutdated) != want {
+			t.Errorf("runner version %d: error = %v", version, err)
+		}
+	}
+}
+
+func TestParseTidySelectionRefusesASlip(t *testing.T) {
+	selected, err := parseTidySelection("1-2,4", 3, 5)
+	if err != nil || !slices.Equal(selected, []bool{true, true, false, true, false}) {
+		t.Fatalf("selection = %v, %v", selected, err)
+	}
+	for ranges, count := range map[string]int{
+		"": 1, "1-2,4": 4, "1-6": 6, "0-1": 2, "2,1": 2, "1,1": 2, "3-2": 1, "1-": 1, "-1": 1, "a": 1, "1,,2": 2, "1-2-3": 3,
+	} {
+		if _, err := parseTidySelection(ranges, count, 5); err == nil {
+			t.Errorf("%q with count %d was accepted", ranges, count)
+		}
 	}
 }
 

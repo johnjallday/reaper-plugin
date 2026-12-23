@@ -201,15 +201,21 @@ button:disabled {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.proposal-key {
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
 .proposal-list {
   max-height: 390px;
   overflow: auto;
 }
 .proposal-item {
   display: grid;
-  grid-template-columns: 22px 1fr;
-  gap: 12px;
-  padding: 15px 20px;
+  grid-template-columns: 20px 76px minmax(0, 1fr) auto;
+  gap: 3px 10px;
+  padding: 10px 20px;
   border-bottom: 1px solid rgba(59, 58, 52, 0.72);
   cursor: pointer;
 }
@@ -222,15 +228,58 @@ button:disabled {
   margin: 2px 0 0;
   accent-color: var(--amber);
 }
-.proposal-line {
-  display: block;
-  font-size: 14px;
-  line-height: 1.45;
+.proposal-item.is-fixed {
+  cursor: default;
+}
+.proposal-item.is-fixed .row-name {
+  color: var(--muted);
+}
+.row-place {
+  color: var(--muted);
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
+.row-place.is-moved {
+  color: var(--cyan);
+}
+.row-name {
+  min-width: 0;
+  padding-left: calc(var(--level, 0) * 14px);
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.row-name > * + * {
+  margin-left: 6px;
+}
+.row-new {
+  color: var(--amber-hot);
+}
+.row-label,
+.row-blank,
+.row-arrow {
+  color: var(--muted);
+}
+.row-color {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+.swatch.is-none {
+  border-style: dashed;
 }
 .proposal-reason {
-  display: block;
-  margin-top: 5px;
+  grid-column: 3 / -1;
   color: var(--muted);
+  overflow-wrap: anywhere;
   font:
     10.5px/1.5 ui-monospace,
     monospace;
@@ -278,6 +327,12 @@ button:disabled {
   margin-top: 14px;
   border: 1px solid var(--line);
   background: #1c1d1b;
+}
+.report-summary,
+.report-more {
+  margin: 0;
+  padding: 12px 20px;
+  color: var(--muted);
 }
 .report-list {
   display: grid;
@@ -373,6 +428,20 @@ footer {
   }
   .survey-button {
     width: 100%;
+  }
+  .proposal-item {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    padding: 10px 14px;
+  }
+  .row-place {
+    grid-column: 2;
+  }
+  .row-color {
+    grid-area: 1 / 3;
+  }
+  .row-name,
+  .proposal-reason {
+    grid-column: 2 / -1;
   }
   .proposal-actions {
     flex-direction: column;

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": {
     "name": "Messy Project",
     "path": "/Users/producer/Songs/Messy Project.RPP",
@@ -14,7 +14,20 @@
       "color": null,
       "folder_depth": 0,
       "item_count": 3,
-      "fx_count": 2
+      "fx_count": 2,
+      "files": ["lead_vox_01.wav"],
+      "instrument": ""
+    },
+    {
+      "guid": "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}",
+      "index": 1,
+      "name": "Audio 3",
+      "color": null,
+      "folder_depth": 0,
+      "item_count": 1,
+      "fx_count": 0,
+      "files": ["kick_in.wav"],
+      "instrument": ""
     }
   ],
   "markers": [

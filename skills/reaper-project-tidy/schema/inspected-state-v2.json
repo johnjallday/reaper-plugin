@@ -1,10 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://ori.local/schemas/reaper-project-tidy/inspected-state-v1.json",
-  "title": "REAPER Project Tidy inspected state v1",
+  "$id": "https://ori.local/schemas/reaper-project-tidy/inspected-state-v2.json",
+  "title": "REAPER Project Tidy inspected state v2",
   "type": "object",
   "properties": {
-    "schema_version": { "const": 1 },
+    "schema_version": { "const": 2 },
     "project": {
       "type": "object",
       "properties": {
@@ -38,7 +38,14 @@
             "maximum": 128
           },
           "item_count": { "type": "integer", "minimum": 0, "maximum": 1000000 },
-          "fx_count": { "type": "integer", "minimum": 0, "maximum": 1000000 }
+          "fx_count": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+          "files": {
+            "description": "Base names of the track's first audio files",
+            "type": "array",
+            "maxItems": 4,
+            "items": { "type": "string", "minLength": 1, "maxLength": 256 }
+          },
+          "instrument": { "type": "string", "maxLength": 256 }
         },
         "required": [
           "guid",
@@ -47,7 +54,9 @@
           "color",
           "folder_depth",
           "item_count",
-          "fx_count"
+          "fx_count",
+          "files",
+          "instrument"
         ],
         "additionalProperties": false
       }

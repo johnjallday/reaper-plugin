@@ -53,14 +53,7 @@ func TestCanonicalTidyInspectorLiveEvidenceKeepsProjectCountUnchanged(t *testing
 	root := filepath.Join("..", "..", "scripts", "spikes", "reaper-project-tidy")
 	var counts []int64
 	for _, filename := range []string{"observed-inspector-state.json", "observed-inspector-repeat.json"} {
-		data, err := os.ReadFile(filepath.Join(root, filename))
-		if err != nil {
-			t.Fatalf("read live inspector evidence %s: %v", filename, err)
-		}
-		state, err := DecodeTidyInspectedState(data)
-		if err != nil {
-			t.Fatalf("decode live inspector evidence %s: %v", filename, err)
-		}
+		state := readObservedTidyState(t, root, filename)
 		counts = append(counts, state.Project.ProjectChangeCount)
 	}
 	if counts[0] != counts[1] {

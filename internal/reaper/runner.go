@@ -22,9 +22,11 @@ const (
 	// runnerVersion is the version the embedded Lua runner writes to
 	// runner.version on every run (TestRunnerLuaWritesItsVersion holds the two
 	// together). Version 2 (0.11.0) added EnumInstalledFX to the read-only
-	// allowlist, which the Studio plugin-list reader needs.
-	runnerVersion             = 2
+	// allowlist, which the Studio plugin-list reader needs. Version 3 (0.16.0)
+	// added what Project Tidy needs for track names and order to both lists.
+	runnerVersion             = 3
 	studioReaderRunnerVersion = 2
+	tidyRunnerVersion         = 3
 )
 
 var (
@@ -45,30 +47,43 @@ var (
 		"EnumInstalledFX":            {},
 		"EnumProjectMarkers3":        {},
 		"EnumProjects":               {},
+		"GetActiveTake":              {},
 		"GetAppVersion":              {},
+		"GetMediaItemTake_Source":    {},
+		"GetMediaSourceFileName":     {},
 		"GetMediaTrackInfo_Value":    {},
 		"GetProjectName":             {},
 		"GetProjectStateChangeCount": {},
 		"GetTrack":                   {},
 		"GetTrackGUID":               {},
+		"GetTrackMediaItem":          {},
 		"GetTrackName":               {},
 		"IsProjectDirty":             {},
 		"TrackFX_GetCount":           {},
+		"TrackFX_GetFXName":          {},
+		"TrackFX_GetInstrument":      {},
 	}
 	tidyApplierAllowedAPIs = map[string]struct{}{
-		"ColorToNative":              {},
-		"CountProjectMarkers":        {},
-		"CountTracks":                {},
-		"DeleteProjectMarker":        {},
-		"EnumProjectMarkers3":        {},
-		"EnumProjects":               {},
-		"GetMediaTrackInfo_Value":    {},
-		"GetProjectName":             {},
-		"GetProjectStateChangeCount": {},
-		"GetTrack":                   {},
-		"GetTrackGUID":               {},
-		"SetMediaTrackInfo_Value":    {},
-		"SetProjectMarker3":          {},
+		"ColorToNative":               {},
+		"CountProjectMarkers":         {},
+		"CountTracks":                 {},
+		"DeleteProjectMarker":         {},
+		"EnumProjectMarkers3":         {},
+		"EnumProjects":                {},
+		"GetMediaTrackInfo_Value":     {},
+		"GetProjectName":              {},
+		"GetProjectStateChangeCount":  {},
+		"GetSetMediaTrackInfo_String": {},
+		"GetTrack":                    {},
+		"GetTrackGUID":                {},
+		"GetTrackName":                {},
+		"IsTrackSelected":             {},
+		"PreventUIRefresh":            {},
+		"ReorderSelectedTracks":       {},
+		"SetMediaTrackInfo_Value":     {},
+		"SetOnlyTrackSelected":        {},
+		"SetProjectMarker3":           {},
+		"SetTrackSelected":            {},
 	}
 )
 

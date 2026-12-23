@@ -40,18 +40,14 @@ type TidyConventionsLoad struct {
 	Note        string
 }
 
-type TidyProposalLine struct {
-	ItemID string `json:"item_id"`
-	Line   string `json:"line"`
-	Reason string `json:"reason"`
-}
-
 type TidySurveyProposal struct {
-	ProposalID      string             `json:"proposal_id"`
-	Plan            *TidyEditPlan      `json:"plan,omitempty"`
-	Lines           []TidyProposalLine `json:"lines"`
-	AlreadyTidy     bool               `json:"already_tidy"`
-	ConventionsNote string             `json:"conventions_note,omitempty"`
+	ProposalID  string
+	Plan        *TidyEditPlan
+	Rows        []TidyProposalRow
+	AlreadyTidy bool
+	// UnplacedCount is how many tracks no word places.
+	UnplacedCount   int
+	ConventionsNote string
 }
 
 func DefaultTidyConventions() []byte {
@@ -294,25 +290,16 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 	}
 	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote}
 
-	for _, track := range state.Tracks {
-		role, matched := inferTidyTrackRole(track.Name, conventions.Roles)
-		if !matched || track.Color != nil && *track.Color == role.Color {
-			continue
+	proposal.Rows, plan.Items = tidyTrackRows(state.Tracks, conventions)
+	ticked := make(map[string]bool, len(plan.Items))
+	for _, item := range plan.Items {
+		ticked[item.ID] = true
+	}
+	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked)
+	for _, row := range proposal.Rows {
+		if row.KindOrder == 0 {
+			proposal.UnplacedCount++
 		}
-		itemID := "color-track-" + strings.ToLower(strings.ReplaceAll(strings.Trim(track.GUID, "{}"), "-", ""))
-		reason := fmt.Sprintf("conventions: %s = rgb(%d, %d, %d)", role.Name, role.Color.Red, role.Color.Green, role.Color.Blue)
-		item := TidyPlanItem{
-			ID: itemID, Verb: TidyVerbSetTrackColor,
-			Target: TidyPlanTarget{TrackGUID: track.GUID}, Payload: TidyPlanPayload{Color: &TidyRGB{Red: role.Color.Red, Green: role.Color.Green, Blue: role.Color.Blue}},
-			Reason: reason,
-		}
-		plan.Items = append(plan.Items, item)
-		current := "no color"
-		if track.Color != nil {
-			current = fmt.Sprintf("rgb(%d, %d, %d)", track.Color.Red, track.Color.Green, track.Color.Blue)
-		}
-		proposed := fmt.Sprintf("rgb(%d, %d, %d)", role.Color.Red, role.Color.Green, role.Color.Blue)
-		proposal.Lines = append(proposal.Lines, TidyProposalLine{ItemID: itemID, Line: fmt.Sprintf("Track %q — %s → %s — %s", track.Name, current, proposed, reason), Reason: reason})
 	}
 
 	deleted, survivors := findExactDuplicateMarkers(state.Markers)
@@ -336,7 +323,9 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 			Payload: TidyPlanPayload{NewName: tidyStringPointer(newName)}, Reason: reason,
 		}
 		plan.Items = append(plan.Items, item)
-		proposal.Lines = append(proposal.Lines, TidyProposalLine{ItemID: itemID, Line: fmt.Sprintf("%s %d — %q → %q — %s", kind, marker.ID, marker.Name, newName, reason), Reason: reason})
+		proposal.Rows = append(proposal.Rows, TidyProposalRow{
+			ItemID: itemID, Type: TidyRowMarker, Label: fmt.Sprintf("%s %d", kind, marker.ID), Name: marker.Name, NewName: newName, Reason: reason,
+		})
 	}
 	for _, marker := range state.Markers {
 		if !deleted[marker.EnumerationIndex] {
@@ -351,49 +340,24 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 			Payload: TidyPlanPayload{SurvivorMarkerID: tidyIntPointer(survivorID)}, Reason: reason,
 		}
 		plan.Items = append(plan.Items, item)
-		proposal.Lines = append(proposal.Lines, TidyProposalLine{ItemID: itemID, Line: fmt.Sprintf("Marker %d at %.17g — %q → delete — %s", marker.ID, marker.PositionSeconds, marker.Name, reason), Reason: reason})
+		proposal.Rows = append(proposal.Rows, TidyProposalRow{
+			ItemID: itemID, Type: TidyRowMarker, Label: fmt.Sprintf("Marker %d", marker.ID), Name: marker.Name, Removed: true, Reason: reason,
+		})
 	}
 
 	if len(plan.Items) == 0 {
 		proposal.AlreadyTidy = true
-		proposal.Lines = []TidyProposalLine{}
+		proposal.Rows = nil
 		return proposal, nil
+	}
+	if len(proposal.Rows) > maxTidyPlanItems {
+		return TidySurveyProposal{}, ErrTidyProjectTooLarge
 	}
 	if err := plan.Validate(); err != nil {
 		return TidySurveyProposal{}, err
 	}
 	proposal.Plan = &plan
 	return proposal, nil
-}
-
-func inferTidyTrackRole(name string, roles []TidyTrackRoleConvention) (TidyTrackRoleConvention, bool) {
-	normalized := " " + normalizeTidyWords(name) + " "
-	var matches []TidyTrackRoleConvention
-	for index := range roles {
-		roleMatched := false
-		for _, keyword := range roles[index].Keywords {
-			candidate := normalizeTidyWords(keyword)
-			if candidate != "" && strings.Contains(normalized, " "+candidate+" ") {
-				roleMatched = true
-				break
-			}
-		}
-		if roleMatched {
-			matches = append(matches, roles[index])
-		}
-	}
-	if len(matches) == 1 {
-		return matches[0], true
-	}
-	if len(matches) == 2 {
-		if matches[0].Name == "bus_fx" {
-			return matches[1], true
-		}
-		if matches[1].Name == "bus_fx" {
-			return matches[0], true
-		}
-	}
-	return TidyTrackRoleConvention{}, false
 }
 
 func normalizeTidyWords(value string) string {

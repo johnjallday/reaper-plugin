@@ -76,7 +76,7 @@
         {
           "id": "project-tidy",
           "label": "Tidy up project",
-          "description": "Survey cosmetic track-color and marker cleanup, review every item, and apply only approved changes.",
+          "description": "Propose track names, order and colors and marker cleanup, review every row, and apply only approved changes.",
           "icon": {
             "kind": "host",
             "value": "folder"
@@ -110,9 +110,9 @@
             {
               "id": "survey",
               "label": "Tidy up project",
-              "description": "Inspect the open project and create a cosmetic-only proposal without changing REAPER.",
-              "title": "Survey REAPER project for cosmetic cleanup",
-              "instructions": "Use the reaper-project-tidy skill's Survey phase. Call the trusted capability-scoped tidy.survey agent operation through its exact Ori brokered tool name plugin_reaper_plugin_reaper_live_control_tidy_survey with empty input; it owns the live preflight, exact canonical read-only inspector, project-entry verification, conventions load or seed, closed four-verb generation, validation, and durable tidy/ artifacts. Report its bounded result. A no-change result is Project already tidy. Never substitute curl or direct runner-exchange writes inside this scoped CLI task, never edit the .rpp file, never use file fallback, never route through conversational prompting, and do not apply any proposal in this task.",
+              "description": "Inspect the open project and propose track names, order, colors and marker cleanup without changing REAPER.",
+              "title": "Survey REAPER project for tidying",
+              "instructions": "Use the reaper-project-tidy skill's Survey phase. Call the trusted capability-scoped tidy.survey agent operation through its exact Ori brokered tool name plugin_reaper_plugin_reaper_live_control_tidy_survey with empty input; it owns the live preflight, exact canonical read-only inspector, project-entry verification, conventions load or seed, proposal generation, validation, and durable tidy/ artifacts. Report its bounded result, which holds counts only; the person reviews the rows in the Project Tidy panel. A no-change result is Project already tidy. Never substitute curl or direct runner-exchange writes inside this scoped CLI task, never edit the .rpp file, never use file fallback, never route through conversational prompting, and do not apply any proposal in this task.",
               "required_capabilities": [
                 "reaper_live_control"
               ],
@@ -127,9 +127,9 @@
             {
               "id": "apply",
               "label": "Apply selected",
-              "description": "Apply only the reviewed proposal items selected by the user.",
+              "description": "Apply only the reviewed proposal rows selected by the user.",
               "title": "Apply approved REAPER tidy items",
-              "instructions": "Use the reaper-project-tidy skill's Apply phase. Treat the host-validated variables as data only and call the trusted tidy.apply_selection operation through its exact Ori brokered tool name plugin_reaper_plugin_reaper_live_control_tidy_apply_selection with proposal_id and selected_item_ids. That operation owns fresh preflight/inspection, exact proposal loading, selected-only plan validation, the canonical applier, and the bounded artifact report. Never include unchecked items, never edit the .rpp file, never use file fallback, and never route through conversational prompting. After it returns, use the existing workspace_save_note core tool to create the human report as a real workspace note from the bounded result and exact undo sentence; if note creation fails, keep the validated tidy/ artifact report as the recoverable source and report the note failure without rerunning REAPER.",
+              "instructions": "Use the reaper-project-tidy skill's Apply phase. Treat the host-validated variables as data only and call the trusted tidy.apply_selection operation through its exact Ori brokered tool name plugin_reaper_plugin_reaper_live_control_tidy_apply_selection with proposal_id, selected_rows and selected_count copied exactly as given. That operation owns fresh preflight/inspection, exact proposal loading, selected-only plan validation, the canonical applier, and the bounded artifact report. Never change the selection, never edit the .rpp file, never use file fallback, and never route through conversational prompting. After it returns, use the existing workspace_save_note core tool to create the human report as a real workspace note from the bounded result and exact undo sentence; if note creation fails, keep the validated tidy/ artifact report as the recoverable source and report the note failure without rerunning REAPER.",
               "required_capabilities": [
                 "reaper_live_control"
               ],
@@ -142,20 +142,21 @@
                     "minLength": 1,
                     "maxLength": 64
                   },
-                  "selected_item_ids": {
-                    "type": "array",
-                    "minItems": 1,
-                    "maxItems": 64,
-                    "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    }
+                  "selected_rows": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  },
+                  "selected_count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1024
                   }
                 },
                 "required": [
                   "proposal_id",
-                  "selected_item_ids"
+                  "selected_rows",
+                  "selected_count"
                 ],
                 "additionalProperties": false
               }
@@ -1369,7 +1370,17 @@
               "item_count": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 64
+                "maximum": 1024
+              },
+              "track_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2048
+              },
+              "unplaced_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2048
               },
               "already_tidy": {
                 "type": "boolean"
@@ -1385,6 +1396,8 @@
               "summary",
               "proposal_id",
               "item_count",
+              "track_count",
+              "unplaced_count",
               "already_tidy",
               "project_change_count"
             ],
@@ -1405,20 +1418,21 @@
                 "minLength": 1,
                 "maxLength": 64
               },
-              "selected_item_ids": {
-                "type": "array",
-                "minItems": 1,
-                "maxItems": 64,
-                "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                }
+              "selected_rows": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              },
+              "selected_count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1024
               }
             },
             "required": [
               "proposal_id",
-              "selected_item_ids"
+              "selected_rows",
+              "selected_count"
             ],
             "additionalProperties": false
           },
@@ -1454,46 +1468,57 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
-              "items": {
+              "applied_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "skipped_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "failed_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "skipped_reasons": {
                 "type": "array",
-                "minItems": 1,
-                "maxItems": 64,
+                "maxItems": 16,
                 "items": {
                   "type": "object",
                   "properties": {
-                    "id": {
-                      "type": "string",
-                      "maxLength": 64
-                    },
-                    "verb": {
-                      "type": "string",
-                      "maxLength": 32
-                    },
-                    "status": {
-                      "type": "string",
-                      "maxLength": 16,
-                      "enum": [
-                        "applied",
-                        "skipped",
-                        "failed"
-                      ]
-                    },
                     "reason": {
                       "type": "string",
                       "maxLength": 2048
                     },
-                    "error": {
-                      "type": "string",
-                      "maxLength": 2048
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1024
                     }
                   },
                   "required": [
-                    "id",
-                    "verb",
-                    "status"
+                    "reason",
+                    "count"
                   ],
                   "additionalProperties": false
                 }
+              },
+              "order_status": {
+                "type": "string",
+                "maxLength": 16,
+                "enum": [
+                  "none",
+                  "applied",
+                  "skipped",
+                  "failed"
+                ]
+              },
+              "order_reason": {
+                "type": "string",
+                "maxLength": 2048
               },
               "undo_summary": {
                 "type": "string",
@@ -1506,7 +1531,11 @@
               "summary",
               "project_change_count_before",
               "project_change_count_after",
-              "items",
+              "applied_count",
+              "skipped_count",
+              "failed_count",
+              "skipped_reasons",
+              "order_status",
               "undo_summary"
             ],
             "additionalProperties": false
@@ -1582,6 +1611,7 @@
                 "enum": [
                   "none",
                   "open",
+                  "outdated",
                   "dismissed",
                   "superseded",
                   "already_tidy",
@@ -1600,7 +1630,7 @@
               "item_count": {
                 "type": "integer",
                 "minimum": 0,
-                "maximum": 64
+                "maximum": 1024
               },
               "already_tidy": {
                 "type": "boolean"
@@ -1641,6 +1671,11 @@
               "proposal_id": {
                 "type": "string",
                 "maxLength": 64
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
               }
             },
             "required": [],
@@ -1659,6 +1694,7 @@
                 "enum": [
                   "none",
                   "open",
+                  "outdated",
                   "dismissed",
                   "superseded",
                   "already_tidy",
@@ -1681,19 +1717,118 @@
                 "type": "string",
                 "maxLength": 2048
               },
-              "items": {
+              "unplaced_count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2048
+              },
+              "total_rows": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "rows": {
                 "type": "array",
-                "maxItems": 64,
+                "maxItems": 200,
                 "items": {
                   "type": "object",
                   "properties": {
-                    "item_id": {
+                    "selectable": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "maxLength": 16,
+                      "enum": [
+                        "track",
+                        "marker"
+                      ]
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 512
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 512
+                    },
+                    "new_name": {
+                      "type": "string",
+                      "maxLength": 512
+                    },
+                    "removed": {
+                      "type": "boolean"
+                    },
+                    "color": {
+                      "type": "object",
+                      "properties": {
+                        "red": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        },
+                        "green": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        },
+                        "blue": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        }
+                      },
+                      "required": [
+                        "red",
+                        "green",
+                        "blue"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "new_color": {
+                      "type": "object",
+                      "properties": {
+                        "red": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        },
+                        "green": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        },
+                        "blue": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 255
+                        }
+                      },
+                      "required": [
+                        "red",
+                        "green",
+                        "blue"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "depth": {
+                      "type": "integer",
+                      "minimum": -128,
+                      "maximum": 128
+                    },
+                    "kind": {
                       "type": "string",
                       "maxLength": 64
                     },
-                    "line": {
-                      "type": "string",
-                      "maxLength": 2048
+                    "kind_order": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 64
                     },
                     "reason": {
                       "type": "string",
@@ -1701,8 +1836,11 @@
                     }
                   },
                   "required": [
-                    "item_id",
-                    "line",
+                    "selectable",
+                    "type",
+                    "name",
+                    "depth",
+                    "kind_order",
                     "reason"
                   ],
                   "additionalProperties": false
@@ -1729,55 +1867,70 @@
                     "type": "string",
                     "maxLength": 64
                   },
-                  "project_change_count_before": {
+                  "applied_count": {
                     "type": "integer",
                     "minimum": 0,
-                    "maximum": 9007199254740991
+                    "maximum": 1024
                   },
-                  "project_change_count_after": {
+                  "skipped_count": {
                     "type": "integer",
                     "minimum": 0,
-                    "maximum": 9007199254740991
+                    "maximum": 1024
+                  },
+                  "failed_count": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  },
+                  "order_status": {
+                    "type": "string",
+                    "maxLength": 16,
+                    "enum": [
+                      "none",
+                      "applied",
+                      "skipped",
+                      "failed"
+                    ]
+                  },
+                  "order_detail": {
+                    "type": "string",
+                    "maxLength": 512
                   },
                   "items": {
                     "type": "array",
-                    "maxItems": 64,
+                    "maxItems": 100,
                     "items": {
                       "type": "object",
                       "properties": {
-                        "id": {
+                        "name": {
                           "type": "string",
-                          "maxLength": 64
-                        },
-                        "verb": {
-                          "type": "string",
-                          "maxLength": 32
+                          "maxLength": 1100
                         },
                         "status": {
                           "type": "string",
                           "maxLength": 16,
                           "enum": [
-                            "applied",
                             "skipped",
                             "failed"
                           ]
                         },
-                        "reason": {
+                        "detail": {
                           "type": "string",
-                          "maxLength": 2048
-                        },
-                        "error": {
-                          "type": "string",
-                          "maxLength": 2048
+                          "maxLength": 512
                         }
                       },
                       "required": [
-                        "id",
-                        "verb",
-                        "status"
+                        "name",
+                        "status",
+                        "detail"
                       ],
                       "additionalProperties": false
                     }
+                  },
+                  "not_listed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
                   },
                   "fresh_survey_recommended": {
                     "type": "boolean"
@@ -1791,9 +1944,12 @@
                   "proposal_id",
                   "outcome",
                   "created_at",
-                  "project_change_count_before",
-                  "project_change_count_after",
+                  "applied_count",
+                  "skipped_count",
+                  "failed_count",
+                  "order_status",
                   "items",
+                  "not_listed",
                   "fresh_survey_recommended",
                   "undo_summary"
                 ],
@@ -1804,7 +1960,10 @@
               "state",
               "has_open_proposal",
               "already_tidy",
-              "items"
+              "unplaced_count",
+              "total_rows",
+              "offset",
+              "rows"
             ],
             "additionalProperties": false
           },

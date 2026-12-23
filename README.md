@@ -58,13 +58,25 @@ config tree. The runner wraps every run in an Undo block.
 
 ## Project Tidy
 
-The Reaper Song blueprint includes **Project Tidy**, a propose-first cosmetic
-cleanup workflow. Survey reads the authoritative open project through an
-audited no-undo inspector, applies workspace `conventions.md`, and writes a
-reviewable plan for only four verbs: color a track, rename a marker, rename a
-region, or delete an exact duplicate marker. Apply runs only checked rows in one
-REAPER undo step and persists applied/skipped/failed reports. Neither phase has
-an `.rpp` fallback or a vocabulary for sound-affecting edits.
+The Reaper Song blueprint includes **Project Tidy**, a propose-first cleanup
+workflow for track names, track order, track colors and markers. Survey reads
+the authoritative open project through an audited no-undo inspector, applies
+workspace `conventions.md`, and writes a reviewable proposal with one row per
+track. A track is placed by its own name, then its audio file names, then its
+instrument, and the row says which; a track that no word places is listed and
+left alone. Only a track with no name of its own, or a default one such as
+"Audio 3", gets a new name. No track changes group, and a group moves as one
+block. Markers and regions can be renamed, and an exact duplicate marker
+removed.
+
+Apply runs only checked rows in one REAPER undo step and persists
+applied/skipped/failed reports. A track renamed since the survey is skipped, and
+if the track order changed since then no track is moved. Neither phase has an
+`.rpp` fallback or a vocabulary for sound-affecting edits. `tidy.survey` and
+`tidy.apply_selection` answer the assistant with counts only: no track, file or
+instrument name reaches a model through them. Tidy needs version 3 of the Ori
+runner; the survey says so when REAPER still has an older one, and live-control
+setup updates it.
 
 Ori capability-scoped Codex tasks keep arbitrary localhost access disabled and
 call exact brokered `tidy.survey` / `tidy.apply_selection` operations. Portable
@@ -423,7 +435,7 @@ Ready-made agent skills live in [`skills/`](skills/):
 - [`reaper-session-setup`](skills/reaper-session-setup/SKILL.md) — "set up a
   session, name and arm my tracks."
 - [`reaper-project-tidy`](skills/reaper-project-tidy/SKILL.md) — survey
-  cosmetic track-color and marker cleanup, review every item, and apply only
+  track names, order, colors and markers, review every row, and apply only
   checked changes as one undo step.
 
 The same `SKILL.md` files work across Ori, Claude, and Codex; see

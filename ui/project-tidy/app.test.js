@@ -40,15 +40,22 @@ test("project tidy surface is accessible, sandbox-only, and keeps raw plans hidd
 
 test("proposal checklist uses safe text nodes and disables empty apply", async () => {
   const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
-  assert.equal(app.includes("textContent = item.line"), true);
-  assert.equal(app.includes("textContent = item.reason"), true);
+  assert.equal(app.includes("node.textContent = text"), true);
   assert.equal(
     app.includes("nodes.apply.disabled = !canApply(proposal)"),
     true,
   );
-  assert.equal(app.includes('input.type = "checkbox"'), true);
+  assert.equal(app.includes('mark.type = "checkbox"'), true);
   assert.equal(
-    app.includes("input.checked = proposal.selected.has(item.id)"),
+    app.includes("mark.checked = proposal.selected.has(item.number)"),
     true,
+  );
+});
+
+test("the poll reads the proposal only when its status changed", async () => {
+  const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
+  assert.match(
+    app,
+    /sdk\.invoke\("tidy\.status"[\s\S]*if \(status !== shownStatus\)[\s\S]*sdk\.invoke\("tidy\.proposal\.read"/,
   );
 });

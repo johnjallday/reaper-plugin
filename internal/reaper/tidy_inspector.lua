@@ -1,14 +1,17 @@
 -- ori-runner-mode: read-only-inspector-v1
--- Canonical REAPER Project Tidy v1 inspector. The trusted runner accepts this
+-- Canonical REAPER Project Tidy inspector. The trusted runner accepts this
 -- file only through its audited no-undo path and allowlists every REAPER API
--- referenced below as a pure read.
+-- referenced below as a pure read. It needs runner version 3.
 
-local SCHEMA_VERSION = 1
+local SCHEMA_VERSION = 2
 local MAX_OUTPUT_BYTES = 4 * 1024 * 1024
 local MAX_TRACKS = 2048
 local MAX_MARKERS = 4096
 local MAX_NAME_BYTES = 512
 local MAX_PATH_BYTES = 4096
+local MAX_SOURCE_NAME_BYTES = 256
+local MAX_ITEMS_READ = 8
+local MAX_TRACK_FILES = 4
 local MAX_OBJECT_COUNT = 1000000
 local MAX_MARKER_ID = 2147483647
 local MAX_CHANGE_COUNT = 9007199254740991
@@ -74,6 +77,35 @@ local function color_json(raw_value)
   return string.format('{"red":%d,"green":%d,"blue":%d}', red, green, blue)
 end
 
+local function usable_source_name(value)
+  return type(value) == "string" and value:match("%S") and #value <= MAX_SOURCE_NAME_BYTES and
+    not value:find("\0", 1, true)
+end
+
+-- The names, without folders, of the audio files on the track's first items.
+local function files_json(track, item_count)
+  local names, seen = {}, {}
+  for item_index = 0, math.min(item_count, MAX_ITEMS_READ) - 1 do
+    local item = reaper.GetTrackMediaItem(track, item_index)
+    local take = item and reaper.GetActiveTake(item)
+    local source = take and reaper.GetMediaItemTake_Source(take)
+    local path = source and reaper.GetMediaSourceFileName(source, "")
+    local name = type(path) == "string" and path:match("[^/\\]*$") or ""
+    if usable_source_name(name) and not seen[name] and #names < MAX_TRACK_FILES then
+      seen[name] = true
+      names[#names + 1] = json_string(name)
+    end
+  end
+  return "[" .. table.concat(names, ",") .. "]"
+end
+
+local function instrument_name(track)
+  local index = reaper.TrackFX_GetInstrument(track)
+  if type(index) ~= "number" or index < 0 then return "" end
+  local ok, name = reaper.TrackFX_GetFXName(track, index, "")
+  return ok and usable_source_name(name) and name or ""
+end
+
 local chunks = {}
 local output_bytes = 0
 local function append(value)
@@ -114,7 +146,8 @@ for index = 0, track_count - 1 do
     fail("track GUID is malformed")
   end
   local name_ok, track_name = reaper.GetTrackName(track, "")
-  if not name_ok then track_name = "" end
+  -- REAPER shows a track that has no name as "Track" and its number.
+  if not name_ok or track_name == "Track " .. tostring(index + 1) then track_name = "" end
   track_name = bounded_string(track_name or "", MAX_NAME_BYTES, "track name", true)
   local folder_depth = bounded_integer(
     reaper.GetMediaTrackInfo_Value(track, "I_FOLDERDEPTH"), -MAX_FOLDER_DEPTH, MAX_FOLDER_DEPTH, "folder depth"
@@ -130,7 +163,9 @@ for index = 0, track_count - 1 do
   append(',"color":' .. color)
   append(',"folder_depth":' .. tostring(folder_depth))
   append(',"item_count":' .. tostring(item_count))
-  append(',"fx_count":' .. tostring(fx_count) .. '}')
+  append(',"fx_count":' .. tostring(fx_count))
+  append(',"files":' .. files_json(track, item_count))
+  append(',"instrument":' .. json_string(instrument_name(track)) .. '}')
 end
 append(']')
 

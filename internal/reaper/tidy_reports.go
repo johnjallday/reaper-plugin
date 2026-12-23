@@ -21,15 +21,17 @@ const (
 )
 
 type TidyApplyReportRecord struct {
-	SchemaVersion            int                   `json:"schema_version"`
-	ProposalID               string                `json:"proposal_id"`
-	CreatedAt                time.Time             `json:"created_at"`
-	Outcome                  string                `json:"outcome"`
-	ResultFile               string                `json:"result_file"`
-	MarkdownFile             string                `json:"markdown_file"`
-	ProjectChangeCountBefore int64                 `json:"project_change_count_before"`
-	ProjectChangeCountAfter  int64                 `json:"project_change_count_after"`
-	Items                    []TidyApplyResultItem `json:"items"`
+	SchemaVersion            int       `json:"schema_version"`
+	ProposalID               string    `json:"proposal_id"`
+	CreatedAt                time.Time `json:"created_at"`
+	Outcome                  string    `json:"outcome"`
+	ResultFile               string    `json:"result_file"`
+	MarkdownFile             string    `json:"markdown_file"`
+	ProjectChangeCountBefore int64     `json:"project_change_count_before"`
+	ProjectChangeCountAfter  int64     `json:"project_change_count_after"`
+	// Order is absent from a report that 0.15.0 saved.
+	Order *TidyApplyOrder       `json:"order,omitempty"`
+	Items []TidyApplyResultItem `json:"items"`
 }
 
 type TidyStoredApplyReport struct {
@@ -51,7 +53,8 @@ func (s *TidyArtifactStore) WriteApplyReport(proposalID string, result TidyApply
 	}
 	record := TidyApplyReportRecord{
 		SchemaVersion: TidySchemaVersion, ProposalID: proposalID, CreatedAt: createdAt.UTC(),
-		Outcome: tidyReportOutcome(result.Items), ResultFile: tidyApplyResultFileName(proposalID),
+		Outcome: tidyReportOutcome(result.Items, result.Order), ResultFile: tidyApplyResultFileName(proposalID),
+		Order:                    &result.Order,
 		MarkdownFile:             tidyApplyReportFileName(proposalID),
 		ProjectChangeCountBefore: result.ProjectChangeCountBefore,
 		ProjectChangeCountAfter:  result.ProjectChangeCountAfter,
@@ -97,17 +100,13 @@ func (s *TidyArtifactStore) WriteApplyReport(proposalID string, result TidyApply
 	return TidyStoredApplyReport{Record: record, Result: result, Markdown: markdown}, nil
 }
 
-func tidyReportOutcome(items []TidyApplyResultItem) string {
-	applied, skipped, failed := 0, 0, 0
-	for _, item := range items {
-		switch item.Status {
-		case TidyApplyStatusApplied:
-			applied++
-		case TidyApplyStatusSkipped:
-			skipped++
-		case TidyApplyStatusFailed:
-			failed++
-		}
+func tidyReportOutcome(items []TidyApplyResultItem, order TidyApplyOrder) string {
+	applied, skipped, failed := tidyResultCounts(items)
+	switch order.Status {
+	case TidyApplyStatusSkipped:
+		skipped++
+	case TidyApplyStatusFailed:
+		failed++
 	}
 	if applied > 0 && skipped == 0 && failed == 0 {
 		return TidyReportOutcomeApplied
@@ -121,8 +120,23 @@ func tidyReportOutcome(items []TidyApplyResultItem) string {
 	return TidyReportOutcomeFailed
 }
 
+func tidyResultCounts(items []TidyApplyResultItem) (applied, skipped, failed int) {
+	for _, item := range items {
+		switch item.Status {
+		case TidyApplyStatusApplied:
+			applied++
+		case TidyApplyStatusSkipped:
+			skipped++
+		case TidyApplyStatusFailed:
+			failed++
+		}
+	}
+	return applied, skipped, failed
+}
+
 func (r TidyApplyReportRecord) Validate() error {
-	if r.SchemaVersion != TidySchemaVersion || !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
+	legacy := r.SchemaVersion == tidyLegacySchemaVersion
+	if !legacy && r.SchemaVersion != TidySchemaVersion || legacy != (r.Order == nil) || !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
 		!validTidyArtifactName(r.ResultFile, tidyApplyResultFileName(r.ProposalID)) ||
 		!validTidyArtifactName(r.MarkdownFile, tidyApplyReportFileName(r.ProposalID)) ||
 		r.ProjectChangeCountBefore < 0 || r.ProjectChangeCountAfter < r.ProjectChangeCountBefore ||
@@ -134,12 +148,24 @@ func (r TidyApplyReportRecord) Validate() error {
 	default:
 		return errors.New("tidy apply report outcome is invalid")
 	}
+	order := TidyApplyOrder{Status: TidyOrderStatusNone}
+	items := append([]TidyApplyResultItem(nil), r.Items...)
+	if legacy {
+		// 0.15.0's only track verb. The rest of a row is the same in both versions.
+		for index := range items {
+			if items[index].Verb == "set_track_color" {
+				items[index].Verb = TidyVerbTidyTrack
+			}
+		}
+	} else {
+		order = *r.Order
+	}
 	result := TidyApplyResult{
 		SchemaVersion: TidySchemaVersion, PlanID: r.ProposalID,
 		ProjectChangeCountBefore: r.ProjectChangeCountBefore, ProjectChangeCountAfter: r.ProjectChangeCountAfter,
-		Items: append([]TidyApplyResultItem(nil), r.Items...),
+		Order: order, Items: items,
 	}
-	if result.Validate() != nil || tidyReportOutcome(r.Items) != r.Outcome {
+	if result.Validate() != nil || tidyReportOutcome(items, order) != r.Outcome {
 		return errors.New("tidy apply report items are invalid")
 	}
 	return nil
@@ -206,12 +232,16 @@ func (s *TidyArtifactStore) listApplyReportRecords() ([]TidyApplyReportRecord, e
 }
 
 func (s *TidyArtifactStore) loadApplyReport(record TidyApplyReportRecord) (TidyStoredApplyReport, error) {
+	if record.SchemaVersion == tidyLegacySchemaVersion {
+		// The record holds everything the panel shows of an old report.
+		return TidyStoredApplyReport{Record: record}, nil
+	}
 	resultData, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, record.ResultFile), s.tidyRoot, maxTidyResultBytes)
 	if err != nil {
 		return TidyStoredApplyReport{}, err
 	}
 	result, err := DecodeTidyApplyResult(resultData)
-	if err != nil || result.PlanID != record.ProposalID || len(result.Items) != len(record.Items) {
+	if err != nil || result.PlanID != record.ProposalID || len(result.Items) != len(record.Items) || result.Order != *record.Order {
 		return TidyStoredApplyReport{}, errors.New("tidy apply result is invalid")
 	}
 	for index := range result.Items {
@@ -238,15 +268,19 @@ func (s *TidyArtifactStore) writeApplyReportRecord(record TidyApplyReportRecord)
 }
 
 func renderTidyApplyReport(proposal TidyStoredProposal, record TidyApplyReportRecord) string {
-	lines := make(map[string]TidyProposalLine, len(proposal.Record.Items))
-	for _, item := range proposal.Record.Items {
-		lines[item.ItemID] = item
+	lines := make(map[string]string, len(proposal.Record.Rows))
+	for _, row := range proposal.Record.Rows {
+		if row.ItemID != "" {
+			lines[row.ItemID] = row.line()
+		}
 	}
 	var report strings.Builder
 	report.WriteString("# REAPER tidy-up report\n\n")
 	report.WriteString("Proposal: `" + record.ProposalID + "`  \n")
 	report.WriteString("Outcome: **" + strings.ReplaceAll(record.Outcome, "_", " ") + "**  \n")
 	report.WriteString(fmt.Sprintf("Project change count: %d → %d\n\n", record.ProjectChangeCountBefore, record.ProjectChangeCountAfter))
+	report.WriteString("Places are the ones proposed with every row ticked.\n\n")
+	report.WriteString("Track order: " + tidyOrderSentence(*record.Order) + "\n\n")
 	for _, status := range []string{TidyApplyStatusFailed, TidyApplyStatusSkipped, TidyApplyStatusApplied} {
 		title := strings.ToUpper(status[:1]) + status[1:]
 		report.WriteString("## " + title + "\n\n")
@@ -256,7 +290,7 @@ func renderTidyApplyReport(proposal TidyStoredProposal, record TidyApplyReportRe
 				continue
 			}
 			count++
-			line := lines[item.ID].Line
+			line := lines[item.ID]
 			if line == "" {
 				line = item.ID
 			}
@@ -280,6 +314,19 @@ func renderTidyApplyReport(proposal TidyStoredProposal, record TidyApplyReportRe
 	}
 	report.WriteString(TidyUndoSentence + "\n")
 	return report.String()
+}
+
+func tidyOrderSentence(order TidyApplyOrder) string {
+	switch order.Status {
+	case TidyApplyStatusApplied:
+		return "the ticked tracks were moved."
+	case TidyApplyStatusSkipped:
+		return "no track was moved. " + order.Reason + "."
+	case TidyApplyStatusFailed:
+		return "moving the tracks failed. " + order.Error + ". Undo once in REAPER to go back."
+	default:
+		return "nothing had to move."
+	}
 }
 
 func tidyApplyResultFileName(proposalID string) string {

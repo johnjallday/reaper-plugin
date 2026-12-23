@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -17,29 +19,58 @@ var canonicalTidyInspectorLua string
 //go:embed tidy_applier.lua
 var canonicalTidyApplierLua string
 
+// errTidyRunnerOutdated reaches the assistant and the person, so it says what
+// to do. A runner older than tidyRunnerVersion refuses Tidy's scripts.
+var errTidyRunnerOutdated = errors.New("the Ori runner registered in REAPER is older than this plugin; update it from live-control setup, then survey again")
+
+// TidySurveyResult answers the assistant, so it holds counts only: no track,
+// file or instrument name reaches a model through it.
 type TidySurveyResult struct {
 	Outcome            string `json:"outcome"`
 	Summary            string `json:"summary"`
 	ProposalID         string `json:"proposal_id"`
 	ItemCount          int    `json:"item_count"`
+	TrackCount         int    `json:"track_count"`
+	UnplacedCount      int    `json:"unplaced_count"`
 	AlreadyTidy        bool   `json:"already_tidy"`
 	ProjectChangeCount int64  `json:"project_change_count"`
 }
 
+// TidyApplySelectionInput names the ticked rows by position among the rows that
+// can be ticked, from 1, as ranges: "1-40,42". An assistant copies it from the
+// panel's task, so SelectedCount catches a slip that would change the choice.
 type TidyApplySelectionInput struct {
-	ProposalID      string   `json:"proposal_id"`
-	SelectedItemIDs []string `json:"selected_item_ids"`
+	ProposalID    string `json:"proposal_id"`
+	SelectedRows  string `json:"selected_rows"`
+	SelectedCount int    `json:"selected_count"`
 }
 
+// TidyApplyOperationResult answers the assistant with counts and the applier's
+// own fixed reasons. The panel and the report file name the rows.
 type TidyApplyOperationResult struct {
-	ProposalID               string                `json:"proposal_id"`
-	Outcome                  string                `json:"outcome"`
-	Summary                  string                `json:"summary"`
-	ProjectChangeCountBefore int64                 `json:"project_change_count_before"`
-	ProjectChangeCountAfter  int64                 `json:"project_change_count_after"`
-	Items                    []TidyApplyResultItem `json:"items"`
-	UndoSummary              string                `json:"undo_summary"`
+	ProposalID               string            `json:"proposal_id"`
+	Outcome                  string            `json:"outcome"`
+	Summary                  string            `json:"summary"`
+	ProjectChangeCountBefore int64             `json:"project_change_count_before"`
+	ProjectChangeCountAfter  int64             `json:"project_change_count_after"`
+	AppliedCount             int               `json:"applied_count"`
+	SkippedCount             int               `json:"skipped_count"`
+	FailedCount              int               `json:"failed_count"`
+	SkippedReasons           []TidyReasonCount `json:"skipped_reasons"`
+	OrderStatus              string            `json:"order_status"`
+	OrderReason              string            `json:"order_reason,omitempty"`
+	UndoSummary              string            `json:"undo_summary"`
 }
+
+type TidyReasonCount struct {
+	Reason string `json:"reason"`
+	Count  int    `json:"count"`
+}
+
+const (
+	maxTidySelectionBytes = 8 << 10
+	maxTidyReasonCounts   = 16
+)
 
 // RunTidySurvey is the capability-scoped survey entry point for native CLI
 // agents. It keeps arbitrary localhost access disabled: the trusted plugin
@@ -68,6 +99,9 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 		return TidySurveyResult{}, errors.New("tidy survey could not create a proposal")
 	}
 	proposal, err := GenerateTidySurvey(state, conventions.Conventions, proposalID, conventions.Note)
+	if errors.Is(err, ErrTidyProjectTooLarge) {
+		return TidySurveyResult{}, err
+	}
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey proposal is invalid")
 	}
@@ -80,15 +114,19 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 		return TidySurveyResult{}, errors.New("tidy survey artifacts could not be written")
 	}
 
+	itemCount := stored.Record.itemCount()
 	outcome := "proposal"
-	summary := fmt.Sprintf("Created a cosmetic-only tidy proposal with %d item(s).", len(stored.Record.Items))
+	summary := fmt.Sprintf("Created a tidy proposal: %d change(s) to review across %d track(s) and the markers.", itemCount, len(state.Tracks))
 	if proposal.AlreadyTidy {
 		outcome = "already_tidy"
-		summary = "Project already tidy."
+		summary = "Project already tidy. Nothing to change."
+	}
+	if proposal.UnplacedCount > 0 {
+		summary += fmt.Sprintf(" %d track(s) that no word places are left alone.", proposal.UnplacedCount)
 	}
 	return TidySurveyResult{
 		Outcome: outcome, Summary: summary, ProposalID: proposalID,
-		ItemCount: len(stored.Record.Items), AlreadyTidy: proposal.AlreadyTidy,
+		ItemCount: itemCount, TrackCount: len(state.Tracks), UnplacedCount: proposal.UnplacedCount, AlreadyTidy: proposal.AlreadyTidy,
 		ProjectChangeCount: state.Project.ProjectChangeCount,
 	}, nil
 }
@@ -97,7 +135,7 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 // The plugin service owns the runner files and canonical applier so a scoped CLI
 // agent never receives arbitrary localhost or home-directory authority.
 func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, input TidyApplySelectionInput) (TidyApplyOperationResult, error) {
-	if s == nil || s.runner == nil || s.manager == nil || !validTidyID(input.ProposalID) || len(input.SelectedItemIDs) < 1 || len(input.SelectedItemIDs) > maxTidyPlanItems {
+	if s == nil || s.runner == nil || s.manager == nil || !validTidyID(input.ProposalID) {
 		return TidyApplyOperationResult{}, errors.New("tidy apply selection is invalid")
 	}
 	projectRoot, err := resolveTidyProjectRoot(host)
@@ -112,11 +150,16 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 	if err != nil || proposal.Record.Status != TidyProposalStatusOpen || proposal.Plan == nil {
 		return TidyApplyOperationResult{}, errors.New("tidy apply proposal is unavailable")
 	}
-	selectedPlan, err := selectedTidyPlan(*proposal.Plan, input.SelectedItemIDs)
+	selected, err := parseTidySelection(input.SelectedRows, input.SelectedCount, len(proposal.Plan.Items))
 	if err != nil {
 		return TidyApplyOperationResult{}, err
 	}
-	if _, err := s.runTidyInspection(ctx, host); err != nil {
+	state, err := s.runTidyInspection(ctx, host)
+	if err != nil {
+		return TidyApplyOperationResult{}, err
+	}
+	selectedPlan, err := selectedTidyPlan(*proposal.Plan, proposal.Record.Rows, selected, state)
+	if err != nil {
 		return TidyApplyOperationResult{}, err
 	}
 
@@ -143,13 +186,41 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 	if err != nil {
 		return TidyApplyOperationResult{}, errors.New("tidy apply report could not be written")
 	}
-	summary := fmt.Sprintf("Project Tidy apply finished with outcome %s.", report.Record.Outcome)
+	applied, skipped, failed := tidyResultCounts(applyResult.Items)
 	return TidyApplyOperationResult{
-		ProposalID: input.ProposalID, Outcome: report.Record.Outcome, Summary: summary,
+		ProposalID: input.ProposalID, Outcome: report.Record.Outcome,
+		Summary: fmt.Sprintf("Tidy finished: %d row(s) applied, %d skipped, %d failed. Track order: %s",
+			applied, skipped, failed, tidyOrderSentence(TidyApplyOrder{Status: applyResult.Order.Status, Reason: applyResult.Order.Reason, Error: "REAPER did not finish the move"})),
 		ProjectChangeCountBefore: applyResult.ProjectChangeCountBefore,
 		ProjectChangeCountAfter:  applyResult.ProjectChangeCountAfter,
-		Items:                    append([]TidyApplyResultItem(nil), applyResult.Items...), UndoSummary: TidyUndoSentence,
+		AppliedCount:             applied, SkippedCount: skipped, FailedCount: failed,
+		SkippedReasons: tidySkippedReasons(applyResult.Items),
+		OrderStatus:    applyResult.Order.Status, OrderReason: applyResult.Order.Reason,
+		UndoSummary: TidyUndoSentence,
 	}, nil
+}
+
+// tidySkippedReasons counts the applier's reasons, first seen first. They are
+// fixed sentences that name nothing in the project.
+func tidySkippedReasons(items []TidyApplyResultItem) []TidyReasonCount {
+	counts := []TidyReasonCount{}
+	positions := make(map[string]int)
+	for _, item := range items {
+		if item.Status != TidyApplyStatusSkipped {
+			continue
+		}
+		position, seen := positions[item.Reason]
+		if !seen {
+			if len(counts) == maxTidyReasonCounts {
+				continue
+			}
+			position = len(counts)
+			positions[item.Reason] = position
+			counts = append(counts, TidyReasonCount{Reason: item.Reason})
+		}
+		counts[position].Count++
+	}
+	return counts
 }
 
 func (s *Service) runTidyInspection(ctx context.Context, host HostContext) (TidyInspectedState, error) {
@@ -158,6 +229,13 @@ func (s *Service) runTidyInspection(ctx context.Context, host HostContext) (Tidy
 		return TidyInspectedState{}, err
 	}
 	if result, runErr := s.runner.RunReadOnlyInspection(ctx, canonicalTidyInspectorLua); runErr != nil || result.Outcome != "ok" {
+		// The runner writes its version on every run, so after a refusal it is
+		// the version that refused.
+		if s.probes.Runner != nil {
+			if runner := s.probes.Runner.DetectRunner(ctx); runner.State == ProbeReady && runner.Version < tidyRunnerVersion {
+				return TidyInspectedState{}, errTidyRunnerOutdated
+			}
+		}
 		return TidyInspectedState{}, errors.New("tidy survey inspection failed")
 	}
 	state, err := readTidyInspection(statePath)
@@ -170,22 +248,70 @@ func (s *Service) runTidyInspection(ctx context.Context, host HostContext) (Tidy
 	return state, nil
 }
 
-func selectedTidyPlan(plan TidyEditPlan, selectedIDs []string) (TidyEditPlan, error) {
-	selected := make(map[string]bool, len(selectedIDs))
-	for _, id := range selectedIDs {
-		if !validTidyID(id) || selected[id] {
-			return TidyEditPlan{}, errors.New("tidy apply selection is invalid")
+// parseTidySelection reads "1-40,42" against a proposal with total rows to
+// tick. The ranges must rise and must add up to count.
+func parseTidySelection(ranges string, count, total int) ([]bool, error) {
+	invalid := errors.New("tidy apply selection is invalid")
+	if len(ranges) > maxTidySelectionBytes || count < 1 || count > total {
+		return nil, invalid
+	}
+	selected := make([]bool, total)
+	last, found := 0, 0
+	for _, part := range strings.Split(ranges, ",") {
+		from, to, isRange := strings.Cut(strings.TrimSpace(part), "-")
+		first, err := strconv.Atoi(from)
+		end := first
+		if err == nil && isRange {
+			end, err = strconv.Atoi(to)
 		}
-		selected[id] = true
+		if err != nil || first <= last || end < first || end > total {
+			return nil, invalid
+		}
+		for row := first; row <= end; row++ {
+			selected[row-1] = true
+			found++
+		}
+		last = end
+	}
+	if found != count {
+		return nil, invalid
+	}
+	return selected, nil
+}
+
+// selectedTidyPlan keeps the ticked items and works out the order again for
+// them. A track that was renamed since the survey is skipped by the applier, so
+// it keeps its slot here like one that was never ticked.
+func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, selected []bool, state TidyInspectedState) (TidyEditPlan, error) {
+	liveNames := make(map[string]string, len(state.Tracks))
+	for _, track := range state.Tracks {
+		liveNames[track.GUID] = track.Name
 	}
 	result := plan
 	result.Items = nil
-	for _, item := range plan.Items {
-		if selected[item.ID] {
-			result.Items = append(result.Items, item)
+	ticked := make(map[string]bool, len(plan.Items))
+	for index, item := range plan.Items {
+		if !selected[index] {
+			continue
+		}
+		result.Items = append(result.Items, item)
+		if item.Verb == TidyVerbTidyTrack {
+			name, exists := liveNames[item.Target.TrackGUID]
+			ticked[item.ID] = exists && name == *item.Target.SnapshotName
 		}
 	}
-	if len(result.Items) != len(selected) || result.Validate() != nil {
+	result.TrackOrder = tidyOrderForRows(rows, ticked)
+	moved := result.TrackOrder.movedGUIDs()
+	for index, item := range result.Items {
+		if item.Verb != TidyVerbTidyTrack {
+			continue
+		}
+		// A row whose only change was its place stays in the plan when the rows
+		// left out mean it no longer moves.
+		onlyPlace := item.Payload.Color == nil && item.Payload.NewName == nil
+		result.Items[index].Payload.Move = moved[item.Target.TrackGUID] || onlyPlace
+	}
+	if result.Validate() != nil {
 		return TidyEditPlan{}, errors.New("tidy apply selection is invalid")
 	}
 	return result, nil
