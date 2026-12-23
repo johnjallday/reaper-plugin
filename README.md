@@ -124,7 +124,7 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.16.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.17.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
@@ -366,10 +366,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.16.0` release artifact is 9,577,298 bytes with SHA-256
-`5c6fc626b71656e029bf14a3e3c383ef56549949b626e934be0a72cc3f44a9d8`.
+The `v0.17.0` release artifact is 9,627,602 bytes with SHA-256
+`9a1ae1b0fe07968d1261618771eb3f058ce8cacd47ac14355b302c87ec4fb52c`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.16.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.17.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -378,10 +378,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.16.0
+make release-package VERSION=v0.17.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.16.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.17.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.
