@@ -33,6 +33,12 @@ function chip(color) {
   return node;
 }
 
+export const SONG_OPERATIONS = Object.freeze({
+  read: "tidy.rules.read",
+  preview: "tidy.rules.preview",
+  save: "tidy.rules.save",
+});
+
 // The page of session rules. It is a second screen of a song's pop-up, and the
 // whole pop-up in REAPER Studio (ui/session-rules), which names its own
 // operations: they need no project file. It works without REAPER and without a
@@ -40,11 +46,7 @@ function chip(color) {
 export function createRulesPage({
   root,
   sdk,
-  operations = {
-    read: "tidy.rules.read",
-    preview: "tidy.rules.preview",
-    save: "tidy.rules.save",
-  },
+  operations = SONG_OPERATIONS,
   sampleNote = "Sample tracks: no survey has read this song yet.",
   onLeave = () => {},
   onSaved = async () => {},

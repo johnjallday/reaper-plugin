@@ -13,7 +13,8 @@
   sample tracks. Closing it with changes that are not saved drops them.
 - **It needs an Ori with `resource_catalog_surface_v1`**, one new host feature.
   An older Ori refuses this version before it changes anything and keeps 0.18.0.
-- A song's page, "Tidy up project" and live control work as before. The runner
+- On both pages the preview now names a type as you type its name. Otherwise a
+  song's page, "Tidy up project" and live control work as before. The runner
   stays at version 4; the rules file, the Surface protocol, the REAPER Studio
   blueprint **v2** and the Reaper Song blueprint **v12** are unchanged.
 - The macOS arm64 service reports `0.19.0`: 9,830,786 bytes, SHA-256
