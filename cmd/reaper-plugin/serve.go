@@ -162,6 +162,15 @@ func runService() int {
 	addTool(server, "tidy.type.choose", "Keep which type of project the host project file is.", func(_ context.Context, input reaper.Envelope[reaper.TidyTypeChooseInput]) (reaper.OperationResult, error) {
 		return service.ChooseTidyType(input.Context, input.Input)
 	})
+	addTool(server, "studio.rules.read", "Read the studio's session rules and the standard for REAPER Studio's page, with no project file.", func(_ context.Context, input reaper.Envelope[reaper.EmptyInput]) (reaper.TidyRulesView, error) {
+		return service.ReadStudioRules(input.Context)
+	})
+	addTool(server, "studio.rules.preview", "Show how a sample session would look under rules that are not saved.", func(_ context.Context, input reaper.Envelope[reaper.TidyRulesPreviewInput]) (reaper.TidyRulesPreview, error) {
+		return service.PreviewStudioRules(input.Input)
+	})
+	addTool(server, "studio.rules.save", "Save the studio's session rules from REAPER Studio's page, unless they changed since they were read.", func(_ context.Context, input reaper.Envelope[reaper.TidyRulesSaveInput]) (reaper.TidyRulesSaveResult, error) {
+		return service.SaveStudioRules(input.Context, input.Input)
+	})
 
 	if err := server.Run(context.Background(), &sdkmcp.StdioTransport{}); err != nil && !errors.Is(err, context.Canceled) {
 		return 1

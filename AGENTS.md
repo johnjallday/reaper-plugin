@@ -21,7 +21,7 @@ private MCP stdio service Ori installs. Around it:
 | `.claude-plugin/plugin.json` | Portable identity for Claude and Codex |
 | `blueprints/reaper-song/` | The Reaper Song project blueprint (`template.json`) |
 | `skills/` | Portable skills: `reaper-web-remote`, `reaper-session-setup`, `reaper-project-tidy`, `reaper-studio-catalog`; `reaper-sheet-fill` is for Ori's fill runs |
-| `ui/live-control/`, `ui/project-tidy/` | The two Workspace Surfaces (plain ES modules with Node tests) |
+| `ui/live-control/`, `ui/project-tidy/`, `ui/session-rules/` | The Workspace Surfaces (plain ES modules with Node tests). `session-rules` is REAPER Studio's pop-up and only opens `project-tidy/rules-page.js` |
 | `protocol/workspace-surface-v1/` | Wire-contract fixtures shared with Ori |
 | `scripts/` | Artifact build, release packaging, verification, live smoke |
 
@@ -154,8 +154,8 @@ from here.
   Ori's `internal/plugin/surface_descriptor.go`. Today:
   `independent_program_homes_v1`, `specialist_setup_journey_v1`,
   `setup_quests_v2`, `template_group_requirements_v1`, `blueprint_inputs_v1`,
-  `home_profile_v1`, `resource_workspaces_v1` and `home_sheet_v1`. That is
-  eight, the most Ori accepts, so a further feature needs one retired first. A
+  `home_profile_v1`, `resource_workspaces_v1`, `home_sheet_v1` and
+  `resource_catalog_surface_v1`. That is nine; Ori accepts at most 24. A
   new feature is an Ori change first; require it only once an Ori release
   advertises it, and say which Ori version in the README.
 - Ori's reviewed floor pins a minimum plugin version, a fallback commit, the

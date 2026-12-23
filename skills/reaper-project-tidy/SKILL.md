@@ -60,7 +60,8 @@ The outcomes `runner_outdated` and `too_large` mean that no proposal was made:
 tell the user what `summary` says and stop.
 
 The user sets the session rules and the type of a project in the Project Tidy
-panel, under **Edit rules**; no agent operation reads or changes them. When no
+panel, under **Edit rules**, and the rules also on REAPER Studio's page, under
+**Session rules**; no agent operation reads or changes them. When no
 type is chosen yet, the survey uses the rules for every session, with the
 standard order and names. When the user wants another color, word, order, name
 style or group, point to that page.

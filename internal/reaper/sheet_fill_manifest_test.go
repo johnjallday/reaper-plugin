@@ -78,8 +78,7 @@ func readSheetFillManifest(t *testing.T) sheetFillManifest {
 // operation of the declared service, the formats and columns it covers, the Home
 // whose sheet it fills and the skill the run is given, behind the host feature
 // that introduced the key, so an older host refuses the whole contribution
-// instead of ignoring it. It is the eighth required feature, the most a host
-// accepts.
+// instead of ignoring it. It is the eighth required feature.
 func TestContributionNamesItsReadOnlySheetFill(t *testing.T) {
 	manifest := readSheetFillManifest(t)
 	var got, want any
@@ -101,7 +100,7 @@ func TestContributionNamesItsReadOnlySheetFill(t *testing.T) {
 	if manifest.ProjectFacts != nil {
 		t.Fatal("the contribution still declares project_facts")
 	}
-	if n := len(manifest.RequiresHostFeatures); n != 8 || manifest.RequiresHostFeatures[n-1] != "home_sheet_v1" || slices.Contains(manifest.RequiresHostFeatures, "project_facts_v1") {
+	if len(manifest.RequiresHostFeatures) < 8 || manifest.RequiresHostFeatures[7] != "home_sheet_v1" || slices.Contains(manifest.RequiresHostFeatures, "project_facts_v1") {
 		t.Fatalf("host features = %v, want home_sheet_v1 as the eighth and no project_facts_v1", manifest.RequiresHostFeatures)
 	}
 	// The host calls it itself; no agent is offered it.
