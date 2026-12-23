@@ -1,0 +1,6929 @@
+{
+ "cases": [
+  {
+   "name": "repeat",
+   "step": {
+    "renders": {
+     "again": "repeat-again.wav",
+     "before": "repeat-before.wav"
+    },
+    "differences": {
+     "again": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "neutral",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "neutral-across.wav",
+     "before": "neutral-before.wav",
+     "in": "neutral-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "own-audio",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "own-audio-across.wav",
+     "before": "own-audio-before.wav",
+     "in": "own-audio-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.4725959462879814,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.4725959462879814,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "effect",
+   "step": {
+    "group": {
+     "effects": 1,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "effect-across.wav",
+     "before": "effect-before.wav",
+     "in": "effect-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.12061758012220994,
+      "db": -18.4,
+      "identical": false,
+      "peak": 0.34534345310145975,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.07078102349900593,
+      "db": -23.0,
+      "identical": false,
+      "peak": 0.34534345310145975,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "effect-bypassed",
+   "step": {
+    "group": {
+     "effects": 1,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "effect-bypassed-across.wav",
+     "before": "effect-bypassed-before.wav",
+     "in": "effect-bypassed-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "effect-offline",
+   "step": {
+    "group": {
+     "effects": 1,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "effect-offline-across.wav",
+     "before": "effect-offline-before.wav",
+     "in": "effect-offline-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "effects-off",
+   "step": {
+    "group": {
+     "effects": 1,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 0,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "effects-off-across.wav",
+     "before": "effects-off-before.wav",
+     "in": "effects-off-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "input-effect",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 1,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "input-effect-across.wav",
+     "before": "input-effect-before.wav",
+     "in": "input-effect-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "fader",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 0.5
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 0.5,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "fader-across.wav",
+     "before": "fader-before.wav",
+     "in": "fader-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.12061758012220995,
+      "db": -18.4,
+      "identical": false,
+      "peak": 0.3453434531014598,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.07078102349900593,
+      "db": -23.0,
+      "identical": false,
+      "peak": 0.3453434531014598,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "pan",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0.5,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0.5,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "pan-across.wav",
+     "before": "pan-before.wav",
+     "in": "pan-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.12061758012220995,
+      "db": -18.4,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.07078102349900593,
+      "db": -23.0,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "mute",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 1,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "mute-across.wav",
+     "before": "mute-before.wav",
+     "in": "mute-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.24123516024441993,
+      "db": -12.4,
+      "identical": false,
+      "peak": 0.29103470409316934,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.1415620469980119,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.29103470409316934,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "phase",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 1,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "phase-across.wav",
+     "before": "phase-before.wav",
+     "in": "phase-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.4824703204888399,
+      "db": -6.3,
+      "identical": false,
+      "peak": 0.40958345184755973,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.28312409399602345,
+      "db": -11.0,
+      "identical": false,
+      "peak": 0.40958345184755973,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "width",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 0.5,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": 5,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "width-across.wav",
+     "before": "width-before.wav",
+     "in": "width-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.09239723332613999,
+      "db": -20.7,
+      "identical": false,
+      "peak": 0.3815157197493793,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.05871982880727958,
+      "db": -24.6,
+      "identical": false,
+      "peak": 0.3815157197493793,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "panmode-classic",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": 0,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "panmode-classic-across.wav",
+     "before": "panmode-classic-before.wav",
+     "in": "panmode-classic-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "panmode-stereo-full",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": 5,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "panmode-stereo-full-across.wav",
+     "before": "panmode-stereo-full-before.wav",
+     "in": "panmode-stereo-full-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "panmode-dual-default",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": -1,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": 6,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "panmode-dual-default-across.wav",
+     "before": "panmode-dual-default-before.wav",
+     "in": "panmode-dual-default-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "panmode-dual-moved",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": 0,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": 6,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "panmode-dual-moved-across.wav",
+     "before": "panmode-dual-moved-before.wav",
+     "in": "panmode-dual-moved-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.24123516024441993,
+      "db": -12.4,
+      "identical": false,
+      "peak": 0.5500985370995385,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.1415620469980117,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.5500985370995385,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "width-unused",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 0.5,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": 3,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "width-unused-across.wav",
+     "before": "width-unused-before.wav",
+     "in": "width-unused-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.09239723332613999,
+      "db": -20.7,
+      "identical": false,
+      "peak": 0.3815157197493793,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.05871982880727958,
+      "db": -24.6,
+      "identical": false,
+      "peak": 0.3815157197493793,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "panlaw-own-0",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": 1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "panlaw-own-0-across.wav",
+     "before": "panlaw-own-0-before.wav",
+     "in": "panlaw-own-0-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "panlaw-own-minus3",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": 0.7071067811865476,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "panlaw-own-minus3-across.wav",
+     "before": "panlaw-own-minus3-before.wav",
+     "in": "panlaw-own-minus3-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.07065614257496716,
+      "db": -23.0,
+      "identical": false,
+      "peak": 0.378668121653373,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.04146256360706893,
+      "db": -27.6,
+      "identical": false,
+      "peak": 0.378668121653373,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "panlaw-own-minus3-compensated",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": 1.4142135623730951,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "panlaw-own-minus3-compensated-across.wav",
+     "before": "panlaw-own-minus3-compensated-before.wav",
+     "in": "panlaw-own-minus3-compensated-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "no-master-send",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 0,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "no-master-send-across.wav",
+     "before": "no-master-send-before.wav",
+     "in": "no-master-send-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.24123516024441993,
+      "db": -12.4,
+      "identical": false,
+      "peak": 0.29103470409316934,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.1415620469980119,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.29103470409316934,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "master-send-offset",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 2,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "master-send-offset-across.wav",
+     "before": "master-send-offset-before.wav",
+     "in": "master-send-offset-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.24123516024441993,
+      "db": -12.4,
+      "identical": false,
+      "peak": 0.29103470409316934,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.1415620469980119,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.29103470409316934,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "master-send-one-channel",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 1,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "master-send-one-channel-across.wav",
+     "before": "master-send-one-channel-before.wav",
+     "in": "master-send-one-channel-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.21965995490932563,
+      "db": -13.2,
+      "identical": false,
+      "peak": 0.40345578536735766,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.12945234709564932,
+      "db": -17.8,
+      "identical": false,
+      "peak": 0.40345578536735766,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "four-channels",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 4,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "four-channels-across.wav",
+     "before": "four-channels-before.wav",
+     "in": "four-channels-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "play-offset",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0.01,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "play-offset-across.wav",
+     "before": "play-offset-before.wav",
+     "in": "play-offset-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "solo-group",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 1
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "solo-group-across.wav",
+     "before": "solo-group-before.wav",
+     "in": "solo-group-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.24123516024442,
+      "db": -12.4,
+      "identical": false,
+      "peak": 0.23396500566059875,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.14156204699801184,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.23396500566059875,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "solo-other",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "solo-other-across.wav",
+     "before": "solo-other-before.wav",
+     "in": "solo-other-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.13963911793234474,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.13963911793234474,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "solo-inside",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "solo-inside-across.wav",
+     "before": "solo-inside-before.wav",
+     "in": "solo-inside-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.13739878502179226,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.13739878502179226,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "solo-moved",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 1
+     }
+    },
+    "renders": {
+     "across": "solo-moved-across.wav",
+     "before": "solo-moved-before.wav",
+     "in": "solo-moved-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.23137539284177677,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.23137539284177677,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "solo-defeat-moved",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 1,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "solo-defeat-moved-across.wav",
+     "before": "solo-defeat-moved-before.wav",
+     "in": "solo-defeat-moved-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.2313753928417768,
+      "db": -12.7,
+      "identical": false,
+      "peak": 0.13963911793234474,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.2313753928417768,
+      "db": -12.7,
+      "identical": false,
+      "peak": 0.13963911793234474,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "solo-defeat-group",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 1,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "solo-defeat-group-across.wav",
+     "before": "solo-defeat-group-before.wav",
+     "in": "solo-defeat-group-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.22756173095818308,
+      "db": -12.9,
+      "identical": false,
+      "peak": 0.13963911793234474,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.2934238609208314,
+      "db": -10.7,
+      "identical": false,
+      "peak": 0.13963911793234474,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "send",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 1,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "send-across.wav",
+     "before": "send-before.wav",
+     "in": "send-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.24123516024441996,
+      "db": -12.4,
+      "identical": false,
+      "peak": 0.5867020534403098,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.1415620469980117,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.5867020534403098,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "receive",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 1,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "receive-across.wav",
+     "before": "receive-before.wav",
+     "in": "receive-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.5211723819811065,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.5211723819811065,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "receive-from-moved",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 1,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 1,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "receive-from-moved-across.wav",
+     "before": "receive-from-moved-before.wav",
+     "in": "receive-from-moved-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 2.220446049250313e-16,
+      "db": -313.1,
+      "identical": false,
+      "peak": 0.5238997358167168,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.5238997358167168,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "hardware-output",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 1,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "hardware-output-across.wav",
+     "before": "hardware-output-before.wav",
+     "in": "hardware-output-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "envelope",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 1,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "envelope-across.wav",
+     "before": "envelope-before.wav",
+     "in": "envelope-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.12061758012220991,
+      "db": -18.4,
+      "identical": false,
+      "peak": 0.34534345310145986,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.0707810234990059,
+      "db": -23.0,
+      "identical": false,
+      "peak": 0.34534345310145986,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "envelope-flat",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 1,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "envelope-flat-across.wav",
+     "before": "envelope-flat-before.wav",
+     "in": "envelope-flat-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "vca",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 1,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "vca-across.wav",
+     "before": "vca-before.wav",
+     "in": "vca-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.12061758012220995,
+      "db": -18.4,
+      "identical": false,
+      "peak": 0.3453434531014598,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.07078102349900593,
+      "db": -23.0,
+      "identical": false,
+      "peak": 0.3453434531014598,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "moved-carries",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 1,
+     "envelopes": 1,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 1,
+     "shown": {
+      "ok": true,
+      "pan": -0.3,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 1,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": -0.3,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "moved-carries-across.wav",
+     "before": "moved-carries-before.wav",
+     "in": "moved-carries-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.3811430102075414,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.3811430102075414,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "wide-moved",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 4,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "wide-moved-across.wav",
+     "before": "wide-moved-before.wav",
+     "in": "wide-moved-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.4164200095585717,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.4164200095585717,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "wide-moved-wide-master",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 4,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "wide-moved-wide-master-across.wav",
+     "before": "wide-moved-wide-master-before.wav",
+     "in": "wide-moved-wide-master-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.13178693232863262,
+      "db": -17.6,
+      "identical": false,
+      "peak": 0.4164200095585717,
+      "samples": 48000
+     },
+     "in": {
+      "largest_difference": 0.13178693232863262,
+      "db": -17.6,
+      "identical": false,
+      "peak": 0.4164200095585717,
+      "samples": 48000
+     }
+    }
+   }
+  },
+  {
+   "name": "wide-moved-wide-master-wide-group",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 4,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 4,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "wide-moved-wide-master-wide-group-across.wav",
+     "before": "wide-moved-wide-master-wide-group-before.wav",
+     "in": "wide-moved-wide-master-wide-group-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.4164200095585717,
+      "samples": 48000
+     },
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.4164200095585717,
+      "samples": 48000
+     }
+    }
+   }
+  },
+  {
+   "name": "offset-moved",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 2,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "offset-moved-across.wav",
+     "before": "offset-moved-before.wav",
+     "in": "offset-moved-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.3455194889870809,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.3455194889870809,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "offset-moved-wide-master",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 2,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "offset-moved-wide-master-across.wav",
+     "before": "offset-moved-wide-master-before.wav",
+     "in": "offset-moved-wide-master-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 0.14156204699801184,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.3455194889870809,
+      "samples": 48000
+     },
+     "in": {
+      "largest_difference": 0.14156204699801184,
+      "db": -17.0,
+      "identical": false,
+      "peak": 0.3455194889870809,
+      "samples": 48000
+     }
+    }
+   }
+  },
+  {
+   "name": "one-channel-moved",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "loose": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 1,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 0,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "across": "one-channel-moved-across.wav",
+     "before": "one-channel-moved-before.wav",
+     "in": "one-channel-moved-in.wav"
+    },
+    "shape_across": "X:0 G:1 L:0<G C2:-1<G O:0 H:1 C1:0<H D:-1<H",
+    "shape_in": "X:0 G:1 C1:0<G L:0<G C2:-1<G O:0 H:1 D:-1<H",
+    "differences": {
+     "across": {
+      "largest_difference": 1.3877787807814457e-16,
+      "db": -317.2,
+      "identical": false,
+      "peak": 0.40345578536735766,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.40345578536735766,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "nested",
+   "step": {
+    "renders": {
+     "before": "nested-before.wav",
+     "in": "nested-in.wav"
+    },
+    "shape_before": "P:1 G:1<P C:-2<G L:0",
+    "shape_in": "P:1 G:1<P L:0<G C:-2<G",
+    "differences": {
+     "in": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.23396500566059875,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-depths-together",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-depths-together-before.wav",
+     "in": "new-depths-together-in.wav"
+    },
+    "shape_before": "A:0 D1:0 D2:0 Z:0",
+    "shape_in": "A:0 Drums:1 D1:0<Drums D2:-1<Drums Z:0",
+    "differences": {
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.3727346480705107,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-depths-apart",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-depths-apart-before.wav",
+     "in": "new-depths-apart-in.wav"
+    },
+    "shape_before": "D1:0 A:0 D2:0 B:0 D3:0",
+    "shape_in": "Drums:1 D1:0<Drums D2:0<Drums D3:-1<Drums A:0 B:0",
+    "differences": {
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-depths-around",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-depths-around-before.wav",
+     "in": "new-depths-around-in.wav"
+    },
+    "shape_before": "K:1 K1:-1<K D1:0 M:1 M1:1<M M2:-2<M1 D2:0 N:1 N1:-1<N",
+    "shape_in": "K:1 K1:-1<K Drums:1 D1:0<Drums D2:-1<Drums M:1 M1:1<M M2:-2<M1 N:1 N1:-1<N",
+    "differences": {
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-depths-end",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-depths-end-before.wav",
+     "in": "new-depths-end-in.wav"
+    },
+    "shape_before": "K:1 K1:-1<K D1:0 D2:0",
+    "shape_in": "K:1 K1:-1<K Drums:1 D1:0<Drums D2:-1<Drums",
+    "differences": {
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.2934238609208314,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-reaper-together",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-reaper-together-before.wav",
+     "in": "new-reaper-together-in.wav"
+    },
+    "shape_before": "A:0 D1:0 D2:0 Z:0",
+    "shape_in": "A:0 Drums:1 D1:0<Drums D2:-1<Drums Z:0",
+    "differences": {
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.3727346480705107,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-reaper-apart",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-reaper-apart-before.wav",
+     "in": "new-reaper-apart-in.wav"
+    },
+    "shape_before": "D1:0 A:0 D2:0 B:0 D3:0",
+    "shape_in": "Drums:1 D1:0<Drums D2:0<Drums D3:-1<Drums A:0 B:0",
+    "differences": {
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-reaper-around",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-reaper-around-before.wav",
+     "in": "new-reaper-around-in.wav"
+    },
+    "shape_before": "K:1 K1:-1<K D1:0 M:1 M1:1<M M2:-2<M1 D2:0 N:1 N1:-1<N",
+    "shape_in": "K:1 K1:-1<K Drums:1 D1:0<Drums D2:-1<Drums M:1 M1:1<M M2:-2<M1 N:1 N1:-1<N",
+    "differences": {
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-reaper-end",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-reaper-end-before.wav",
+     "in": "new-reaper-end-in.wav"
+    },
+    "shape_before": "K:1 K1:-1<K D1:0 D2:0",
+    "shape_in": "K:1 K1:-1<K Drums:1 D1:0<Drums D2:-1<Drums",
+    "differences": {
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.2934238609208314,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-solo-defeat",
+   "step": {
+    "renders": {
+     "before": "new-solo-defeat-before.wav",
+     "in": "new-solo-defeat-in.wav"
+    },
+    "differences": {
+     "in": {
+      "largest_difference": 0.13058044935697893,
+      "db": -17.7,
+      "identical": false,
+      "peak": 0.14156204699801184,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "new-wide",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "renders": {
+     "before": "new-wide-before.wav",
+     "in": "new-wide-in.wav",
+     "widened": "new-wide-widened.wav"
+    },
+    "differences": {
+     "in": {
+      "largest_difference": 0.13178693232863262,
+      "db": -17.6,
+      "identical": false,
+      "peak": 0.23021675759937696,
+      "samples": 48000
+     },
+     "widened": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.23021675759937696,
+      "samples": 48000
+     }
+    }
+   }
+  },
+  {
+   "name": "one-undo",
+   "step": {
+    "after": [
+     {
+      "color": 31212608,
+      "depth": 1,
+      "guid": "{7FC70336-60AD-CC4C-B390-4D923489D259}",
+      "name": "Drums",
+      "parent": "",
+      "selected": true
+     },
+     {
+      "color": 31212608,
+      "depth": 0,
+      "guid": "{658B5890-604E-8C4D-98A9-8117D5D5F5DE}",
+      "name": "Kick In",
+      "parent": "Drums",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": -1,
+      "guid": "{89395990-41AB-D34E-BE72-8B5E0C0DDB0D}",
+      "name": "O",
+      "parent": "Drums",
+      "selected": true
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{D3E66AE5-B229-604B-846A-04A58FF23A54}",
+      "name": "X",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 1,
+      "guid": "{2AF1516D-3721-044D-AA45-FDD6C938411F}",
+      "name": "G",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": -1,
+      "guid": "{D256CD3B-6B2C-8C4E-9534-CEDAE171BAF1}",
+      "name": "C2",
+      "parent": "G",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 1,
+      "guid": "{13445B0B-59C8-C74A-80BC-375DBD435B76}",
+      "name": "H",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{B977BC49-A1A2-3249-B42B-9FB94A185C2E}",
+      "name": "C1",
+      "parent": "H",
+      "selected": true
+     },
+     {
+      "color": 12599296,
+      "depth": -1,
+      "guid": "{1A4B7390-C3EA-E74C-8645-BA2F20982A45}",
+      "name": "D",
+      "parent": "H",
+      "selected": false
+     }
+    ],
+    "before": [
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{D3E66AE5-B229-604B-846A-04A58FF23A54}",
+      "name": "X",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 1,
+      "guid": "{2AF1516D-3721-044D-AA45-FDD6C938411F}",
+      "name": "G",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{B977BC49-A1A2-3249-B42B-9FB94A185C2E}",
+      "name": "C1",
+      "parent": "G",
+      "selected": true
+     },
+     {
+      "color": 12599296,
+      "depth": -1,
+      "guid": "{D256CD3B-6B2C-8C4E-9534-CEDAE171BAF1}",
+      "name": "C2",
+      "parent": "G",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{658B5890-604E-8C4D-98A9-8117D5D5F5DE}",
+      "name": "L",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{89395990-41AB-D34E-BE72-8B5E0C0DDB0D}",
+      "name": "O",
+      "parent": "",
+      "selected": true
+     },
+     {
+      "color": 12599296,
+      "depth": 1,
+      "guid": "{13445B0B-59C8-C74A-80BC-375DBD435B76}",
+      "name": "H",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": -1,
+      "guid": "{1A4B7390-C3EA-E74C-8645-BA2F20982A45}",
+      "name": "D",
+      "parent": "H",
+      "selected": false
+     }
+    ],
+    "changes": [
+     121,
+     130
+    ],
+    "renders": {
+     "before": "one-undo-before.wav",
+     "in": "one-undo-in.wav",
+     "undone": "one-undo-undone.wav"
+    },
+    "shape_in": "Drums:1 Kick In:0<Drums O:-1<Drums X:0 G:1 C2:-1<G H:1 C1:0<H D:-1<H",
+    "undo_label": "Ori: tidy project",
+    "undo_label_after": "Probe: baseline",
+    "undo_label_after_render": "Ori: tidy project",
+    "undo_returned": 1,
+    "undone": [
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{D3E66AE5-B229-604B-846A-04A58FF23A54}",
+      "name": "X",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 1,
+      "guid": "{2AF1516D-3721-044D-AA45-FDD6C938411F}",
+      "name": "G",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{B977BC49-A1A2-3249-B42B-9FB94A185C2E}",
+      "name": "C1",
+      "parent": "G",
+      "selected": true
+     },
+     {
+      "color": 12599296,
+      "depth": -1,
+      "guid": "{D256CD3B-6B2C-8C4E-9534-CEDAE171BAF1}",
+      "name": "C2",
+      "parent": "G",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{658B5890-604E-8C4D-98A9-8117D5D5F5DE}",
+      "name": "L",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": 0,
+      "guid": "{89395990-41AB-D34E-BE72-8B5E0C0DDB0D}",
+      "name": "O",
+      "parent": "",
+      "selected": true
+     },
+     {
+      "color": 12599296,
+      "depth": 1,
+      "guid": "{13445B0B-59C8-C74A-80BC-375DBD435B76}",
+      "name": "H",
+      "parent": "",
+      "selected": false
+     },
+     {
+      "color": 12599296,
+      "depth": -1,
+      "guid": "{1A4B7390-C3EA-E74C-8645-BA2F20982A45}",
+      "name": "D",
+      "parent": "H",
+      "selected": false
+     }
+    ],
+    "differences": {
+     "in": {
+      "largest_difference": 1.6653345369377348e-16,
+      "db": -315.6,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "undone": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "leaving",
+   "step": {
+    "renders": {
+     "before": "leaving-before.wav",
+     "only": "leaving-only.wav"
+    },
+    "shapes": {
+     "joined_at_end": "G:1 C1:0<G L:-1<G A:0",
+     "last": "G:1 C1:-1<G A:0 H:1 C2:0<H D:-1<H",
+     "only": "G:0 A:0 H:1 C1:0<H D:-1<H",
+     "only_at_end": "H:1 C1:0<H D:-1<H A:0 G:0",
+     "only_nested": "P:1 P1:0<P G:-1<P A:0 H:1 C1:0<H D:-1<H",
+     "rejoined": "G:1 C1:-1<G A:0 H:1 D:-1<H"
+    },
+    "differences": {
+     "only": {
+      "largest_difference": 8.326672684688674e-17,
+      "db": -321.6,
+      "identical": false,
+      "peak": 0.28942840482496945,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "reading",
+   "step": {
+    "changes": [
+     138,
+     138
+    ],
+    "seconds": 0.0018608570098876953
+   }
+  },
+  {
+   "name": "project-panlaw-0",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "readings": {
+     "config panlaw": {
+      "ok": true,
+      "value": "1.00000000000000"
+     },
+     "config panlawflags": {
+      "ok": true,
+      "value": "3"
+     },
+     "config panmode": {
+      "ok": true,
+      "value": "3"
+     },
+     "config projmasterpanlaw": {
+      "ok": true,
+      "value": "-1.00000000000000"
+     },
+     "info PANLAW": {
+      "value": 0
+     },
+     "info PANMODE": {
+      "value": 0
+     },
+     "info PROJECT_PANLAW": {
+      "value": 0
+     }
+    },
+    "renders": {
+     "back": "project-panlaw-0-back.wav",
+     "before": "project-panlaw-0-before.wav",
+     "in": "project-panlaw-0-in.wav",
+     "new": "project-panlaw-0-new.wav",
+     "new_with_own_law": "project-panlaw-0-newlaw.wav"
+    },
+    "shape_new": "X:0 G:1 C1:0<G C2:-1<G Drums:1 L:0<Drums O:-1<Drums H:1 D:-1<H",
+    "differences": {
+     "back": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "new": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "new_with_own_law": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "project-panlaw-minus3",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "readings": {
+     "config panlaw": {
+      "ok": true,
+      "value": "0.70710678118655"
+     },
+     "config panlawflags": {
+      "ok": true,
+      "value": "3"
+     },
+     "config panmode": {
+      "ok": true,
+      "value": "3"
+     },
+     "config projmasterpanlaw": {
+      "ok": true,
+      "value": "-1.00000000000000"
+     },
+     "info PANLAW": {
+      "value": 0
+     },
+     "info PANMODE": {
+      "value": 0
+     },
+     "info PROJECT_PANLAW": {
+      "value": 0
+     }
+    },
+    "renders": {
+     "back": "project-panlaw-minus3-back.wav",
+     "before": "project-panlaw-minus3-before.wav",
+     "in": "project-panlaw-minus3-in.wav",
+     "new": "project-panlaw-minus3-new.wav",
+     "new_with_own_law": "project-panlaw-minus3-newlaw.wav"
+    },
+    "shape_new": "X:0 G:1 C1:0<G C2:-1<G Drums:1 L:0<Drums O:-1<Drums H:1 D:-1<H",
+    "differences": {
+     "back": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.25296907186216055,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.029318459891936873,
+      "db": -30.7,
+      "identical": false,
+      "peak": 0.25296907186216055,
+      "samples": 24000
+     },
+     "new": {
+      "largest_difference": 0.04554228834655358,
+      "db": -26.8,
+      "identical": false,
+      "peak": 0.25296907186216055,
+      "samples": 24000
+     },
+     "new_with_own_law": {
+      "largest_difference": 8.326672684688674e-17,
+      "db": -321.6,
+      "identical": false,
+      "peak": 0.25296907186216055,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "project-panlaw-minus3-compensated",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "readings": {
+     "config panlaw": {
+      "ok": true,
+      "value": "1.41421356237310"
+     },
+     "config panlawflags": {
+      "ok": true,
+      "value": "3"
+     },
+     "config panmode": {
+      "ok": true,
+      "value": "3"
+     },
+     "config projmasterpanlaw": {
+      "ok": true,
+      "value": "-1.00000000000000"
+     },
+     "info PANLAW": {
+      "value": 0
+     },
+     "info PANMODE": {
+      "value": 0
+     },
+     "info PROJECT_PANLAW": {
+      "value": 0
+     }
+    },
+    "renders": {
+     "back": "project-panlaw-minus3-compensated-back.wav",
+     "before": "project-panlaw-minus3-compensated-before.wav",
+     "in": "project-panlaw-minus3-compensated-in.wav",
+     "new": "project-panlaw-minus3-compensated-new.wav",
+     "new_with_own_law": "project-panlaw-minus3-compensated-newlaw.wav"
+    },
+    "shape_new": "X:0 G:1 C1:0<G C2:-1<G Drums:1 L:0<Drums O:-1<Drums H:1 D:-1<H",
+    "differences": {
+     "back": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "new": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     },
+     "new_with_own_law": {
+      "largest_difference": 1.1102230246251565e-16,
+      "db": -319.1,
+      "identical": false,
+      "peak": 0.42579631988107647,
+      "samples": 24000
+     }
+    }
+   }
+  },
+  {
+   "name": "project-panlaw-minus6",
+   "step": {
+    "group": {
+     "effects": 0,
+     "envelopes": 0,
+     "hardware": 0,
+     "input_effects": 0,
+     "memberships": {
+      "MUTE_FOLLOW": 0,
+      "PAN_FOLLOW": 0,
+      "SOLO_FOLLOW": 0,
+      "VOLUME_FOLLOW": 0,
+      "VOLUME_VCA_FOLLOW": 0,
+      "VOLUME_VCA_LEAD": 0
+     },
+     "receives": 0,
+     "sends": 0,
+     "shown": {
+      "ok": true,
+      "pan": 0,
+      "volume": 1
+     },
+     "values": {
+      "B_MAINSEND": 1,
+      "B_MUTE": 0,
+      "B_PHASE": 0,
+      "B_SOLO_DEFEAT": 0,
+      "C_MAINSEND_NCH": 0,
+      "C_MAINSEND_OFFS": 0,
+      "D_DUALPANL": -1,
+      "D_DUALPANR": 1,
+      "D_PAN": 0,
+      "D_PANLAW": -1,
+      "D_PLAY_OFFSET": 0,
+      "D_VOL": 1,
+      "D_WIDTH": 1,
+      "I_AUTOMODE": 0,
+      "I_FOLDERDEPTH": 1,
+      "I_FXEN": 1,
+      "I_NCHAN": 2,
+      "I_PANLAW_FLAGS": 3,
+      "I_PANMODE": -1,
+      "I_PERFFLAGS": 0,
+      "I_PLAY_OFFSET_FLAG": 1,
+      "I_RECARM": 0,
+      "I_RECMON": 1,
+      "I_SOLO": 0
+     }
+    },
+    "readings": {
+     "config panlaw": {
+      "ok": true,
+      "value": "0.50000000000000"
+     },
+     "config panlawflags": {
+      "ok": true,
+      "value": "3"
+     },
+     "config panmode": {
+      "ok": true,
+      "value": "3"
+     },
+     "config projmasterpanlaw": {
+      "ok": true,
+      "value": "-1.00000000000000"
+     },
+     "info PANLAW": {
+      "value": 0
+     },
+     "info PANMODE": {
+      "value": 0
+     },
+     "info PROJECT_PANLAW": {
+      "value": 0
+     }
+    },
+    "renders": {
+     "back": "project-panlaw-minus6-back.wav",
+     "before": "project-panlaw-minus6-before.wav",
+     "in": "project-panlaw-minus6-in.wav",
+     "new": "project-panlaw-minus6-new.wav",
+     "new_with_own_law": "project-panlaw-minus6-newlaw.wav"
+    },
+    "shape_new": "X:0 G:1 C1:0<G C2:-1<G Drums:1 L:0<Drums O:-1<Drums H:1 D:-1<H",
+    "differences": {
+     "back": {
+      "largest_difference": 0.0,
+      "db": null,
+      "identical": true,
+      "peak": 0.15481894947918673,
+      "samples": 24000
+     },
+     "in": {
+      "largest_difference": 0.03539051174950291,
+      "db": -29.0,
+      "identical": false,
+      "peak": 0.15481894947918673,
+      "samples": 24000
+     },
+     "new": {
+      "largest_difference": 0.05497440509387816,
+      "db": -25.2,
+      "identical": false,
+      "peak": 0.15481894947918673,
+      "samples": 24000
+     },
+     "new_with_own_law": {
+      "largest_difference": 5.551115123125783e-17,
+      "db": -325.1,
+      "identical": false,
+      "peak": 0.15481894947918673,
+      "samples": 24000
+     }
+    }
+   }
+  }
+ ],
+ "errors": [],
+ "original_selected": true,
+ "reaper_version": "7.86/macOS-arm64",
+ "render_close_setting": [
+  "4",
+  "4"
+ ],
+ "tabs_after": [
+  {
+   "changes": 2,
+   "dirty": 0,
+   "index": 0,
+   "tracks": 0,
+   "undo": ""
+  }
+ ],
+ "tabs_before": [
+  {
+   "changes": 2,
+   "dirty": 0,
+   "index": 0,
+   "tracks": 0,
+   "undo": ""
+  }
+ ]
+}
