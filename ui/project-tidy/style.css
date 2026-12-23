@@ -523,6 +523,14 @@ footer {
 .rules .outcome {
   margin: 8px 0;
 }
+/* What was just done stays in view when the page is scrolled. */
+.rules .outcome:not(:empty) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 6px 0;
+  background: var(--paper);
+}
 .rules-notice {
   margin-top: 12px;
   padding: 12px 14px;
@@ -576,6 +584,12 @@ footer {
   border: 1px solid var(--line);
   background: rgba(32, 33, 31, 0.96);
   padding: 16px 18px;
+}
+aside.rules-card {
+  position: sticky;
+  top: 38px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
 }
 .rules-card h2 {
   font-size: 21px;
@@ -691,6 +705,13 @@ footer {
   font:
     11px/1.5 ui-monospace,
     monospace;
+}
+.rule-mark b {
+  font-weight: inherit;
+}
+/* The heading before it already says which rule it is. */
+h3 .rule-mark b {
+  display: none;
 }
 .rule-mark.is-yours {
   color: var(--amber-hot);
@@ -857,6 +878,10 @@ button.rule-mark {
 @media (max-width: 860px) {
   .rules-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+  aside.rules-card {
+    position: static;
+    max-height: none;
   }
 }
 @media (max-width: 480px) {

@@ -166,14 +166,14 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
       return h(
         "span",
         { class: "rule-mark" },
-        what ? `${what} ` : "",
+        what && h("b", {}, `${what} `),
         "standard",
       );
     if (!reset)
       return h(
         "span",
         { class: "rule-mark is-yours" },
-        what ? `${what} ` : "",
+        what && h("b", {}, `${what} `),
         "you set",
       );
     return h(
@@ -190,7 +190,8 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
           say(`${what} is back to the standard.`);
         },
       },
-      `${what} you set `,
+      h("b", {}, `${what} `),
+      "you set ",
       h("u", {}, "back to standard"),
     );
   }
@@ -306,6 +307,13 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
           putBack(base, () => {
             model.putBackKind(base.id);
             draw(`name:${base.id}`);
+          }),
+        ),
+        model.removedTypes().map((base) =>
+          putBack({ name: `the ${base.name} type` }, () => {
+            model.putBackType(base.id);
+            tab = base.id;
+            draw(`type-name:${base.id}`);
           }),
         ),
       ),
@@ -930,11 +938,13 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
     }
     leaving = null;
     draw("save");
-    say(result.summary, true);
-    if (result.outcome === "changed_elsewhere")
+    if (result.outcome === "changed_elsewhere") {
+      say("");
       notice(
         `${result.summary} Reloading shows those rules, and your changes on this page go.`,
       );
+      focusOn("reload");
+    } else say(result.summary, true);
     if (result.outcome === "unreadable") await load();
   }
 
