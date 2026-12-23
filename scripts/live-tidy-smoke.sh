@@ -55,7 +55,7 @@ tracks = {track["name"]: track for track in state["tracks"]}
 vox, drums = tracks["Vox 2"]["guid"], tracks["DRUM BUS"]["guid"]
 assert [track["guid"] for track in state["tracks"]] == [vox, drums]
 plan = {
-    "schema_version": 2,
+    "schema_version": 3,
     "plan_id": "live-tidy-smoke",
     "inspected_project": {
         "name": state["project"]["name"],
@@ -66,6 +66,7 @@ plan = {
         "current": [{"guid": track["guid"], "folder_depth": track["folder_depth"]} for track in state["tracks"]],
         "proposed": [drums, vox],
         "movable": [vox, drums],
+        "groups": [],
     },
     "items": [
         {
