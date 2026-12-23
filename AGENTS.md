@@ -113,7 +113,8 @@ Scripts that change files:
 `cmd/reaper-plugin/release_metadata_test.go` holds the release identity
 together. A version bump is one commit that changes all of:
 
-- `cmd/reaper-plugin/main.go` `const version`
+- `cmd/reaper-plugin/main.go` `const version`, `Service.Info` in
+  `internal/reaper/service.go`, and `internal/reaper/manifest_test.go`
 - `.claude-plugin/plugin.json` `version`
 - `.ori-plugin/plugin.json` `version` and the artifact `url`
   (`.../releases/download/v<version>/reaper-plugin_v<version>_darwin_arm64`)
