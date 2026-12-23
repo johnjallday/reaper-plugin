@@ -11,8 +11,12 @@ import (
 )
 
 const (
-	// TidyStateOutdated is an open proposal that an earlier version saved.
+	// TidyStateOutdated is an open proposal that an earlier version saved, or a
+	// survey from before the session rules or the type of the project changed.
 	TidyStateOutdated = "outdated"
+
+	TidyOutdatedByVersion = "version"
+	TidyOutdatedByRules   = "rules"
 
 	// Ori carries at most 256 rows and 64 KiB in one message to the panel, so a
 	// proposal is read in pages. The rest of the message is the report.
@@ -34,17 +38,23 @@ type TidyProposalActionInput struct {
 
 type TidySurfaceStatus struct {
 	State             string `json:"state"`
+	OutdatedBy        string `json:"outdated_by,omitempty"`
 	ProposalID        string `json:"proposal_id,omitempty"`
 	HasOpenProposal   bool   `json:"has_open_proposal"`
 	ItemCount         int    `json:"item_count"`
 	AlreadyTidy       bool   `json:"already_tidy"`
 	UpdatedAt         string `json:"updated_at,omitempty"`
 	LastReportOutcome string `json:"last_report_outcome,omitempty"`
+	// NeedsType means that Tidy should ask which of Types this project file is.
+	NeedsType   bool           `json:"needs_type"`
+	ProjectType *TidyTypeName  `json:"project_type,omitempty"`
+	Types       []TidyTypeName `json:"types"`
 }
 
 type TidyProposalView struct {
 	ProposalID      string               `json:"proposal_id,omitempty"`
 	State           string               `json:"state"`
+	OutdatedBy      string               `json:"outdated_by,omitempty"`
 	HasOpenProposal bool                 `json:"has_open_proposal"`
 	AlreadyTidy     bool                 `json:"already_tidy"`
 	CreatedAt       string               `json:"created_at,omitempty"`
@@ -72,6 +82,7 @@ type TidyRowView struct {
 	KindOrder  int      `json:"kind_order"`
 	Joins      bool     `json:"joins,omitempty"`
 	GroupOnly  bool     `json:"group_only,omitempty"`
+	Ticked     bool     `json:"ticked,omitempty"`
 	// GroupPlace is the place of the group that a group row is about, from 1. It
 	// is absent for a new group.
 	GroupPlace int    `json:"group_place,omitempty"`
@@ -117,6 +128,9 @@ func (s *Service) TidyStation(ctx context.Context, host HostContext) StationResu
 	case TidyStateOutdated:
 		live.Value = "Fresh survey needed"
 		live.Description = "The open proposal is from an earlier version."
+		if status.OutdatedBy == TidyOutdatedByRules {
+			live.Description = "The session rules or the type of this project changed since the latest survey."
+		}
 	case TidyProposalStatusAlreadyTidy:
 		live.Value = "Project tidy"
 		live.Description = "The latest survey found nothing to change."
@@ -148,15 +162,24 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	if err != nil {
 		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
 	}
+	rules, err := tidyRulesFor(host)
+	if err != nil {
+		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
+	}
+	status := TidySurfaceStatus{State: "none", NeedsType: rules.needsType, ProjectType: rules.projectType(), Types: []TidyTypeName{}}
+	if !rules.Unreadable {
+		for _, rule := range rules.Rules.Types {
+			status.Types = append(status.Types, TidyTypeName{ID: rule.ID, Name: rule.Name})
+		}
+	}
 	if !found {
-		return TidySurfaceStatus{State: "none"}, nil
+		return status, nil
 	}
-	status := TidySurfaceStatus{
-		State: tidySurfaceState(latest.Record), ProposalID: latest.Record.ProposalID,
-		HasOpenProposal: tidySurfaceState(latest.Record) == TidyProposalStatusOpen,
-		ItemCount:       latest.Record.itemCount(), AlreadyTidy: latest.Record.AlreadyTidy,
-		UpdatedAt: latest.Record.CreatedAt.UTC().Format(time.RFC3339Nano),
-	}
+	status.State, status.OutdatedBy = tidySurfaceState(latest.Record, rules.id)
+	status.ProposalID, status.ItemCount = latest.Record.ProposalID, latest.Record.itemCount()
+	status.HasOpenProposal = status.State == TidyProposalStatusOpen
+	status.AlreadyTidy = status.State == TidyProposalStatusAlreadyTidy
+	status.UpdatedAt = latest.Record.CreatedAt.UTC().Format(time.RFC3339Nano)
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
 		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
 	} else if reportFound {
@@ -165,11 +188,14 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	return status, nil
 }
 
-func tidySurfaceState(record TidyProposalRecord) string {
+func tidySurfaceState(record TidyProposalRecord, rulesID string) (state, outdatedBy string) {
 	if record.Outdated() {
-		return TidyStateOutdated
+		return TidyStateOutdated, TidyOutdatedByVersion
 	}
-	return record.Status
+	if record.followsOtherRules(rulesID) {
+		return TidyStateOutdated, TidyOutdatedByRules
+	}
+	return record.Status, ""
 }
 
 func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput) (TidyProposalView, error) {
@@ -196,21 +222,25 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 	if err != nil {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
 	}
-	state := tidySurfaceState(stored.Record)
+	rules, err := tidyRulesFor(host)
+	if err != nil {
+		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
+	}
+	state, outdatedBy := tidySurfaceState(stored.Record, rules.id)
 	rows := stored.Record.Rows
 	if state == TidyStateOutdated {
 		// Nothing in it can be ticked any more.
 		rows = nil
 	}
 	view := TidyProposalView{
-		ProposalID: stored.Record.ProposalID, State: state,
+		ProposalID: stored.Record.ProposalID, State: state, OutdatedBy: outdatedBy,
 		HasOpenProposal: state == TidyProposalStatusOpen,
-		AlreadyTidy:     stored.Record.AlreadyTidy,
+		AlreadyTidy:     state == TidyProposalStatusAlreadyTidy,
 		CreatedAt:       stored.Record.CreatedAt.UTC().Format(time.RFC3339Nano),
 		ConventionsNote: stored.Record.ConventionsNote,
 		UnplacedCount:   stored.Record.UnplacedCount,
 		TotalRows:       len(rows), Offset: input.Offset,
-		Rows: tidyRowPage(rows, input.Offset),
+		Rows: tidyRowPage(rows, stored.Record.KindNames, input.Offset),
 	}
 	if input.Offset > 0 {
 		// The first page already carried the report.
@@ -229,14 +259,14 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 	return view, nil
 }
 
-func tidyRowPage(rows []TidyProposalRow, offset int) []TidyRowView {
+func tidyRowPage(rows []TidyProposalRow, kindNames map[string]string, offset int) []TidyRowView {
 	page := []TidyRowView{}
 	size := 0
 	for _, row := range rows[min(offset, len(rows)):] {
 		view := TidyRowView{
 			Selectable: row.ItemID != "", Type: row.Type, Label: row.Label, Name: row.Name, NewName: row.NewName,
 			Removed: row.Removed, Color: row.Color, NewColor: row.NewColor, Depth: row.Depth,
-			Kind: tidyKindLabels[row.Kind], KindOrder: row.KindOrder, Joins: row.Joins, GroupOnly: row.GroupOnly, Reason: row.Reason,
+			Kind: kindNames[row.Kind], KindOrder: row.KindOrder, Joins: row.Joins, GroupOnly: row.GroupOnly, Ticked: row.Ticked, Reason: row.Reason,
 		}
 		if row.Type == TidyRowGroup {
 			view.GroupPlace = row.Place

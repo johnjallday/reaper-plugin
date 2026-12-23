@@ -1,0 +1,50 @@
+[
+  {
+    "name": "nobody set an order",
+    "standard": ["drums", "bass", "vocals", "bus_fx", "reference"],
+    "kinds": ["drums", "bass", "vocals", "bus_fx", "reference"],
+    "order": [],
+    "natural": ["drums", "bass", "vocals", "bus_fx", "reference"],
+    "complete": ["drums", "bass", "vocals", "bus_fx", "reference"]
+  },
+  {
+    "name": "an added kind goes ahead of buses",
+    "standard": ["drums", "bass", "vocals", "bus_fx", "reference"],
+    "kinds": ["drums", "bass", "vocals", "bus_fx", "reference", "kind-aaaa", "kind-bbbb"],
+    "order": ["vocals", "drums", "bass", "bus_fx", "reference"],
+    "natural": ["drums", "bass", "vocals", "kind-aaaa", "kind-bbbb", "bus_fx", "reference"],
+    "complete": ["vocals", "drums", "bass", "kind-aaaa", "kind-bbbb", "bus_fx", "reference"]
+  },
+  {
+    "name": "a removed kind is dropped, and buses may be gone",
+    "standard": ["drums", "bass", "vocals", "bus_fx", "reference"],
+    "kinds": ["drums", "vocals", "reference", "kind-aaaa"],
+    "order": ["reference", "bass", "vocals", "vocals"],
+    "natural": ["drums", "vocals", "kind-aaaa", "reference"],
+    "complete": ["kind-aaaa", "reference", "drums", "vocals"]
+  },
+  {
+    "name": "only added kinds are left",
+    "standard": ["drums", "bass", "vocals", "bus_fx", "reference"],
+    "kinds": ["kind-bbbb", "kind-aaaa"],
+    "order": ["kind-aaaa"],
+    "natural": ["kind-bbbb", "kind-aaaa"],
+    "complete": ["kind-bbbb", "kind-aaaa"]
+  },
+  {
+    "name": "a kind with nothing after it goes last",
+    "standard": ["drums", "bass"],
+    "kinds": ["drums", "bass"],
+    "order": ["drums"],
+    "natural": ["drums", "bass"],
+    "complete": ["drums", "bass"]
+  },
+  {
+    "name": "no kinds at all",
+    "standard": ["drums", "bass"],
+    "kinds": [],
+    "order": ["drums"],
+    "natural": [],
+    "complete": []
+  }
+]

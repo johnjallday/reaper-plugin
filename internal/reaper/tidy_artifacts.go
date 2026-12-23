@@ -13,6 +13,7 @@ import (
 
 const (
 	tidyArtifactDirectory       = "tidy"
+	tidyTracksFileName          = "last-tracks.json"
 	maxTidyArtifactStateBytes   = 2 << 20
 	maxTidyArtifactSummaryBytes = 2 << 20
 
@@ -37,6 +38,10 @@ type TidyProposalRecord struct {
 	UnplacedCount   int               `json:"unplaced_count,omitempty"`
 	ConventionsNote string            `json:"conventions_note,omitempty"`
 	SupersededBy    string            `json:"superseded_by,omitempty"`
+	// RulesID says which session rules the proposal follows, and KindNames what
+	// they called their kinds. A proposal that 0.17.0 saved has neither.
+	RulesID   string            `json:"rules_id,omitempty"`
+	KindNames map[string]string `json:"kind_names,omitempty"`
 	// LegacyItems are the lines of a proposal that 0.15.0 saved. They are kept
 	// when its status changes and never shown or applied.
 	LegacyItems []tidyLegacyLine `json:"items,omitempty"`
@@ -48,11 +53,17 @@ type tidyLegacyLine struct {
 	Reason string `json:"reason"`
 }
 
-// Outdated reports an open proposal that an earlier version saved. It offers no
-// groups and did not look at the sound, so the person is asked for a fresh survey
-// instead.
+// Outdated reports an open proposal that an earlier version saved: before 0.17.0
+// it did not look at the sound, and before 0.18.0 it followed the song's own
+// conventions.md. The person is asked for a fresh survey instead.
 func (r TidyProposalRecord) Outdated() bool {
-	return r.SchemaVersion != TidySchemaVersion && r.Status == TidyProposalStatusOpen
+	return (r.SchemaVersion != TidySchemaVersion || r.RulesID == "") && r.Status == TidyProposalStatusOpen
+}
+
+// followsOtherRules reports a proposal, or a survey with nothing to change, from
+// before the session rules or the type of the project changed.
+func (r TidyProposalRecord) followsOtherRules(rulesID string) bool {
+	return (r.Status == TidyProposalStatusOpen || r.Status == TidyProposalStatusAlreadyTidy) && r.RulesID != "" && r.RulesID != rulesID
 }
 
 // itemCount is how many rows have something to tick.
@@ -121,6 +132,7 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 		Status: TidyProposalStatusOpen, SummaryFile: tidySummaryFileName(proposal.ProposalID),
 		Rows:          append([]TidyProposalRow(nil), proposal.Rows...),
 		UnplacedCount: proposal.UnplacedCount, ConventionsNote: proposal.ConventionsNote,
+		RulesID: proposal.RulesID, KindNames: proposal.KindNames,
 	}
 	if proposal.AlreadyTidy {
 		record.Status = TidyProposalStatusAlreadyTidy
@@ -158,6 +170,29 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 		}
 	}
 	return TidyStoredProposal{Record: record, Plan: proposal.Plan, Summary: summary}, nil
+}
+
+// WriteTracks keeps what the last survey read, for the preview on the page of
+// session rules. The next survey writes over it.
+func (s *TidyArtifactStore) WriteTracks(state TidyInspectedState) error {
+	if err := s.ensureDirectory(); err != nil {
+		return err
+	}
+	data, err := json.Marshal(state)
+	if err != nil || len(data) > maxTidyStateBytes {
+		return errors.New("tidy track list is too large")
+	}
+	return atomicWriteTidyFile(s.tidyRoot, filepath.Join(s.tidyRoot, tidyTracksFileName), data)
+}
+
+// ReadTracks finds nothing in a song that no survey has read since 0.18.0.
+func (s *TidyArtifactStore) ReadTracks() (TidyInspectedState, bool) {
+	data, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, tidyTracksFileName), s.tidyRoot, maxTidyStateBytes)
+	if err != nil {
+		return TidyInspectedState{}, false
+	}
+	state, err := DecodeTidyInspectedState(data)
+	return state, err == nil && len(state.Tracks) > 0
 }
 
 func validateTidySurveyProposal(proposal TidySurveyProposal) error {
@@ -294,7 +329,8 @@ func (r TidyProposalRecord) Validate() error {
 	if !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
 		!validTidyArtifactName(r.SummaryFile, "proposal-"+r.ProposalID+".md") || len(r.Rows) > maxTidyPlanItems ||
 		r.UnplacedCount < 0 || r.UnplacedCount > maxTidyTracks ||
-		invalidOptionalText(r.ConventionsNote, maxTidyResultTextBytes) {
+		invalidOptionalText(r.ConventionsNote, maxTidyResultTextBytes) ||
+		r.RulesID != "" && !validTidyID(r.RulesID) || len(r.KindNames) > maxTidyKinds {
 		return errors.New("tidy proposal record is invalid")
 	}
 	switch r.SchemaVersion {
@@ -409,6 +445,9 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 	summary.WriteString("# REAPER tidy-up proposal\n\n")
 	summary.WriteString("Proposal: `" + proposal.ProposalID + "`  \n")
 	summary.WriteString("Created: " + createdAt.Format(time.RFC3339Nano) + "\n\n")
+	if proposal.TypeName != "" {
+		summary.WriteString("Type of project: " + proposal.TypeName + "\n\n")
+	}
 	if proposal.ConventionsNote != "" {
 		summary.WriteString("> " + strings.ReplaceAll(proposal.ConventionsNote, "\n", " ") + "\n\n")
 	}

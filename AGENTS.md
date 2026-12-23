@@ -26,7 +26,8 @@ private MCP stdio service Ori installs. Around it:
 | `scripts/` | Artifact build, release packaging, verification, live smoke |
 
 The service only talks to REAPER's Web Remote on localhost, writes only under
-`~/.ori-reaper/`, and reads project files only when Ori names them, read-only
+`~/.ori-reaper/`, a workspace's `tidy/` folder and the data folder that Ori hands
+it (`plugin_data_root`: Tidy's session rules and project types), and reads project files only when Ori names them, read-only
 (`sheet.fill`: each named file by absolute path with `O_NOFOLLOW`,
 nothing beside it, no path or name logged). It reads REAPER's recent-projects
 list only for `project.recents.read`, which only Ori itself calls: from the one
@@ -112,7 +113,8 @@ Scripts that change files:
 `cmd/reaper-plugin/release_metadata_test.go` holds the release identity
 together. A version bump is one commit that changes all of:
 
-- `cmd/reaper-plugin/main.go` `const version`
+- `cmd/reaper-plugin/main.go` `const version`, `Service.Info` in
+  `internal/reaper/service.go`, and `internal/reaper/manifest_test.go`
 - `.claude-plugin/plugin.json` `version`
 - `.ori-plugin/plugin.json` `version` and the artifact `url`
   (`.../releases/download/v<version>/reaper-plugin_v<version>_darwin_arm64`)

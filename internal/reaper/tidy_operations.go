@@ -74,6 +74,10 @@ const (
 	TidySurveyTooLarge       = "too_large"
 )
 
+// TidyApplyOutdated is the outcome of an apply that changed nothing, because the
+// proposal follows rules that are no longer in force.
+const TidyApplyOutdated = "outdated"
+
 const (
 	maxTidySelectionBytes = 8 << 10
 	maxTidyReasonCounts   = 16
@@ -100,15 +104,15 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 		return TidySurveyResult{}, err
 	}
 
-	conventions, err := LoadTidyConventions(projectRoot)
+	rules, err := tidyRulesFor(host)
 	if err != nil {
-		return TidySurveyResult{}, errors.New("tidy survey conventions are unavailable")
+		return TidySurveyResult{}, errors.New("tidy survey rules are unavailable")
 	}
 	proposalID, err := opaquePlanID()
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey could not create a proposal")
 	}
-	proposal, err := GenerateTidySurvey(state, conventions.Conventions, proposalID, conventions.Note)
+	proposal, err := GenerateTidySurvey(state, rules.conventions, proposalID, rules.note)
 	if errors.Is(err, ErrTidyProjectTooLarge) {
 		return TidySurveyResult{
 			Outcome: TidySurveyTooLarge, Summary: "No proposal was made: " + err.Error() + ".",
@@ -118,10 +122,16 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey proposal is invalid")
 	}
+	proposal.RulesID = rules.id
+	if rules.typeRule != nil {
+		proposal.TypeName = rules.typeRule.Name
+	}
 	store, err := NewTidyArtifactStore(projectRoot)
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey artifacts are unavailable")
 	}
+	// Only the preview of the rules page reads this, so the survey goes on without.
+	_ = store.WriteTracks(state)
 	stored, err := store.WriteProposal(proposal, time.Now().UTC())
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey artifacts could not be written")
@@ -138,9 +148,12 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 		summary += fmt.Sprintf(" %d track(s) that no word places are left alone.", proposal.UnplacedCount)
 	}
 	if proposal.GroupCount > 0 {
-		summary += fmt.Sprintf(" Group rows among them, which start unticked: %d.", proposal.GroupCount)
+		summary += fmt.Sprintf(" Group rows among them: %d, of which %d arrive ticked.", proposal.GroupCount, proposal.TickedGroupCount)
 	}
 	summary += proposal.groupNotes()
+	if rules.note != "" {
+		summary += " " + rules.note
+	}
 	return TidySurveyResult{
 		Outcome: outcome, Summary: summary, ProposalID: proposalID,
 		ItemCount: itemCount, TrackCount: len(state.Tracks), UnplacedCount: proposal.UnplacedCount, AlreadyTidy: proposal.AlreadyTidy,
@@ -166,6 +179,17 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 	proposal, err := store.ReadProposal(input.ProposalID)
 	if err != nil || proposal.Record.Status != TidyProposalStatusOpen || proposal.Plan == nil {
 		return TidyApplyOperationResult{}, errors.New("tidy apply proposal is unavailable")
+	}
+	// The task may start long after the press, so the rules are looked at again.
+	rules, err := tidyRulesFor(host)
+	if err != nil {
+		return TidyApplyOperationResult{}, errors.New("tidy apply is unavailable")
+	}
+	if proposal.Record.Outdated() || proposal.Record.followsOtherRules(rules.id) {
+		return TidyApplyOperationResult{
+			ProposalID: input.ProposalID, Outcome: TidyApplyOutdated, SkippedReasons: []TidyReasonCount{}, OrderStatus: TidyOrderStatusNone,
+			Summary: "Nothing was applied: the session rules or the type of this project changed since the proposal was made. Run a fresh survey.",
+		}, nil
 	}
 	selected, err := parseTidySelection(input.SelectedRows, input.SelectedCount, len(proposal.Plan.Items))
 	if err != nil {

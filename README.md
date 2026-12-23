@@ -61,16 +61,32 @@ config tree. The runner wraps every run in an Undo block.
 The Reaper Song blueprint includes **Project Tidy**, a propose-first cleanup
 workflow for track names, order, groups, colors and markers. Survey reads
 the authoritative open project through an audited no-undo inspector, applies
-workspace `conventions.md`, and writes a reviewable proposal with one row per
+your session rules, and writes a reviewable proposal with one row per
 track. A track is placed by its own name, then its audio file names, then its
 instrument, and the row says which; a track that no word places is listed and
 left alone. Only a track with no name of its own, or a default one such as
-"Audio 3", gets a new name. A group moves as one block. Markers and regions can
+"Audio 3", gets a new name, unless your rules put the names of placed tracks in
+one letter case. A group moves as one block. Markers and regions can
 be renamed, and an exact duplicate marker removed.
 
-Drums, bass, guitars, keys and vocals can each get one group row, which starts
-unticked: a new, empty group for two or more loose tracks, or the group that is
-there for tracks outside it. A track is left alone, with the reason, when joining
+**Session rules** say how Tidy lays out a session. "Edit rules" in the pop-up
+opens them on a page: the kinds of tracks with their colors and the words that
+place a track, which are the same in every session, and for each type of project
+(Production, Mixing, or one of your own) the order of the kinds, the letter case
+of track names, and the groups that arrive ticked. A preview shows what a session
+would look like, and nothing changes until Save rules. Tidy asks once for the
+type of each project file; a moved or copied file is asked about again.
+
+The rules are kept once for the whole studio, in this plugin's data folder in Ori
+(`tidy-rules.json`; the type of each project is in `tidy-project-types.json`), and
+every song follows them. The file holds only what you changed, so the rest keeps
+to the standard. A rules file that cannot be read is left as it is, and Tidy uses
+the standard and says so. A song's `conventions.md` is **no longer read**, created
+or changed: a color or word that you set there has to be set once on the page.
+
+Every kind except buses and effects and reference tracks can get one group row,
+which starts unticked unless your rules tick it: a new, empty group for two or
+more loose tracks, or the group that is there for tracks outside it. A track is left alone, with the reason, when joining
 or leaving a group would change the sound, such as a group with an effect or its
 fader away from 0 dB.
 
@@ -79,7 +95,7 @@ applied/skipped/failed reports. A track renamed since the survey is skipped, and
 if the track order changed since then no track is moved. A project whose last
 group is not closed keeps its order, and the proposal says so. Neither phase has an
 `.rpp` fallback or a vocabulary for sound-affecting edits. `tidy.survey` and
-`tidy.apply_selection` answer the assistant with counts only: no track, file or
+`tidy.apply_selection` answer the assistant with counts only: no rule, track, file or
 instrument name reaches a model through them. Tidy needs version 4 of the Ori
 runner; the survey says so when REAPER still has an older one, and live-control
 setup updates it.
@@ -124,7 +140,7 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.17.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.18.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
@@ -366,10 +382,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.17.0` release artifact is 9,644,386 bytes with SHA-256
-`a0a88c5f96206c3332e5fa23e81671e0cb194ad0de9fc2e37f87cf76208aff2f`.
+The `v0.18.0` release artifact is 9,814,274 bytes with SHA-256
+`d5f7f67794eecf9fdc939020162a7d90dfbc2e11e9453a2a720d957e5eb29dd6`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.17.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.18.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -378,10 +394,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.17.0
+make release-package VERSION=v0.18.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.17.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.18.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

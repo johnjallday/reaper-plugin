@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <main class="tidy" aria-labelledby="tidy-title">
+    <main class="tidy" data-tidy-screen aria-labelledby="tidy-title">
       <header class="masthead">
         <div class="tape-mark" aria-hidden="true">SIDE A · PROJECT CARE</div>
         <div class="masthead-copy">
@@ -32,6 +32,38 @@
         </div>
         <button type="button" class="survey-button" data-survey>
           Survey project
+        </button>
+      </section>
+
+      <div class="rules-line">
+        <p data-type-line hidden>
+          Type of project: <b data-type-name></b>
+          <button type="button" class="rules-link" data-type-change>
+            Change
+          </button>
+        </p>
+        <button type="button" class="rules-button" data-edit-rules>
+          Edit rules
+        </button>
+      </div>
+
+      <section
+        class="type-question"
+        data-type-question
+        hidden
+        aria-labelledby="type-title"
+      >
+        <h2 id="type-title" tabindex="-1" data-type-title>
+          What type of project is this?
+        </h2>
+        <p>
+          The type sets the order of the tracks, the case of their names and the
+          groups that arrive ticked. Tidy asks once for each project file. You
+          can add a type under Edit rules.
+        </p>
+        <div class="type-choices" data-type-choices></div>
+        <button type="button" class="rules-link" data-type-cancel>
+          Not now
         </button>
       </section>
 
@@ -100,6 +132,39 @@
           <button type="button" class="text-button" data-close>Close</button>
         </div>
       </footer>
+    </main>
+
+    <main class="rules" data-rules-screen hidden aria-labelledby="rules-title">
+      <header class="rules-head">
+        <button type="button" class="rules-link" data-rules-back>
+          ← Project Tidy
+        </button>
+        <h1 id="rules-title" tabindex="-1">Session rules</h1>
+        <p>
+          How Tidy lays out a session. The rules are kept once and followed on
+          every song. Nothing is saved until you press Save rules.
+        </p>
+      </header>
+      <div class="rules-notice" data-rules-notice hidden></div>
+      <output class="outcome" data-rules-said aria-live="polite"></output>
+      <fieldset class="rules-body" data-rules-body hidden>
+        <legend class="sr-only">Session rules</legend>
+        <div
+          class="rules-tabs"
+          data-rules-tabs
+          role="group"
+          aria-label="Rules for"
+        ></div>
+        <div class="rules-columns">
+          <section class="rules-card" data-rules-editor></section>
+          <aside class="rules-card" aria-labelledby="preview-title">
+            <h2 id="preview-title">How a session would look</h2>
+            <p class="preview-as" data-rules-preview-as></p>
+            <div data-rules-preview></div>
+          </aside>
+        </div>
+      </fieldset>
+      <div class="rules-bar" data-rules-bar hidden></div>
     </main>
     <script type="module" src="./app.js"></script>
   </body>

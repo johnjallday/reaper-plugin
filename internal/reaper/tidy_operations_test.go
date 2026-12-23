@@ -27,7 +27,11 @@ func TestRunTidySurveyUsesCanonicalInspectorAndPersistsProposal(t *testing.T) {
 	if err := os.WriteFile(projectEntry, projectBytes, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(projectRoot, tidyConventionsFileName), DefaultTidyConventions(), 0o600); err != nil {
+	// A song from before 0.18.0 has conventions of its own. They are not followed,
+	// and the file stays as it is.
+	oldConventions := strings.Replace(string(DefaultTidyConventions()), "vocals = 55, 126, 230", "vocals = 1, 2, 3", 1)
+	oldPath := filepath.Join(projectRoot, "conventions.md")
+	if err := os.WriteFile(oldPath, []byte(oldConventions), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -77,11 +81,22 @@ func TestRunTidySurveyUsesCanonicalInspectorAndPersistsProposal(t *testing.T) {
 	service := NewService(NewManagerFromEnv(), probes, runnerRootStub{root: runnerRoot})
 	service.client.http = server.Client()
 
-	result, err := service.RunTidySurvey(context.Background(), HostContext{
-		WorkspaceID: "workspace-1", WorkspaceRoot: projectRoot, ProjectEntry: projectEntry,
-	})
+	host := HostContext{WorkspaceID: "workspace-1", WorkspaceRoot: projectRoot, ProjectEntry: projectEntry, PluginDataRoot: filepath.Join(home, "data")}
+	result, err := service.RunTidySurvey(context.Background(), host)
 	if err != nil {
 		t.Fatalf("RunTidySurvey() error = %v", err)
+	}
+	if _, err := os.Stat(host.PluginDataRoot); !os.IsNotExist(err) {
+		t.Fatalf("a survey wrote to the data folder: %v", err)
+	}
+	if got, err := os.ReadFile(oldPath); err != nil || string(got) != oldConventions {
+		t.Fatalf("the song's conventions.md changed: %v", err)
+	}
+	if view, err := service.ReadTidyProposal(host, TidyProposalReadInput{}); err != nil || view.State != TidyProposalStatusOpen ||
+		slices.ContainsFunc(view.Rows, func(row TidyRowView) bool {
+			return row.NewColor != nil && *row.NewColor == TidyRGB{Red: 1, Green: 2, Blue: 3}
+		}) {
+		t.Fatalf("view = %+v, %v", view, err)
 	}
 	if result.Outcome != "proposal" || result.AlreadyTidy || result.ItemCount == 0 || result.ProjectChangeCount != 73 || !validTidyID(result.ProposalID) {
 		t.Fatalf("result = %+v", result)
@@ -124,7 +139,10 @@ func TestRunTidyApplySelectionStagesOnlyCheckedItemsAndPersistsReport(t *testing
 	plan.InspectedProject.Name = filepath.Base(projectEntry)
 	plan.InspectedProject.Path = projectEntry
 	created := time.Date(2026, 8, 29, 1, 0, 0, 0, time.UTC)
-	if _, err := store.WriteProposal(tidyProposalFromPlan(plan), created); err != nil {
+	host := HostContext{WorkspaceID: "workspace-1", WorkspaceRoot: projectRoot, ProjectEntry: projectEntry, PluginDataRoot: filepath.Join(home, "data")}
+	proposal := tidyProposalFromPlan(plan)
+	proposal.RulesID = tidyRulesIDFor(t, host)
+	if _, err := store.WriteProposal(proposal, created); err != nil {
 		t.Fatal(err)
 	}
 	state := messyTidySurveyState()
@@ -192,9 +210,7 @@ func TestRunTidyApplySelectionStagesOnlyCheckedItemsAndPersistsReport(t *testing
 	service.client.http = server.Client()
 
 	selectedIDs := []string{plan.Items[0].ID, plan.Items[2].ID}
-	result, err := service.RunTidyApplySelection(context.Background(), HostContext{
-		WorkspaceID: "workspace-1", WorkspaceRoot: projectRoot, ProjectEntry: projectEntry,
-	}, TidyApplySelectionInput{ProposalID: plan.PlanID, SelectedRows: "1,3", SelectedCount: 2})
+	result, err := service.RunTidyApplySelection(context.Background(), host, TidyApplySelectionInput{ProposalID: plan.PlanID, SelectedRows: "1,3", SelectedCount: 2})
 	if err != nil {
 		t.Fatalf("RunTidyApplySelection() error = %v", err)
 	}

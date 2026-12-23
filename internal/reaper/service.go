@@ -28,6 +28,8 @@ type Service struct {
 	plans     map[string]PendingPlan
 	undos     map[string]TrackEdit
 	proposals map[string]ScriptProposal
+	// tidyDataMu covers Tidy's files in the plugin's data folder.
+	tidyDataMu sync.Mutex
 }
 
 func NewService(manager *Manager, probes ProbeSet, roots RunnerRootResolver) *Service {
@@ -166,7 +168,7 @@ func (s *Service) Runtime() *RuntimeProvider {
 }
 
 func (s *Service) Info() ServiceInfo {
-	return ServiceInfo{Name: "reaper-plugin", Version: "0.17.0", ProtocolVersion: ServiceProtocolVersion, Healthy: s != nil}
+	return ServiceInfo{Name: "reaper-plugin", Version: "0.18.0", ProtocolVersion: ServiceProtocolVersion, Healthy: s != nil}
 }
 
 func (s *Service) Station(ctx context.Context, host HostContext) StationResult {

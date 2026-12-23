@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 test("project tidy surface is accessible, sandbox-only, and keeps raw plans hidden", async () => {
-  const [html, app] = await Promise.all([
-    readFile(new URL("./index.html", import.meta.url), "utf8"),
-    readFile(new URL("./app.js", import.meta.url), "utf8"),
-  ]);
+  const [html, app, rules, rulesPage] = await Promise.all(
+    ["index.html", "app.js", "rules.js", "rules-page.js"].map((name) =>
+      readFile(new URL(`./${name}`, import.meta.url), "utf8"),
+    ),
+  );
   for (const expected of [
     "aria-live",
     "aria-labelledby",
@@ -30,9 +31,11 @@ test("project tidy surface is accessible, sandbox-only, and keeps raw plans hidd
     "snapshot_position_seconds",
     "plan.json",
   ]) {
-    assert.equal(app.includes(forbidden), false, forbidden);
-    assert.equal(html.includes(forbidden), false, forbidden);
+    for (const source of [html, app, rules, rulesPage])
+      assert.equal(source.includes(forbidden), false, forbidden);
   }
+  // The rules are never kept in the surface's own state, which is per song.
+  assert.equal(/setState|localStorage/.test(app + rulesPage), false);
   assert.equal(app.includes('createTask("survey"'), true);
   assert.equal(app.includes('createTask("apply"'), true);
   assert.equal(app.includes('sdk.invoke("tidy.proposal.dismiss"'), true);

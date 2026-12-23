@@ -14,7 +14,6 @@ import (
 )
 
 const (
-	tidyConventionsFileName = "conventions.md"
 	maxTidyConventionsBytes = 64 << 10
 
 	tidyOrderKeptNote = "The last group in this project is not closed, so no track is moved and no group is proposed."
@@ -23,24 +22,24 @@ const (
 //go:embed tidy_defaults.md
 var defaultTidyConventions []byte
 
+// TidyTrackRoleConvention is one kind of track. Name is its ID, which never
+// changes, and Label what the owner calls it.
 type TidyTrackRoleConvention struct {
 	Name     string
+	Label    string
 	Color    TidyRGB
 	Keywords []string
 }
 
+// TidyConventions is what one survey follows. Roles are in the order that the
+// tracks get, see TidyRuleSet.conventionsFor.
 type TidyConventions struct {
 	Roles        []TidyTrackRoleConvention
+	NameStyle    string
+	TickedGroups map[string]bool
 	MarkerCase   string
 	Numbering    string
 	SectionNames []string
-}
-
-type TidyConventionsLoad struct {
-	Conventions TidyConventions
-	Seeded      bool
-	UsedDefault bool
-	Note        string
 }
 
 type TidySurveyProposal struct {
@@ -52,59 +51,24 @@ type TidySurveyProposal struct {
 	UnplacedCount int
 	// OrderKept means the project ends inside an open group, so nothing moves.
 	OrderKept bool
-	// GroupCount is how many group rows there are, and LeftAloneCount how many
-	// tracks stay out of a group because joining would change the sound.
-	GroupCount      int
-	LeftAloneCount  int
-	Soloed          bool
-	GroupsLeftOut   bool
-	ConventionsNote string
+	// GroupCount is how many group rows there are, TickedGroupCount how many of
+	// them arrive ticked, and LeftAloneCount how many tracks stay out of a group
+	// because joining would change the sound.
+	GroupCount       int
+	TickedGroupCount int
+	LeftAloneCount   int
+	Soloed           bool
+	GroupsLeftOut    bool
+	ConventionsNote  string
+	// RulesID says which rules the proposal follows, KindNames what they call
+	// their kinds, and TypeName the type of project, if one is chosen.
+	RulesID   string
+	KindNames map[string]string
+	TypeName  string
 }
 
 func DefaultTidyConventions() []byte {
 	return append([]byte(nil), defaultTidyConventions...)
-}
-
-// LoadTidyConventions lazily seeds the exact blueprint default for old
-// workspaces. Empty, oversized, symlinked, or malformed files are not trusted;
-// survey falls back to the embedded defaults and returns a visible note.
-func LoadTidyConventions(projectRoot string) (TidyConventionsLoad, error) {
-	root, err := secureTidyProjectRoot(projectRoot)
-	if err != nil {
-		return TidyConventionsLoad{}, err
-	}
-	defaults, err := ParseTidyConventions(defaultTidyConventions)
-	if err != nil {
-		return TidyConventionsLoad{}, errors.New("embedded tidy conventions are invalid")
-	}
-	path := filepath.Join(root, tidyConventionsFileName)
-	info, statErr := os.Lstat(path) // #nosec G304 -- fixed file beneath host-resolved project root
-	if errors.Is(statErr, os.ErrNotExist) {
-		if err := atomicWriteTidyFile(root, path, defaultTidyConventions); err != nil {
-			return TidyConventionsLoad{}, err
-		}
-		return TidyConventionsLoad{
-			Conventions: defaults,
-			Seeded:      true,
-			Note:        "Created conventions.md from the Reaper Song defaults before surveying.",
-		}, nil
-	}
-	if statErr != nil || info.Mode()&os.ModeSymlink != 0 || !info.Mode().IsRegular() || info.Size() > maxTidyConventionsBytes {
-		return TidyConventionsLoad{
-			Conventions: defaults,
-			UsedDefault: true,
-			Note:        "conventions.md was unavailable or unsafe; used the Reaper Song defaults for this survey.",
-		}, nil
-	}
-	data, readErr := os.ReadFile(path) // #nosec G304 -- bounded regular file beneath host-resolved project root
-	if readErr != nil {
-		return TidyConventionsLoad{Conventions: defaults, UsedDefault: true, Note: "conventions.md could not be read; used the Reaper Song defaults for this survey."}, nil
-	}
-	conventions, parseErr := ParseTidyConventions(data)
-	if parseErr != nil {
-		return TidyConventionsLoad{Conventions: defaults, UsedDefault: true, Note: "conventions.md was empty or unusable; used the Reaper Song defaults for this survey."}, nil
-	}
-	return TidyConventionsLoad{Conventions: conventions}, nil
 }
 
 func secureTidyProjectRoot(projectRoot string) (string, error) {
@@ -239,7 +203,7 @@ func ParseTidyConventions(data []byte) (TidyConventions, error) {
 		if !colorOK || !wordsOK {
 			return TidyConventions{}, errors.New("tidy role definition is incomplete")
 		}
-		conventions.Roles = append(conventions.Roles, TidyTrackRoleConvention{Name: role, Color: color, Keywords: words})
+		conventions.Roles = append(conventions.Roles, TidyTrackRoleConvention{Name: role, Label: tidyKindLabels[role], Color: color, Keywords: words})
 	}
 	return conventions, nil
 }
@@ -299,7 +263,7 @@ func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 }
 
 func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, planID, conventionsNote string, withGroups bool) (TidySurveyProposal, error) {
-	if state.Validate() != nil || !validTidyID(planID) || len(conventions.Roles) == 0 || !validTidyMarkerCase(conventions.MarkerCase) {
+	if state.Validate() != nil || !validTidyID(planID) || !validTidyMarkerCase(conventions.MarkerCase) {
 		return TidySurveyProposal{}, ErrInvalidTidyPlan
 	}
 	plan := TidyEditPlan{
@@ -309,14 +273,24 @@ func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 			Name: state.Project.Name, Path: state.Project.Path, ProjectChangeCount: state.Project.ProjectChangeCount,
 		},
 	}
-	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote, GroupsLeftOut: !withGroups}
+	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote, GroupsLeftOut: !withGroups, KindNames: map[string]string{}}
+	for _, role := range conventions.Roles {
+		proposal.KindNames[role.Name] = role.Label
+	}
 
 	proposal.Rows, plan.Items, proposal.LeftAloneCount = tidyTrackRows(state, conventions, withGroups)
 	ticked := make(map[string]bool, len(plan.Items))
 	for _, item := range plan.Items {
-		ticked[item.ID] = item.Verb != TidyVerbGroupTracks
-		if item.Verb == TidyVerbGroupTracks {
-			proposal.GroupCount++
+		ticked[item.ID] = true
+	}
+	for _, row := range proposal.Rows {
+		if row.Type != TidyRowGroup {
+			continue
+		}
+		ticked[row.ItemID] = row.Ticked
+		proposal.GroupCount++
+		if row.Ticked {
+			proposal.TickedGroupCount++
 		}
 	}
 	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked, nil)

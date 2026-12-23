@@ -1,5 +1,31 @@
 # Release notes
 
+## 0.18.0 — Your session rules, on a page
+
+- "Edit rules" in "Tidy up project" opens a page with the rules Tidy follows:
+  each kind of track with its color and the words that place a track, and, for
+  each type of project, the order of the kinds, the letter case of names and the
+  groups that arrive ticked. You can add, rename and remove kinds and types. A
+  preview follows every change, and nothing is kept until Save rules.
+- The rules are kept once and followed on every song. **A song's
+  `conventions.md` is no longer read**, created or changed. If you edited one, set
+  the same colors and words once on the page; the file stays where it is.
+- Tidy asks once for the type of each project file: Production, Mixing, or a type
+  of your own. The proposal shows the type and lets you change it.
+- A proposal made before a change of the rules is shown as out of date and cannot
+  be applied. Rules saved in another window are never overwritten: the page
+  offers to reload. Rules that cannot be read are left as they are, and Tidy uses
+  the standard and says so.
+- "Survey project" starts again in workspaces where Ori took the ticket for a
+  travel request and asked, behind the pop-up, about hiring a travel agent.
+- The assistant still gets counts only: no rule, track, file or instrument name.
+- An open proposal from 0.17.0 asks for a fresh survey. The runner stays at
+  version 4, and there is no new host feature. The Surface protocol and the
+  Reaper Song blueprint **v12** are unchanged, so a new song still gets a
+  `conventions.md`, which Tidy does not read.
+- The macOS arm64 service reports `0.18.0`: 9,814,274 bytes, SHA-256
+  `d5f7f67794eecf9fdc939020162a7d90dfbc2e11e9453a2a720d957e5eb29dd6`.
+
 ## 0.17.0 — Tidy puts tracks in groups
 
 - "Tidy up project" offers one group row for each of drums, bass, guitars, keys

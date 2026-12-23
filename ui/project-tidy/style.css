@@ -418,6 +418,483 @@ footer {
 [hidden] {
   display: none !important;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The line under the status, and the question about the type. */
+.rules-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+.rules-line p {
+  margin: 0;
+  color: var(--muted);
+}
+.rules-line b {
+  color: var(--ink);
+}
+.rules-line [data-edit-rules] {
+  margin-left: auto;
+}
+.rules-button {
+  min-height: 34px;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding: 5px 13px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+.rules-button:hover:not(:disabled),
+.rules-button[aria-pressed="true"] {
+  border-color: var(--amber);
+}
+.rules-button.is-main {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #1a150d;
+  font-weight: 700;
+}
+.rules-button.is-danger {
+  border-color: var(--red);
+  color: #f1a393;
+}
+.rules-link {
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  cursor: pointer;
+  padding: 6px 4px;
+}
+.rules-link:hover {
+  text-decoration: underline;
+}
+.type-question {
+  margin: 0 0 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--amber);
+  background: var(--panel);
+}
+.type-question p {
+  margin: 6px 0 12px;
+  color: var(--muted);
+}
+.type-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.type-choices .rules-button {
+  min-height: 42px;
+  min-width: 120px;
+  font-size: 16px;
+}
+
+/* The page of session rules. */
+.rules {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 18px 26px 24px;
+  font-size: 15px;
+}
+.rules.has-changes {
+  padding-bottom: 96px;
+}
+.rules h1 {
+  font-size: 34px;
+}
+.rules h1:focus,
+.type-question h2:focus {
+  outline: none;
+}
+.rules-head p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.rules .outcome {
+  margin: 8px 0;
+}
+/* What was just done stays in view when the page is scrolled. */
+.rules .outcome:not(:empty) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 6px 0;
+  background: var(--paper);
+}
+.rules-notice {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--red);
+  overflow-wrap: anywhere;
+}
+.rules-notice p {
+  margin: 0 0 10px;
+}
+.rules-body {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.rules-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.rules-tab {
+  max-width: 100%;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: transparent;
+  padding: 4px 14px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.rules-tab:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.rules-tab[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: rgba(229, 168, 75, 0.12);
+}
+.rules-tab.is-add {
+  border-style: dashed;
+  color: var(--muted);
+}
+.rules-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.rules-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: rgba(32, 33, 31, 0.96);
+  padding: 16px 18px;
+}
+aside.rules-card {
+  position: sticky;
+  top: 38px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+}
+.rules-card h2 {
+  font-size: 21px;
+}
+.rules-card h3 {
+  margin: 18px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.rules-card h3:first-child {
+  margin-top: 0;
+}
+.rules-hint {
+  margin: 4px 0 10px;
+  color: var(--muted);
+}
+.rules-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-top: 14px;
+}
+.kind-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.kind-color {
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  padding: 0;
+  cursor: pointer;
+}
+.rules-input,
+.word-input,
+.preview-as select {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: #131412;
+  color: var(--ink);
+}
+.rules-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  font-weight: 600;
+}
+.rules-input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+.kind-row > .rules-link {
+  grid-area: 1 / 3;
+}
+.kind-row > .words,
+.kind-row > .rule-marks,
+.kind-row > .rules-ask {
+  grid-column: 1 / -1;
+}
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.word {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 0 2px 0 9px;
+  overflow-wrap: anywhere;
+}
+.word.is-yours {
+  border-color: var(--amber);
+}
+.word button {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.word button:hover {
+  color: var(--ink);
+}
+.word-input {
+  width: 110px;
+  height: 26px;
+  border-style: dashed;
+  border-radius: 13px;
+  padding: 0 10px;
+}
+.rule-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.rule-mark {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--muted);
+  font:
+    11px/1.5 ui-monospace,
+    monospace;
+}
+.rule-mark b {
+  font-weight: inherit;
+}
+/* The heading before it already says which rule it is. */
+h3 .rule-mark b {
+  display: none;
+}
+.rule-mark.is-yours {
+  color: var(--amber-hot);
+}
+button.rule-mark {
+  cursor: pointer;
+}
+.rules-ask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 1px solid var(--red);
+  padding: 10px 12px;
+}
+.rules-ask p {
+  flex-basis: 100%;
+  margin: 0;
+}
+.palette {
+  position: absolute;
+  top: 46px;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  border: 1px solid var(--muted);
+  background: #2a2b28;
+  padding: 8px;
+  box-shadow: 0 12px 40px var(--shadow);
+}
+.palette button {
+  width: 28px;
+  height: 28px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.palette button[aria-pressed="true"] {
+  border-color: #fff;
+}
+.type-name {
+  display: block;
+  max-width: 340px;
+}
+.type-name span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+.order-list,
+.preview-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.order-list li {
+  display: grid;
+  grid-template-columns: 14px 16px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  background: #191a18;
+  padding: 6px 8px 6px 10px;
+  cursor: grab;
+}
+.order-list li.is-over {
+  border-color: var(--cyan);
+}
+.grip,
+.group-tick small,
+.group-tick.is-never {
+  color: var(--muted);
+}
+.order-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.group-tick {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.group-tick.is-yours small {
+  color: var(--amber-hot);
+}
+.group-tick input,
+.name-style input {
+  accent-color: var(--amber);
+}
+.arrows {
+  display: flex;
+  gap: 4px;
+}
+.arrow {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+}
+.arrow:hover:not(:disabled) {
+  border-color: var(--cyan);
+}
+.name-style {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 7px 0;
+  cursor: pointer;
+}
+.name-style small,
+.preview-name small {
+  margin-left: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.preview-as {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.preview-as b {
+  color: var(--ink);
+}
+.preview-as select {
+  max-width: 100%;
+  height: 30px;
+  font: inherit;
+}
+.preview-list li {
+  display: grid;
+  grid-template-columns: 26px 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 6px 0 6px calc(var(--level, 0) * 14px);
+}
+.preview-name {
+  overflow-wrap: anywhere;
+}
+.preview-list .is-unplaced b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.rules-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--amber);
+  background: #262721;
+  padding: 11px 20px;
+}
+.rules button:focus-visible,
+.rules select:focus-visible {
+  outline-offset: 1px;
+}
+@media (max-width: 860px) {
+  .rules-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside.rules-card {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 480px) {
+  .rules {
+    padding: 14px;
+  }
+  .order-list li {
+    grid-template-columns: 14px 16px minmax(0, 1fr) auto;
+  }
+  .group-tick {
+    grid-area: 2 / 3 / auto / -1;
+  }
+}
 @media (max-width: 620px) {
   .tidy {
     padding: 14px;

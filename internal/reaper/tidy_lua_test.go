@@ -84,7 +84,7 @@ func startTidyLua(t *testing.T) *tidyLua {
 		Runner: runnerProbeStub{observation: RunnerObservation{State: ProbeReady, Root: root, CommandID: "_RSdeadBEEF"}},
 	}, runnerRootStub{root: root})
 	lua.service.client.http = server.Client()
-	lua.host = HostContext{WorkspaceID: "workspace-1", WorkspaceRoot: projectRoot, ProjectEntry: entry}
+	lua.host = HostContext{WorkspaceID: "workspace-1", WorkspaceRoot: projectRoot, ProjectEntry: entry, PluginDataRoot: filepath.Join(home, "data")}
 	lua.do("open_project(%q)", entry)
 	return lua
 }
