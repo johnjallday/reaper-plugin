@@ -366,8 +366,8 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.17.0` release artifact is 9,627,602 bytes with SHA-256
-`9a1ae1b0fe07968d1261618771eb3f058ce8cacd47ac14355b302c87ec4fb52c`.
+The `v0.17.0` release artifact is 9,644,386 bytes with SHA-256
+`a0a88c5f96206c3332e5fa23e81671e0cb194ad0de9fc2e37f87cf76208aff2f`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
 publishing the manifest's `v0.17.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not

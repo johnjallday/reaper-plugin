@@ -220,8 +220,8 @@
             "kind": "https",
             "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.17.0/reaper-plugin_v0.17.0_darwin_arm64"
           },
-          "sha256": "9a1ae1b0fe07968d1261618771eb3f058ce8cacd47ac14355b302c87ec4fb52c",
-          "size": 9627602
+          "sha256": "a0a88c5f96206c3332e5fa23e81671e0cb194ad0de9fc2e37f87cf76208aff2f",
+          "size": 9644386
         }
       ],
       "operations": [

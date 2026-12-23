@@ -19,8 +19,8 @@
   counts, never track, file, instrument or effect names.
 - No new host feature or permission. The Surface protocol, the Reaper Song
   blueprint **v12** and its default conventions are unchanged.
-- The macOS arm64 service reports `0.17.0`: 9,627,602 bytes, SHA-256
-  `9a1ae1b0fe07968d1261618771eb3f058ce8cacd47ac14355b302c87ec4fb52c`.
+- The macOS arm64 service reports `0.17.0`: 9,644,386 bytes, SHA-256
+  `a0a88c5f96206c3332e5fa23e81671e0cb194ad0de9fc2e37f87cf76208aff2f`.
 
 ## 0.16.0 — Tidy names and orders tracks
 
