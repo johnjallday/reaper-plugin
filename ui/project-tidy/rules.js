@@ -23,7 +23,7 @@ export const NAME_STYLES = [
   { id: "upper", name: "UPPER CASE", hint: "“lead vox” becomes “LEAD VOX”" },
 ];
 
-export const LIMITS = { kinds: 32, types: 16, words: 64, text: 40 };
+export const LIMITS = { kinds: 24, types: 12, words: 64, text: 40 };
 
 const byId = (list, id) => list.find((entry) => entry.id === id);
 const ids = (list) => list.map((entry) => entry.id);

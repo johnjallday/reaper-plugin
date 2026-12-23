@@ -162,6 +162,7 @@ longer follows it.
 Place each track in one kind of the rules, by the first of these that
 names one: its own name, its audio file names, its instrument. A group is placed
 by its own name, or else by the kind all its tracks share. Say which it was. A
+longer word beats a shorter one inside it ("lead vox" beats "vox"). A
 track that nothing places is listed and left alone: never guess a kind, a color,
 a name or a place for it.
 

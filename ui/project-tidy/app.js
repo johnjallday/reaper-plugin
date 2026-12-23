@@ -278,6 +278,9 @@ function startSurvey() {
 }
 
 async function chooseType(id) {
+  const buttons = [...nodes.typeChoices.querySelectorAll("button")];
+  if (buttons.some((button) => button.disabled)) return;
+  for (const button of buttons) button.disabled = true;
   try {
     const result = await sdk.invoke("tidy.type.choose", { type_id: id });
     if (result.outcome !== "chosen") {
@@ -294,6 +297,8 @@ async function chooseType(id) {
     }
   } catch (error) {
     setOutcome(error.message || "The type could not be kept.", true);
+  } finally {
+    for (const button of buttons) button.disabled = false;
   }
 }
 

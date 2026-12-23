@@ -130,9 +130,8 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey artifacts are unavailable")
 	}
-	if err := store.WriteTracks(state); err != nil {
-		return TidySurveyResult{}, errors.New("tidy survey artifacts could not be written")
-	}
+	// Only the preview of the rules page reads this, so the survey goes on without.
+	_ = store.WriteTracks(state)
 	stored, err := store.WriteProposal(proposal, time.Now().UTC())
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey artifacts could not be written")

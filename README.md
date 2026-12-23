@@ -383,7 +383,7 @@ through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
 The `v0.18.0` release artifact is 9,814,274 bytes with SHA-256
-`93e909793e962ad185af8fb3e626d05a6fedb6f8021b4deae5c17586a645903b`.
+`d5f7f67794eecf9fdc939020162a7d90dfbc2e11e9453a2a720d957e5eb29dd6`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
 publishing the manifest's `v0.18.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not

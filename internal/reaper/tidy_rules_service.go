@@ -241,7 +241,8 @@ func (s *Service) PreviewTidyRules(host HostContext, input TidyRulesPreviewInput
 		state, preview.Sample = sampleTidyState(), true
 	}
 	state.Markers = nil
-	proposal, err := GenerateTidySurvey(state, rules.conventionsFor(input.TypeID, embedded), "preview", "")
+	conventions := rules.conventionsFor(input.TypeID, embedded)
+	proposal, err := GenerateTidySurvey(state, conventions, "preview", "")
 	if errors.Is(err, ErrTidyProjectTooLarge) {
 		preview.TooLarge = true
 		return preview, nil
@@ -249,7 +250,7 @@ func (s *Service) PreviewTidyRules(host HostContext, input TidyRulesPreviewInput
 	if err != nil {
 		return TidyRulesPreview{}, errors.New("tidy preview is unavailable")
 	}
-	tracks := proposal.tracksAfter(state)
+	tracks := proposal.tracksAfter(state, conventions.Roles)
 	preview.Total = len(tracks)
 	size := 0
 	for _, track := range tracks {
@@ -264,8 +265,10 @@ func (s *Service) PreviewTidyRules(host HostContext, input TidyRulesPreviewInput
 }
 
 // tracksAfter lists the tracks as they are once every row that arrives ticked is
-// applied.
-func (p TidySurveyProposal) tracksAfter(state TidyInspectedState) []TidyPreviewTrack {
+// applied. It places them itself, because a project that is already tidy has no
+// rows.
+func (p TidySurveyProposal) tracksAfter(state TidyInspectedState, roles []TidyTrackRoleConvention) []TidyPreviewTrack {
+	placements := placeTidyTracks(state.Tracks, roles)
 	rows, groups := make(map[string]TidyProposalRow), make(map[string]TidyProposalRow)
 	for _, row := range p.Rows {
 		if row.Type == TidyRowTrack {
@@ -293,7 +296,10 @@ func (p TidySurveyProposal) tracksAfter(state TidyInspectedState) []TidyPreviewT
 		} else {
 			live := state.Tracks[index]
 			row := rows[live.GUID]
-			track = TidyPreviewTrack{Name: live.Name, Color: live.Color, Kind: p.KindNames[row.Kind]}
+			track = TidyPreviewTrack{Name: live.Name, Color: live.Color}
+			if placed := placements[index].kindOrder; placed > 0 {
+				track.Kind = roles[placed-1].Label
+			}
 			if row.NewColor != nil {
 				track.Color = row.NewColor
 			}

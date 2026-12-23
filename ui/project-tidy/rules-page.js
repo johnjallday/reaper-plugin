@@ -401,11 +401,24 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
       );
     };
     drawMarks();
-    return h(
+    // The name is typed in place, so what is named after the kind follows it.
+    const rename = () => {
+      drawMarks();
+      row.setAttribute("aria-label", shown());
+      const label = (selector, text) =>
+        row.querySelector(selector)?.setAttribute("aria-label", text);
+      label(
+        ".kind-color",
+        `Color of ${shown()}: ${colorName(kind.color, base?.color)}. Change`,
+      );
+      label("[data-word-for]", `Add a word for ${shown()}`);
+      label(".rules-link", `Remove ${shown()}`);
+    };
+    const row = h(
       "div",
       { class: "kind-row", role: "group", "aria-label": shown() },
       swatch,
-      nameInput(kind, "Name of this kind", `name:${id}`, drawMarks),
+      nameInput(kind, "Name of this kind", `name:${id}`, rename),
       words(kind, base, shown()),
       marks,
       removal(
@@ -420,6 +433,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
       ),
       openPalette === id && palette(kind, base),
     );
+    return row;
   }
 
   function palette(kind, base) {
@@ -896,7 +910,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
       h("span", {}, `${plural(count, "change")} not saved`),
       button("Discard", "rules-button", () => {
         discard();
-        draw("tab:every");
+        draw(`tab:${model.type(tab) ? tab : EVERY}`);
         say("The changes are discarded.");
       }),
       save(null),
@@ -912,7 +926,9 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
 
   async function saveRules(next) {
     if (saving || !enterTypedWords()) return;
+    // Nothing can be edited meanwhile: the answer replaces what the page holds.
     saving = true;
+    nodes.body.disabled = true;
     drawBar();
     let result;
     try {
@@ -927,6 +943,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
       };
     }
     saving = false;
+    nodes.body.disabled = false;
     if (result.outcome === "saved") {
       leaving = null;
       model.saved(result);
@@ -944,8 +961,13 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
         `${result.summary} Reloading shows those rules, and your changes on this page go.`,
       );
       focusOn("reload");
+    } else if (result.outcome === "unreadable") {
+      say("");
+      notice(
+        `${result.summary} Reloading shows the standard, and your changes on this page go.`,
+      );
+      focusOn("reload");
     } else say(result.summary, true);
-    if (result.outcome === "unreadable") await load();
   }
 
   function notice(message) {

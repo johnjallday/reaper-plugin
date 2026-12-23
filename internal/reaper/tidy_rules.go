@@ -22,8 +22,8 @@ const (
 	tidyKindBuses     = "bus_fx"
 	tidyKindReference = "reference"
 
-	maxTidyKinds         = 32
-	maxTidyTypes         = 16
+	maxTidyKinds         = 24
+	maxTidyTypes         = 12
 	maxTidyKindWords     = 64
 	maxTidyRuleNameRunes = 40
 	// maxTidyRuleSetBytes keeps the rules, the standard and the envelope inside

@@ -224,7 +224,7 @@
             "kind": "https",
             "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.18.0/reaper-plugin_v0.18.0_darwin_arm64"
           },
-          "sha256": "93e909793e962ad185af8fb3e626d05a6fedb6f8021b4deae5c17586a645903b",
+          "sha256": "d5f7f67794eecf9fdc939020162a7d90dfbc2e11e9453a2a720d957e5eb29dd6",
           "size": 9814274
         }
       ],
@@ -1686,7 +1686,7 @@
               },
               "types": {
                 "type": "array",
-                "maxItems": 32,
+                "maxItems": 24,
                 "items": {
                   "type": "object",
                   "properties": {
@@ -2177,7 +2177,7 @@
                   },
                   "types": {
                     "type": "array",
-                    "maxItems": 32,
+                    "maxItems": 24,
                     "items": {
                       "type": "object",
                       "properties": {
@@ -2295,7 +2295,7 @@
                   },
                   "types": {
                     "type": "array",
-                    "maxItems": 32,
+                    "maxItems": 24,
                     "items": {
                       "type": "object",
                       "properties": {
@@ -2352,7 +2352,7 @@
               },
               "no_group": {
                 "type": "array",
-                "maxItems": 16,
+                "maxItems": 12,
                 "items": {
                   "type": "string",
                   "maxLength": 64
@@ -2460,7 +2460,7 @@
                   },
                   "types": {
                     "type": "array",
-                    "maxItems": 32,
+                    "maxItems": 24,
                     "items": {
                       "type": "object",
                       "properties": {
@@ -2692,7 +2692,7 @@
                   },
                   "types": {
                     "type": "array",
-                    "maxItems": 32,
+                    "maxItems": 24,
                     "items": {
                       "type": "object",
                       "properties": {
@@ -2839,7 +2839,7 @@
                   },
                   "types": {
                     "type": "array",
-                    "maxItems": 32,
+                    "maxItems": 24,
                     "items": {
                       "type": "object",
                       "properties": {

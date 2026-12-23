@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -159,7 +160,9 @@ func placeTidyTracks(tracks []TidyInspectedTrack, roles []TidyTrackRoleConventio
 		}
 		track := tracks[node.index]
 		found := tidyPlacement{reason: tidyUnplacedReason}
-		if role, word, ok := matchTidyRole(track.Name, roles); ok {
+		if role, ok := tidyRoleNamed(track.Name, roles); ok {
+			found = tidyPlacement{role + 1, "it has the name of the kind"}
+		} else if role, word, ok := matchTidyRole(track.Name, roles); ok {
 			found = tidyPlacement{role + 1, fmt.Sprintf("the name says %q", word)}
 		} else if len(node.children) > 0 {
 			if shared := sharedTidyKind(node, placements); shared > 0 {
@@ -189,19 +192,45 @@ func sharedTidyKind(node *tidyTrackNode, placements []tidyPlacement) int {
 	return shared
 }
 
+// tidyRoleNamed finds the one kind that has exactly this name, such as the kind of
+// a group that Tidy made: "Vocal throws" is not Vocals because of "vocal". A kind
+// that has the whole name as a word is asked first, in matchTidyRole.
+func tidyRoleNamed(name string, roles []TidyTrackRoleConvention) (int, bool) {
+	name = normalizeTidyWords(name)
+	found := -1
+	for index, role := range roles {
+		for _, keyword := range role.Keywords {
+			if normalizeTidyWords(keyword) == name {
+				return 0, false
+			}
+		}
+		if normalizeTidyWords(role.Label) != name {
+			continue
+		}
+		if found >= 0 {
+			return 0, false
+		}
+		found = index
+	}
+	return found, name != "" && found >= 0
+}
+
 // matchTidyRole returns the one role whose words appear in value, and the word.
-// A bus or effect word gives way to a single other role ("DRUM BUS" is drums);
-// any other tie is no answer.
+// A bus or effect word gives way to a single other role ("DRUM BUS" is drums),
+// and a word gives way to a longer one that holds it ("lead vox" beats "vox").
+// Any other tie is no answer.
 func matchTidyRole(value string, roles []TidyTrackRoleConvention) (int, string, bool) {
 	words := normalizeTidyWords(value)
 	text := " " + words + " | " + splitTidyDigits(words) + " "
 	return pickTidyRole(roles, func(role TidyTrackRoleConvention) string {
+		longest := ""
 		for _, keyword := range role.Keywords {
-			if candidate := normalizeTidyWords(keyword); candidate != "" && strings.Contains(text, " "+candidate+" ") {
-				return keyword
+			candidate := normalizeTidyWords(keyword)
+			if candidate != "" && len(candidate) > len(normalizeTidyWords(longest)) && strings.Contains(text, " "+candidate+" ") {
+				longest = keyword
 			}
 		}
-		return ""
+		return longest
 	})
 }
 
@@ -221,10 +250,16 @@ func pickTidyRole(roles []TidyTrackRoleConvention, find func(TidyTrackRoleConven
 			matches = matches[:1]
 		}
 	}
-	if len(matches) != 1 {
-		return 0, "", false
+	for _, match := range matches {
+		word := " " + normalizeTidyWords(words[match]) + " "
+		holdsAll := !slices.ContainsFunc(matches, func(other int) bool {
+			return other != match && !strings.Contains(word, " "+normalizeTidyWords(words[other])+" ")
+		})
+		if holdsAll {
+			return match, words[match], true
+		}
 	}
-	return matches[0], words[matches[0]], true
+	return 0, "", false
 }
 
 // matchTidyFiles places a track by its audio files when every file that says

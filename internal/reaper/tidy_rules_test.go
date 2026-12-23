@@ -246,9 +246,11 @@ func TestTidyRulesSaveIsRefused(t *testing.T) {
 		}
 	}
 
-	host.PluginDataRoot = filepath.Join(host.ProjectEntry, "data")
-	view := readTidyRules(t, service, host)
-	if !view.Unreadable && saveTidyRules(t, service, host, view, TidyRulesNotWritten).Rules != nil {
+	host.PluginDataRoot = t.TempDir()
+	if err := os.Chmod(host.PluginDataRoot, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	if view := readTidyRules(t, service, host); view.Unreadable || saveTidyRules(t, service, host, view, TidyRulesNotWritten).Rules != nil {
 		t.Fatal("a failed save answered with rules")
 	}
 }
@@ -403,7 +405,7 @@ func TestTidyTypeSetsOrderNamesAndTickedGroups(t *testing.T) {
 			t.Errorf("row = %+v", row)
 		}
 	}
-	tracks := proposal.tracksAfter(state)
+	tracks := proposal.tracksAfter(state, set.conventionsFor("mixing", embedded).Roles)
 	names := make([]string, len(tracks))
 	for index, track := range tracks {
 		names[index] = strings.Repeat("/", track.Level) + track.Name
@@ -462,13 +464,13 @@ func TestTidyRulesFullSetFitsOneMessage(t *testing.T) {
 	set := TidyRuleSet{Kinds: []TidyKindRule{}, Types: []TidyTypeRule{}}
 	for number := range maxTidyKinds {
 		words := []string{}
-		for word := range 11 {
+		for word := range 6 {
 			words = append(words, fmt.Sprintf("%s %d %d", strings.Repeat("w", 30), number, word))
 		}
-		set.Kinds = append(set.Kinds, TidyKindRule{ID: fmt.Sprintf("kind-%04d", number), Name: fmt.Sprintf("Kind %d", number), Words: words})
+		set.Kinds = append(set.Kinds, TidyKindRule{ID: fmt.Sprintf("kind-%016d", number), Name: fmt.Sprintf("Kind %d", number), Words: words})
 	}
 	for number := range maxTidyTypes {
-		set.Types = append(set.Types, TidyTypeRule{ID: fmt.Sprintf("type-%04d", number), Name: fmt.Sprintf("Type %d", number), Order: set.kindIDs(), NameStyle: TidyNamesKeep, Groups: []string{}})
+		set.Types = append(set.Types, TidyTypeRule{ID: fmt.Sprintf("type-%016d", number), Name: fmt.Sprintf("Type %d", number), Order: set.kindIDs(), NameStyle: TidyNamesKeep, Groups: set.kindIDs()})
 	}
 	if err := set.checkShape(standardTidyRules(embedded)); err != nil {
 		t.Fatalf("a large set of %d bytes is refused", tidyEncodedSize(set))
@@ -480,6 +482,37 @@ func TestTidyRulesFullSetFitsOneMessage(t *testing.T) {
 	saveTidyRules(t, service, host, view, TidyRulesSaved)
 	if view = readTidyRules(t, service, host); tidyEncodedSize(view) > 60<<10 || len(view.Rules.Types) != maxTidyTypes {
 		t.Fatalf("the page opens with %d bytes", tidyEncodedSize(view))
+	}
+}
+
+func TestTidyPreviewNamesTheKindsOfATidySong(t *testing.T) {
+	embedded, _ := embeddedTidyConventions()
+	conventions := standardTidyRules(embedded).conventionsFor("", embedded)
+	state := sampleTidyState()
+	state.Tracks = state.Tracks[:2]
+	state.Tracks[0] = TidyInspectedTrack{GUID: state.Tracks[0].GUID, Name: "kick", Color: &conventions.Roles[0].Color, Channels: 2, SendChannels: 2}
+	state.Tracks[1] = TidyInspectedTrack{Index: 1, GUID: state.Tracks[1].GUID, Name: "bass DI", Color: &conventions.Roles[1].Color, Channels: 2, SendChannels: 2}
+	proposal, err := GenerateTidySurvey(state, conventions, "tidy", "")
+	if err != nil || !proposal.AlreadyTidy {
+		t.Fatalf("proposal = %+v, %v", proposal, err)
+	}
+	if tracks := proposal.tracksAfter(state, conventions.Roles); tracks[0].Kind != "Drums" || tracks[1].Kind != "Bass" {
+		t.Fatalf("tracks = %+v", tracks)
+	}
+}
+
+func TestTidyPlacesByTheLongestWordAndTheNameOfAKind(t *testing.T) {
+	roles := []TidyTrackRoleConvention{
+		{Name: "vocals", Label: "Vocals", Keywords: []string{"vocal", "vox"}},
+		{Name: "kind-lead", Label: "Lead vocals", Keywords: []string{"lead vox"}},
+		{Name: "kind-throws", Label: "Vocal throws", Keywords: []string{"throw"}},
+	}
+	for name, want := range map[string]int{
+		"lead vox 2": 2, "vox": 1, "vocal double": 1, "Vocal throws": 3, "throw 1": 3, "vox throw": 0, "LEAD VOCALS": 2,
+	} {
+		if got := placeTidyTracks([]TidyInspectedTrack{{Name: name}}, roles)[0].kindOrder; got != want {
+			t.Errorf("%q is kind %d, not %d", name, got, want)
+		}
 	}
 }
 

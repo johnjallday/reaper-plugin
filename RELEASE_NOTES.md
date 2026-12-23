@@ -24,7 +24,7 @@
   Reaper Song blueprint **v12** are unchanged, so a new song still gets a
   `conventions.md`, which Tidy does not read.
 - The macOS arm64 service reports `0.18.0`: 9,814,274 bytes, SHA-256
-  `93e909793e962ad185af8fb3e626d05a6fedb6f8021b4deae5c17586a645903b`.
+  `d5f7f67794eecf9fdc939020162a7d90dfbc2e11e9453a2a720d957e5eb29dd6`.
 
 ## 0.17.0 — Tidy puts tracks in groups
 
