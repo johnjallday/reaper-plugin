@@ -19,7 +19,7 @@
 - No new host feature or permission. The Surface protocol, the Reaper Song
   blueprint **v12** and its default conventions are unchanged.
 - The macOS arm64 service reports `0.16.0`: 9,577,298 bytes, SHA-256
-  `6cbf54612d1955104ba9831bc5b40afec725dbb4be18d848342bf33dd032cc6a`.
+  `5c6fc626b71656e029bf14a3e3c383ef56549949b626e934be0a72cc3f44a9d8`.
 
 ## 0.15.0 — REAPER Assistant setup and Studio guidance
 

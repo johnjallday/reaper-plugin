@@ -198,7 +198,7 @@ export function proposalMessage(proposal) {
     case "applied":
       return "The reviewed proposal has been applied.";
     case "apply_skipped":
-      return "Every selected row was out of date. Run a fresh survey.";
+      return "No selected row was changed. Run a fresh survey.";
     case "apply_failed":
       return "The latest apply reported failures. Review the report below.";
     default:

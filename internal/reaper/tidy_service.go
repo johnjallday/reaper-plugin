@@ -120,7 +120,7 @@ func (s *Service) TidyStation(ctx context.Context, host HostContext) StationResu
 		live.Description = "The latest approved tidy plan has been applied."
 	case TidyProposalStatusApplySkipped:
 		live.Value = "Fresh survey needed"
-		live.Description = "Every selected item was stale and skipped."
+		live.Description = "No selected row was changed."
 	case TidyProposalStatusApplyFailed:
 		live.Value = "Review tidy report"
 		live.Description = "The latest tidy apply reported failures."
