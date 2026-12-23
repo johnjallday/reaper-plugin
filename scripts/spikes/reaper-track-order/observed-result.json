@@ -1,0 +1,420 @@
+{
+    "errors": [],
+    "instrument_added": 0,
+    "original_selected": true,
+    "reaper_version": "7.86/macOS-arm64",
+    "sample_reopened": 9,
+    "steps": {
+        "apply": {
+            "after": [
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{69544EEC-9D2F-574E-82C6-E4D3AB12BE7A}",
+                    "parent": "",
+                    "raw": "Bass DI",
+                    "selected": false,
+                    "shown": "Bass DI"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{48D1EAA5-95F8-FF47-AF07-8866C42B39AB}",
+                    "parent": "",
+                    "raw": "DRUM BUS",
+                    "selected": false,
+                    "shown": "DRUM BUS"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{AD6493E4-1181-794F-97B6-3C8A49930250}",
+                    "parent": "",
+                    "raw": "Mystery",
+                    "selected": false,
+                    "shown": "Mystery"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 1,
+                    "guid": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "parent": "",
+                    "raw": "Guitars",
+                    "selected": false,
+                    "shown": "Guitars"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{0A2BE04B-ECF5-0049-B95D-C41F18E4AB7D}",
+                    "parent": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "raw": "Gtr R",
+                    "selected": false,
+                    "shown": "Gtr R"
+                },
+                {
+                    "color": 12599296,
+                    "depth": -1,
+                    "guid": "{BD2FCF7D-6078-104C-9748-224E4AAD8790}",
+                    "parent": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "raw": "Gtr L",
+                    "selected": true,
+                    "shown": "Gtr L"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{F2EC21AE-E75B-2640-A1B2-F82F85B00628}",
+                    "parent": "",
+                    "raw": "ReaSynth",
+                    "selected": false,
+                    "shown": "ReaSynth"
+                },
+                {
+                    "color": 31212608,
+                    "depth": 0,
+                    "guid": "{2C3C8DF6-CD74-7445-B3F7-A67EEE47B054}",
+                    "parent": "",
+                    "raw": "Kick In",
+                    "selected": true,
+                    "shown": "Kick In"
+                },
+                {
+                    "color": 17572408,
+                    "depth": 0,
+                    "guid": "{64148385-D9AB-174D-8E7D-9435CADA4610}",
+                    "parent": "",
+                    "raw": "Vox 2",
+                    "selected": false,
+                    "shown": "Vox 2"
+                }
+            ],
+            "before": [
+                {
+                    "color": 17572408,
+                    "depth": 0,
+                    "guid": "{64148385-D9AB-174D-8E7D-9435CADA4610}",
+                    "parent": "",
+                    "raw": "Vox 2",
+                    "selected": false,
+                    "shown": "Vox 2"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{2C3C8DF6-CD74-7445-B3F7-A67EEE47B054}",
+                    "parent": "",
+                    "raw": "Audio 3",
+                    "selected": true,
+                    "shown": "Audio 3"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{F2EC21AE-E75B-2640-A1B2-F82F85B00628}",
+                    "parent": "",
+                    "raw": "",
+                    "selected": false,
+                    "shown": "Track 3"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 1,
+                    "guid": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "parent": "",
+                    "raw": "Guitars",
+                    "selected": false,
+                    "shown": "Guitars"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{BD2FCF7D-6078-104C-9748-224E4AAD8790}",
+                    "parent": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "raw": "Gtr L",
+                    "selected": true,
+                    "shown": "Gtr L"
+                },
+                {
+                    "color": 12599296,
+                    "depth": -1,
+                    "guid": "{0A2BE04B-ECF5-0049-B95D-C41F18E4AB7D}",
+                    "parent": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "raw": "Gtr R",
+                    "selected": false,
+                    "shown": "Gtr R"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{AD6493E4-1181-794F-97B6-3C8A49930250}",
+                    "parent": "",
+                    "raw": "Mystery",
+                    "selected": false,
+                    "shown": "Mystery"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{48D1EAA5-95F8-FF47-AF07-8866C42B39AB}",
+                    "parent": "",
+                    "raw": "DRUM BUS",
+                    "selected": false,
+                    "shown": "DRUM BUS"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{69544EEC-9D2F-574E-82C6-E4D3AB12BE7A}",
+                    "parent": "",
+                    "raw": "Bass DI",
+                    "selected": false,
+                    "shown": "Bass DI"
+                }
+            ],
+            "changes_after": 27,
+            "changes_before": 6,
+            "undo_label": "Ori: tidy project",
+            "undo_label_after": "Probe: baseline",
+            "undo_returned": 1,
+            "undone": [
+                {
+                    "color": 17572408,
+                    "depth": 0,
+                    "guid": "{64148385-D9AB-174D-8E7D-9435CADA4610}",
+                    "parent": "",
+                    "raw": "Vox 2",
+                    "selected": false,
+                    "shown": "Vox 2"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{2C3C8DF6-CD74-7445-B3F7-A67EEE47B054}",
+                    "parent": "",
+                    "raw": "Audio 3",
+                    "selected": true,
+                    "shown": "Audio 3"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{F2EC21AE-E75B-2640-A1B2-F82F85B00628}",
+                    "parent": "",
+                    "raw": "",
+                    "selected": false,
+                    "shown": "Track 3"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 1,
+                    "guid": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "parent": "",
+                    "raw": "Guitars",
+                    "selected": false,
+                    "shown": "Guitars"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{BD2FCF7D-6078-104C-9748-224E4AAD8790}",
+                    "parent": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "raw": "Gtr L",
+                    "selected": true,
+                    "shown": "Gtr L"
+                },
+                {
+                    "color": 12599296,
+                    "depth": -1,
+                    "guid": "{0A2BE04B-ECF5-0049-B95D-C41F18E4AB7D}",
+                    "parent": "{0CC782E3-27DA-AD4E-BA91-5F5D1B4736C2}",
+                    "raw": "Gtr R",
+                    "selected": false,
+                    "shown": "Gtr R"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{AD6493E4-1181-794F-97B6-3C8A49930250}",
+                    "parent": "",
+                    "raw": "Mystery",
+                    "selected": false,
+                    "shown": "Mystery"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{48D1EAA5-95F8-FF47-AF07-8866C42B39AB}",
+                    "parent": "",
+                    "raw": "DRUM BUS",
+                    "selected": false,
+                    "shown": "DRUM BUS"
+                },
+                {
+                    "color": 12599296,
+                    "depth": 0,
+                    "guid": "{69544EEC-9D2F-574E-82C6-E4D3AB12BE7A}",
+                    "parent": "",
+                    "raw": "Bass DI",
+                    "selected": false,
+                    "shown": "Bass DI"
+                }
+            ],
+            "wrong_order": 0,
+            "wrong_parent": 0
+        },
+        "matrix": [
+            {
+                "bad_rounds": 0,
+                "first_bad": [],
+                "moves": 228,
+                "rounds": 40,
+                "whole_unit": true
+            },
+            {
+                "bad_rounds": 0,
+                "first_bad": [],
+                "moves": 226,
+                "rounds": 40,
+                "whole_unit": false
+            }
+        ],
+        "read": {
+            "changes_after": 2,
+            "changes_before": 2,
+            "reversed": [
+                {
+                    "file": "kick_in.wav",
+                    "has_parent": true,
+                    "has_take": true,
+                    "kind": "SECTION",
+                    "parent_file": "kick_in.wav"
+                }
+            ],
+            "rows": [
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "Vox 2",
+                    "shown": "Vox 2",
+                    "sources": []
+                },
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "Audio 3",
+                    "shown": "Audio 3",
+                    "sources": [
+                        {
+                            "file": "kick_in.wav",
+                            "has_parent": false,
+                            "has_take": true,
+                            "kind": "WAVE"
+                        }
+                    ]
+                },
+                {
+                    "instrument": {
+                        "effects": 1,
+                        "index": 0,
+                        "original_name": "VSTi: ReaSynth (Cockos)",
+                        "shown": "VSTi: ReaSynth (Cockos)"
+                    },
+                    "raw": "",
+                    "shown": "Track 3",
+                    "sources": [
+                        {
+                            "file": "",
+                            "has_parent": false,
+                            "has_take": true,
+                            "kind": "MIDI"
+                        }
+                    ]
+                },
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "Guitars",
+                    "shown": "Guitars",
+                    "sources": []
+                },
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "Gtr L",
+                    "shown": "Gtr L",
+                    "sources": []
+                },
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "Gtr R",
+                    "shown": "Gtr R",
+                    "sources": []
+                },
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "Mystery",
+                    "shown": "Mystery",
+                    "sources": []
+                },
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "DRUM BUS",
+                    "shown": "DRUM BUS",
+                    "sources": []
+                },
+                {
+                    "instrument": {
+                        "effects": 0,
+                        "index": -1
+                    },
+                    "raw": "Bass DI",
+                    "shown": "Bass DI",
+                    "sources": []
+                }
+            ]
+        },
+        "scale": {
+            "moves": 299,
+            "read_seconds": 0.007735,
+            "reverse_seconds_no_refresh": 0.256197,
+            "reverse_seconds_refresh": 0.844007,
+            "tracks": 300
+        }
+    },
+    "tabs_after": [
+        {
+            "changes": 2,
+            "dirty": 0,
+            "index": 0,
+            "tracks": 0,
+            "undo": ""
+        }
+    ],
+    "tabs_before": [
+        {
+            "changes": 2,
+            "dirty": 0,
+            "index": 0,
+            "tracks": 0,
+            "undo": ""
+        }
+    ]
+}
