@@ -115,6 +115,26 @@ func checkTidyOutput(t *testing.T, operationID string, output any) {
 	t.Fatalf("the manifest has no %s", operationID)
 }
 
+// Ori looks for travel words anywhere in a ticket, inside longer words too, and
+// asks behind the pop-up whether to hire a travel agent. "preflight" did that,
+// so the survey never started.
+func TestTicketTextHoldsNoTravelWords(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("..", "..", ".ori-plugin", "plugin.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	texts := regexp.MustCompile(`"(?:title|instructions)": "[^\n]*`).FindAllString(string(raw), -1)
+	if len(texts) == 0 {
+		t.Fatal("no ticket text found")
+	}
+	travel := regexp.MustCompile(`(?i)travel|trip|itinerary|hotel|flight|vacation|museum|restaurant|nightlife|accommodation|lodging`)
+	for _, text := range texts {
+		if word := travel.FindString(text); word != "" {
+			t.Errorf("%q in %.80s", word, text)
+		}
+	}
+}
+
 func TestTidyLimitsMatchTheLuaScripts(t *testing.T) {
 	shared := map[string]int{
 		"SCHEMA_VERSION": TidySchemaVersion, "MAX_PLAN_BYTES": maxTidyPlanBytes, "MAX_RESULT_BYTES": maxTidyResultBytes,
