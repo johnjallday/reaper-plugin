@@ -578,6 +578,7 @@ export function createRulesPage({
         );
         if (button) button.textContent = name || "Untitled type";
         drawNameMark();
+        drawPreviewAs();
       },
     );
     return [
