@@ -16,15 +16,16 @@ func TestTidyOrderCases(t *testing.T) {
 		t.Fatal(err)
 	}
 	var cases []struct {
-		Name  string
-		Rows  []tidyOrderRow
-		Order []int
+		Name   string
+		Rows   []tidyOrderRow
+		Groups []tidyOrderGroup
+		Order  []int
 	}
 	if err := json.Unmarshal(data, &cases); err != nil || len(cases) == 0 {
 		t.Fatalf("cases = %d, %v", len(cases), err)
 	}
 	for _, test := range cases {
-		if got := tidyOrder(test.Rows); !slices.Equal(got, test.Order) {
+		if got, _ := tidyOrder(test.Rows, test.Groups); !slices.Equal(got, test.Order) {
 			t.Errorf("%s: order = %v, want %v", test.Name, got, test.Order)
 		}
 	}
@@ -51,11 +52,14 @@ func TestTidyOrderNeverChangesAGroupOrAnUntickedSlot(t *testing.T) {
 		for index, row := range rows {
 			depths[index] = row.Depth
 		}
-		order := tidyOrder(rows)
-		if !tidyOrderKeepsGroups(depths, order) {
+		order, _ := tidyOrder(rows, nil)
+		root, _ := tidyTrackTree(depths)
+		parents := root.parents(len(depths))
+		arrangement := tidyArrangement{before: parents, after: parents, order: order}
+		if !arrangement.keepsGroupsWhole() {
 			t.Fatalf("order %v changes a group of %v", order, rows)
 		}
-		for index, moved := range tidyMovedTracks(depths, order) {
+		for index, moved := range arrangement.moved() {
 			if moved && (!rows[index].Ticked || rows[index].Kind == 0) {
 				t.Fatalf("track %d left its slot: %v → %v", index, rows, order)
 			}

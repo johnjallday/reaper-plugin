@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "reaper-plugin",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "protocol": {
     "min": 1,
     "max": 1
@@ -76,7 +76,7 @@
         {
           "id": "project-tidy",
           "label": "Tidy up project",
-          "description": "Propose track names, order and colors and marker cleanup, review every row, and apply only approved changes.",
+          "description": "Propose track names, order, groups and colors and marker cleanup, review every row, and apply only approved changes.",
           "icon": {
             "kind": "host",
             "value": "folder"
@@ -110,7 +110,7 @@
             {
               "id": "survey",
               "label": "Tidy up project",
-              "description": "Inspect the open project and propose track names, order, colors and marker cleanup without changing REAPER.",
+              "description": "Inspect the open project and propose track names, order, groups, colors and marker cleanup without changing REAPER.",
               "title": "Survey REAPER project for tidying",
               "instructions": "Use the reaper-project-tidy skill's Survey phase. Call the trusted capability-scoped tidy.survey agent operation through its exact Ori brokered tool name plugin_reaper_plugin_reaper_live_control_tidy_survey with empty input; it owns the live preflight, exact canonical read-only inspector, project-entry verification, conventions load or seed, proposal generation, validation, and durable tidy/ artifacts. Report its bounded result, which holds counts only; the person reviews the rows in the Project Tidy panel. A no-change result is Project already tidy. Never substitute curl or direct runner-exchange writes inside this scoped CLI task, never edit the .rpp file, never use file fallback, never route through conversational prompting, and do not apply any proposal in this task.",
               "required_capabilities": [
@@ -218,10 +218,10 @@
           "arch": "arm64",
           "source": {
             "kind": "https",
-            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.16.0/reaper-plugin_v0.16.0_darwin_arm64"
+            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.17.0/reaper-plugin_v0.17.0_darwin_arm64"
           },
-          "sha256": "5c6fc626b71656e029bf14a3e3c383ef56549949b626e934be0a72cc3f44a9d8",
-          "size": 9577298
+          "sha256": "a0a88c5f96206c3332e5fa23e81671e0cb194ad0de9fc2e37f87cf76208aff2f",
+          "size": 9644386
         }
       ],
       "operations": [
@@ -1747,7 +1747,8 @@
                       "maxLength": 16,
                       "enum": [
                         "track",
-                        "marker"
+                        "marker",
+                        "group"
                       ]
                     },
                     "label": {
@@ -1830,6 +1831,17 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 64
+                    },
+                    "joins": {
+                      "type": "boolean"
+                    },
+                    "group_only": {
+                      "type": "boolean"
+                    },
+                    "group_place": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2048
                     },
                     "reason": {
                       "type": "string",

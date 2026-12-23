@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "plan_id": "tidy-plan-001",
   "inspected_project": {
     "name": "Messy Project",
@@ -9,18 +9,37 @@
   "track_order": {
     "current": [
       { "guid": "{DB7F23BB-38B6-3844-8A87-22FD017EE05B}", "folder_depth": 0 },
-      { "guid": "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}", "folder_depth": 0 }
+      { "guid": "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}", "folder_depth": 0 },
+      { "guid": "{0A5D1C52-7B0E-4F43-9D0C-3C2B0E6A1F77}", "folder_depth": 0 }
     ],
     "proposed": [
+      "group-drums",
       "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}",
+      "{0A5D1C52-7B0E-4F43-9D0C-3C2B0E6A1F77}",
       "{DB7F23BB-38B6-3844-8A87-22FD017EE05B}"
     ],
     "movable": [
       "{DB7F23BB-38B6-3844-8A87-22FD017EE05B}",
-      "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}"
-    ]
+      "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}",
+      "{0A5D1C52-7B0E-4F43-9D0C-3C2B0E6A1F77}"
+    ],
+    "groups": ["group-drums"]
   },
   "items": [
+    {
+      "id": "group-drums",
+      "verb": "group_tracks",
+      "target": {},
+      "payload": {
+        "new_name": "Drums",
+        "color": { "red": 220, "green": 68, "blue": 64 },
+        "tracks": [
+          "{771C2680-B9FA-2B48-AD94-ADFFA0A2A90C}",
+          "{0A5D1C52-7B0E-4F43-9D0C-3C2B0E6A1F77}"
+        ]
+      },
+      "reason": "2 loose tracks go into a new, empty group: \"Audio 3\", \"Snare Top\"."
+    },
     {
       "id": "tidy-vocals",
       "verb": "tidy_track",
@@ -49,27 +68,27 @@
       "reason": "Drums: the audio file \"kick_in.wav\" says \"kick\"."
     },
     {
+      "id": "tidy-snare",
+      "verb": "tidy_track",
+      "target": {
+        "track_guid": "{0A5D1C52-7B0E-4F43-9D0C-3C2B0E6A1F77}",
+        "snapshot_name": "Snare Top"
+      },
+      "payload": { "move": true },
+      "reason": "Drums: the name says \"snare\". Joins the new group \"Drums\" if its row is ticked."
+    },
+    {
       "id": "rename-marker-1",
       "verb": "rename_marker",
-      "target": {
-        "marker_id": 1,
-        "snapshot_name": "chorus"
-      },
-      "payload": {
-        "new_name": "Chorus"
-      },
+      "target": { "marker_id": 1, "snapshot_name": "chorus" },
+      "payload": { "new_name": "Chorus" },
       "reason": "conventions: markers use Title Case"
     },
     {
       "id": "rename-region-2",
       "verb": "rename_region",
-      "target": {
-        "marker_id": 2,
-        "snapshot_name": "verse 1"
-      },
-      "payload": {
-        "new_name": "Verse 1"
-      },
+      "target": { "marker_id": 2, "snapshot_name": "verse 1" },
+      "payload": { "new_name": "Verse 1" },
       "reason": "conventions: regions use Title Case"
     },
     {
@@ -80,9 +99,7 @@
         "snapshot_name": "",
         "snapshot_position_seconds": 10
       },
-      "payload": {
-        "survivor_marker_id": 1
-      },
+      "payload": { "survivor_marker_id": 1 },
       "reason": "duplicate: empty marker at the exact same position as marker 1"
     }
   ]

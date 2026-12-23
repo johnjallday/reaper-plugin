@@ -98,8 +98,9 @@ Scripts that change files:
 - `./scripts/with-local-artifact.sh <command>` points the manifest at the
   locally built bytes for the duration of `<command>` and restores it on exit.
   Never commit what it leaves behind if it is interrupted.
-- `scripts/live-smoke.sh`, `scripts/live-project-smoke.sh` and
-  `scripts/live-tidy-smoke.sh` drive a running REAPER through Web Remote and
+- `scripts/live-smoke.sh`, `scripts/live-project-smoke.sh`,
+  `scripts/live-tidy-smoke.sh` and `scripts/live-tidy-group-smoke.sh` (a new
+  group and its render) drive a running REAPER through Web Remote and
   change the open project inside undo blocks. Run them only when the owner
   asks, with a throwaway project open.
 - `scripts/verify-ori-install.sh` and `scripts/verify-ori-quest.py` read an

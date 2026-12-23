@@ -228,6 +228,12 @@ button:disabled {
   margin: 2px 0 0;
   accent-color: var(--amber);
 }
+.proposal-item.is-group {
+  background: rgba(229, 168, 75, 0.07);
+}
+.proposal-item:has(input:disabled) {
+  cursor: default;
+}
 .proposal-item.is-fixed {
   cursor: default;
 }

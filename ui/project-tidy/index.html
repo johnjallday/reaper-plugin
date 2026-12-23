@@ -11,10 +11,10 @@
       <header class="masthead">
         <div class="tape-mark" aria-hidden="true">SIDE A · PROJECT CARE</div>
         <div class="masthead-copy">
-          <p class="eyebrow">REAPER / names, order, colors</p>
+          <p class="eyebrow">REAPER / names, order, groups, colors</p>
           <h1 id="tidy-title">Project Tidy</h1>
           <p class="lede">
-            Track names, order, colors and markers. Never sound.
+            Track names, order, groups, colors and markers. Never sound.
           </p>
         </div>
         <div class="meter" aria-hidden="true">
@@ -52,7 +52,7 @@
         </div>
         <p class="proposal-key">
           Place, name and color: now → proposed. A row you untick stays as it
-          is.
+          is, also when its group is ticked.
         </p>
         <div class="proposal-list" data-items></div>
         <div class="proposal-actions">
@@ -68,6 +68,13 @@
       <section class="empty-state" data-empty>
         <div class="record-groove" aria-hidden="true"></div>
         <p data-empty-message>No proposal yet.</p>
+      </section>
+
+      <section class="proposal" data-stays hidden aria-labelledby="stays-title">
+        <div class="proposal-head">
+          <h2 id="stays-title">Left out of a group</h2>
+        </div>
+        <div class="proposal-list" data-stay-items></div>
       </section>
 
       <section class="report" data-report hidden aria-labelledby="report-title">

@@ -147,7 +147,7 @@ func tidyResultCounts(items []TidyApplyResultItem) (applied, skipped, failed int
 
 func (r TidyApplyReportRecord) Validate() error {
 	legacy := r.SchemaVersion == tidyLegacySchemaVersion
-	if !legacy && r.SchemaVersion != TidySchemaVersion || legacy != (r.Order == nil) || !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
+	if !legacy && r.SchemaVersion != TidySchemaVersion && r.SchemaVersion != tidyRowsSchemaVersion || legacy != (r.Order == nil) || !validTidyID(r.ProposalID) || r.CreatedAt.IsZero() ||
 		!validTidyArtifactName(r.ResultFile, tidyApplyResultFileName(r.ProposalID)) ||
 		!validTidyArtifactName(r.MarkdownFile, tidyApplyReportFileName(r.ProposalID)) ||
 		r.ProjectChangeCountBefore < 0 || r.ProjectChangeCountAfter < r.ProjectChangeCountBefore ||
@@ -243,7 +243,7 @@ func (s *TidyArtifactStore) listApplyReportRecords() ([]TidyApplyReportRecord, e
 }
 
 func (s *TidyArtifactStore) loadApplyReport(record TidyApplyReportRecord) (TidyStoredApplyReport, error) {
-	if record.SchemaVersion == tidyLegacySchemaVersion {
+	if record.SchemaVersion != TidySchemaVersion {
 		// The record holds everything the panel shows of an old report.
 		return TidyStoredApplyReport{Record: record}, nil
 	}
@@ -280,9 +280,22 @@ func (s *TidyArtifactStore) writeApplyReportRecord(record TidyApplyReportRecord)
 
 func renderTidyApplyReport(proposal TidyStoredProposal, record TidyApplyReportRecord) string {
 	lines := make(map[string]string, len(proposal.Record.Rows))
+	made := make(map[string]bool)
+	for _, item := range record.Items {
+		made[item.ID] = item.Verb == TidyVerbGroupTracks && item.Status == TidyApplyStatusApplied
+	}
+	// Group rows come first, so a kind's group is known before its tracks.
+	groups := make(map[string]string)
 	for _, row := range proposal.Record.Rows {
+		if row.Type == TidyRowGroup && made[row.ItemID] {
+			groups[row.Kind] = fmt.Sprintf("put in the group %q", row.Name)
+		}
 		if row.ItemID != "" {
-			lines[row.ItemID] = row.line()
+			group := ""
+			if row.Joins {
+				group = groups[row.Kind]
+			}
+			lines[row.ItemID] = row.line(group)
 		}
 	}
 	var report strings.Builder

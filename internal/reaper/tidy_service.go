@@ -70,7 +70,12 @@ type TidyRowView struct {
 	Depth      int      `json:"depth"`
 	Kind       string   `json:"kind,omitempty"`
 	KindOrder  int      `json:"kind_order"`
-	Reason     string   `json:"reason"`
+	Joins      bool     `json:"joins,omitempty"`
+	GroupOnly  bool     `json:"group_only,omitempty"`
+	// GroupPlace is the place of the group that a group row is about, from 1. It
+	// is absent for a new group.
+	GroupPlace int    `json:"group_place,omitempty"`
+	Reason     string `json:"reason"`
 }
 
 // TidyApplyReportView counts every row and lists the ones that were not
@@ -126,7 +131,7 @@ func (s *Service) TidyStation(ctx context.Context, host HostContext) StationResu
 		live.Description = "The latest tidy apply reported failures."
 	default:
 		live.Value = "Ready"
-		live.Description = "Survey this project for track names, order, colors and markers."
+		live.Description = "Survey this project for track names, order, groups, colors and markers."
 	}
 	return live
 }
@@ -192,6 +197,11 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
 	}
 	state := tidySurfaceState(stored.Record)
+	rows := stored.Record.Rows
+	if state == TidyStateOutdated {
+		// Nothing in it can be ticked any more.
+		rows = nil
+	}
 	view := TidyProposalView{
 		ProposalID: stored.Record.ProposalID, State: state,
 		HasOpenProposal: state == TidyProposalStatusOpen,
@@ -199,8 +209,8 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 		CreatedAt:       stored.Record.CreatedAt.UTC().Format(time.RFC3339Nano),
 		ConventionsNote: stored.Record.ConventionsNote,
 		UnplacedCount:   stored.Record.UnplacedCount,
-		TotalRows:       len(stored.Record.Rows), Offset: input.Offset,
-		Rows: tidyRowPage(stored.Record.Rows, input.Offset),
+		TotalRows:       len(rows), Offset: input.Offset,
+		Rows: tidyRowPage(rows, input.Offset),
 	}
 	if input.Offset > 0 {
 		// The first page already carried the report.
@@ -226,7 +236,10 @@ func tidyRowPage(rows []TidyProposalRow, offset int) []TidyRowView {
 		view := TidyRowView{
 			Selectable: row.ItemID != "", Type: row.Type, Label: row.Label, Name: row.Name, NewName: row.NewName,
 			Removed: row.Removed, Color: row.Color, NewColor: row.NewColor, Depth: row.Depth,
-			Kind: tidyKindLabels[row.Kind], KindOrder: row.KindOrder, Reason: row.Reason,
+			Kind: tidyKindLabels[row.Kind], KindOrder: row.KindOrder, Joins: row.Joins, GroupOnly: row.GroupOnly, Reason: row.Reason,
+		}
+		if row.Type == TidyRowGroup {
+			view.GroupPlace = row.Place
 		}
 		size += tidyEncodedSize(view)
 		if len(page) == maxTidyPageRows || len(page) > 0 && size > maxTidyPageBytes {

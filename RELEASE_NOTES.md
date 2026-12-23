@@ -1,5 +1,27 @@
 # Release notes
 
+## 0.17.0 — Tidy puts tracks in groups
+
+- "Tidy up project" offers one group row for each of drums, bass, guitars, keys
+  and vocals: a new, empty group for two or more loose tracks, or the group that
+  is there for tracks outside it. Group rows start unticked, and with all of them
+  unticked an apply does what it did in 0.16.0. Names, colors, places and groups
+  are still one undo step.
+- A track is left alone, with the reason in its row, when joining or leaving a
+  group would change the sound: a group with an effect, its fader away from 0 dB,
+  a mute, a send, an envelope and so on. Tidy looks again before it applies, and
+  skips a group that changed since the survey. It deletes no track or group.
+- **Tidy needs version 4 of the Ori runner.** After the upgrade, update the
+  runner from live-control setup. Until then a survey says so and makes no
+  proposal.
+- Tidy's plans, proposals and reports are schema 3. An open proposal from 0.16.0
+  asks for a fresh survey; older reports still show. The assistant still gets
+  counts, never track, file, instrument or effect names.
+- No new host feature or permission. The Surface protocol, the Reaper Song
+  blueprint **v12** and its default conventions are unchanged.
+- The macOS arm64 service reports `0.17.0`: 9,644,386 bytes, SHA-256
+  `a0a88c5f96206c3332e5fa23e81671e0cb194ad0de9fc2e37f87cf76208aff2f`.
+
 ## 0.16.0 — Tidy names and orders tracks
 
 - "Tidy up project" proposes track names and order as well as colors. The panel

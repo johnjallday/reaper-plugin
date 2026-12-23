@@ -132,7 +132,7 @@ func runService() int {
 	addTool(server, "results.read", "Read the last bounded service operation result.", func(context.Context, reaper.Envelope[reaper.EmptyInput]) (reaper.OperationResult, error) {
 		return service.LastResult(), nil
 	})
-	addTool(server, "tidy.survey", "Run the canonical read-only inspector and persist a Project Tidy proposal for track names, order and colors and markers.", func(ctx context.Context, input reaper.Envelope[reaper.EmptyInput]) (reaper.TidySurveyResult, error) {
+	addTool(server, "tidy.survey", "Run the canonical read-only inspector and persist a Project Tidy proposal for track names, order, groups and colors and markers.", func(ctx context.Context, input reaper.Envelope[reaper.EmptyInput]) (reaper.TidySurveyResult, error) {
 		return service.RunTidySurvey(ctx, input.Context)
 	})
 	addTool(server, "tidy.apply_selection", "Apply only the selected rows of an open Project Tidy proposal and persist the bounded report.", func(ctx context.Context, input reaper.Envelope[reaper.TidyApplySelectionInput]) (reaper.TidyApplyOperationResult, error) {

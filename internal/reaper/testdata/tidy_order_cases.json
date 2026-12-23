@@ -69,5 +69,144 @@
       { "depth": 0, "kind": 1, "ticked": true }
     ],
     "order": [0, 1, 2]
+  },
+  {
+    "name": "a new group takes the slot of its first track and is ordered like one",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 2, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true }
+    ],
+    "groups": [{ "kind": 1, "at": -1 }],
+    "order": [4, 1, 3, 2, 0]
+  },
+  {
+    "name": "an unticked track stays out of its group",
+    "rows": [
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 1, "ticked": false, "joins": true },
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true }
+    ],
+    "groups": [{ "kind": 1, "at": -1 }],
+    "order": [3, 0, 2, 1]
+  },
+  {
+    "name": "one ticked track makes no group",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 1, "ticked": false, "joins": true }
+    ],
+    "groups": [{ "kind": 1, "at": -1 }],
+    "order": [1, 0, 2]
+  },
+  {
+    "name": "two new groups",
+    "rows": [
+      { "depth": 0, "kind": 5, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 5, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true }
+    ],
+    "groups": [
+      { "kind": 1, "at": -1 },
+      { "kind": 5, "at": -1 }
+    ],
+    "order": [4, 1, 3, 5, 0, 2]
+  },
+  {
+    "name": "a loose track goes to the end of the group that is there",
+    "rows": [
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": -1, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 5, "ticked": true }
+    ],
+    "groups": [{ "kind": 1, "at": 1 }],
+    "order": [1, 2, 0, 3]
+  },
+  {
+    "name": "a track leaves the group of another kind",
+    "rows": [
+      { "depth": 1, "kind": 3, "ticked": true },
+      { "depth": 0, "kind": 3, "ticked": true },
+      { "depth": -1, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": -1, "kind": 1, "ticked": true }
+    ],
+    "groups": [{ "kind": 1, "at": 3 }],
+    "order": [3, 4, 2, 0, 1]
+  },
+  {
+    "name": "a group stays when its last track leaves",
+    "rows": [
+      { "depth": 1, "kind": 3, "ticked": true },
+      { "depth": -1, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": -1, "kind": 1, "ticked": true }
+    ],
+    "groups": [{ "kind": 1, "at": 2 }],
+    "order": [2, 3, 1, 0]
+  },
+  {
+    "name": "two groups change places with their only track",
+    "rows": [
+      { "depth": 1, "kind": 5, "ticked": true },
+      { "depth": -1, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": -1, "kind": 5, "ticked": true, "joins": true }
+    ],
+    "groups": [
+      { "kind": 1, "at": 2 },
+      { "kind": 5, "at": 0 }
+    ],
+    "order": [2, 1, 0, 3]
+  },
+  {
+    "name": "a group inside another takes a track in",
+    "rows": [
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 1, "kind": 0, "ticked": false },
+      { "depth": 1, "kind": 1, "ticked": true },
+      { "depth": -2, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 5, "ticked": true }
+    ],
+    "groups": [{ "kind": 1, "at": 2 }],
+    "order": [1, 2, 3, 0, 4]
+  },
+  {
+    "name": "a row with nothing to tick keeps its slot while no group is made",
+    "rows": [
+      { "depth": 0, "kind": 3, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 3, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 2, "ticked": false, "idle": true },
+      { "depth": 0, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true }
+    ],
+    "groups": [],
+    "order": [3, 4, 2, 0, 1]
+  },
+  {
+    "name": "a row with nothing to tick is ordered once a group is made",
+    "rows": [
+      { "depth": 0, "kind": 3, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 3, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 2, "ticked": false, "idle": true },
+      { "depth": 0, "kind": 1, "ticked": true },
+      { "depth": 0, "kind": 1, "ticked": true }
+    ],
+    "groups": [{ "kind": 3, "at": -1 }],
+    "order": [3, 4, 2, 5, 0, 1]
+  },
+  {
+    "name": "no group is made in a project that ends inside a group",
+    "rows": [
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 0, "kind": 1, "ticked": true, "joins": true },
+      { "depth": 1, "kind": 3, "ticked": true }
+    ],
+    "groups": [{ "kind": 1, "at": -1 }],
+    "order": [0, 1, 2]
   }
 ]

@@ -23,10 +23,11 @@ const (
 	// runner.version on every run (TestRunnerLuaWritesItsVersion holds the two
 	// together). Version 2 (0.11.0) added EnumInstalledFX to the read-only
 	// allowlist, which the Studio plugin-list reader needs. Version 3 (0.16.0)
-	// added what Project Tidy needs for track names and order to both lists.
-	runnerVersion             = 3
+	// added what Project Tidy needs for track names and order to both lists, and
+	// version 4 (0.17.0) what it needs for groups.
+	runnerVersion             = 4
 	studioReaderRunnerVersion = 2
-	tidyRunnerVersion         = 3
+	tidyRunnerVersion         = 4
 )
 
 var (
@@ -42,6 +43,7 @@ var (
 	readOnlyAllowedAPIs  = map[string]struct{}{
 		"ColorFromNative":            {},
 		"CountProjectMarkers":        {},
+		"CountTrackEnvelopes":        {},
 		"CountTrackMediaItems":       {},
 		"CountTracks":                {},
 		"EnumInstalledFX":            {},
@@ -49,6 +51,7 @@ var (
 		"EnumProjects":               {},
 		"GetActiveTake":              {},
 		"GetAppVersion":              {},
+		"GetMasterTrack":             {},
 		"GetMediaItemTake_Source":    {},
 		"GetMediaSourceFileName":     {},
 		"GetMediaTrackInfo_Value":    {},
@@ -58,18 +61,23 @@ var (
 		"GetTrackGUID":               {},
 		"GetTrackMediaItem":          {},
 		"GetTrackName":               {},
+		"GetTrackNumSends":           {},
 		"IsProjectDirty":             {},
 		"TrackFX_GetCount":           {},
 		"TrackFX_GetFXName":          {},
 		"TrackFX_GetInstrument":      {},
+		"TrackFX_GetRecCount":        {},
+		"get_config_var_string":      {},
 	}
 	tidyApplierAllowedAPIs = map[string]struct{}{
 		"ColorToNative":               {},
 		"CountProjectMarkers":         {},
+		"CountTrackEnvelopes":         {},
 		"CountTracks":                 {},
 		"DeleteProjectMarker":         {},
 		"EnumProjectMarkers3":         {},
 		"EnumProjects":                {},
+		"GetMasterTrack":              {},
 		"GetMediaTrackInfo_Value":     {},
 		"GetProjectName":              {},
 		"GetProjectStateChangeCount":  {},
@@ -77,6 +85,8 @@ var (
 		"GetTrack":                    {},
 		"GetTrackGUID":                {},
 		"GetTrackName":                {},
+		"GetTrackNumSends":            {},
+		"InsertTrackAtIndex":          {},
 		"IsTrackSelected":             {},
 		"PreventUIRefresh":            {},
 		"ReorderSelectedTracks":       {},
@@ -84,8 +94,20 @@ var (
 		"SetOnlyTrackSelected":        {},
 		"SetProjectMarker3":           {},
 		"SetTrackSelected":            {},
+		"TrackFX_GetCount":            {},
+		"TrackFX_GetRecCount":         {},
+		"get_config_var_string":       {},
 	}
 )
+
+// runnerMembershipReads are the only calls that both modes accept of two
+// functions that can also write: a mask of zero sets nothing. They are cut out
+// before the audit, so any other use of these functions is refused, because
+// neither is on a list. The Lua runner has the same two.
+var runnerMembershipReads = []string{
+	`reaper.GetSetTrackGroupMembership(track, "VOLUME_VCA_FOLLOW", 0, 0)`,
+	`reaper.GetSetTrackGroupMembershipEx(track, "VOLUME_VCA_FOLLOW", offset, 0, 0)`,
+}
 
 type ScriptRunResult struct {
 	Outcome   string `json:"outcome"`
@@ -167,6 +189,9 @@ func validateTidyApplierLua(lua string) error {
 }
 
 func validateReservedRunnerLua(lua, header string, allowedAPIs map[string]struct{}) error {
+	for _, read := range runnerMembershipReads {
+		lua = strings.ReplaceAll(lua, read, "0")
+	}
 	if !strings.HasPrefix(lua, header) || strings.TrimSpace(strings.TrimPrefix(lua, header)) == "" ||
 		len(lua) > maxRunnerScriptBytes || readOnlyForbidden.MatchString(lua) {
 		return ErrRunnerFailed

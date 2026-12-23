@@ -48,10 +48,11 @@ type tidyLegacyLine struct {
 	Reason string `json:"reason"`
 }
 
-// Outdated reports an open proposal from before 0.16.0. It has no names, places
-// or order, so the person is asked for a fresh survey instead.
+// Outdated reports an open proposal that an earlier version saved. It offers no
+// groups and did not look at the sound, so the person is asked for a fresh survey
+// instead.
 func (r TidyProposalRecord) Outdated() bool {
-	return r.SchemaVersion == tidyLegacySchemaVersion && r.Status == TidyProposalStatusOpen
+	return r.SchemaVersion != TidySchemaVersion && r.Status == TidyProposalStatusOpen
 }
 
 // itemCount is how many rows have something to tick.
@@ -161,10 +162,10 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 
 func validateTidySurveyProposal(proposal TidySurveyProposal) error {
 	if proposal.AlreadyTidy {
-		if proposal.Plan != nil || len(proposal.Rows) != 0 {
+		if proposal.Plan != nil {
 			return errors.New("already-tidy proposal has changes")
 		}
-		return nil
+		return validateTidyRows(proposal.Rows, TidyEditPlan{})
 	}
 	if proposal.Plan == nil || proposal.Plan.PlanID != proposal.ProposalID || proposal.Plan.Validate() != nil {
 		return errors.New("tidy proposal plan is invalid")
@@ -297,7 +298,7 @@ func (r TidyProposalRecord) Validate() error {
 		return errors.New("tidy proposal record is invalid")
 	}
 	switch r.SchemaVersion {
-	case TidySchemaVersion:
+	case TidySchemaVersion, tidyRowsSchemaVersion:
 		if len(r.LegacyItems) != 0 {
 			return errors.New("tidy proposal record is invalid")
 		}
@@ -319,7 +320,7 @@ func (r TidyProposalRecord) Validate() error {
 			return errors.New("tidy supersession is invalid")
 		}
 	case TidyProposalStatusAlreadyTidy:
-		if !r.AlreadyTidy || r.PlanFile != "" || len(r.Rows) != 0 || len(r.LegacyItems) != 0 || r.SupersededBy != "" {
+		if !r.AlreadyTidy || r.PlanFile != "" || r.itemCount() != 0 || len(r.LegacyItems) != 0 || r.SupersededBy != "" {
 			return errors.New("already-tidy record is invalid")
 		}
 	default:
@@ -343,7 +344,7 @@ func (s *TidyArtifactStore) loadRecordArtifacts(record TidyProposalRecord) (Tidy
 		return TidyStoredProposal{}, err
 	}
 	stored := TidyStoredProposal{Record: record, Summary: string(summaryData)}
-	if record.PlanFile == "" || record.SchemaVersion == tidyLegacySchemaVersion {
+	if record.PlanFile == "" || record.SchemaVersion != TidySchemaVersion {
 		return stored, nil
 	}
 	planData, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, record.PlanFile), s.tidyRoot, maxTidyPlanBytes)
@@ -416,15 +417,25 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		if proposal.UnplacedCount > 0 {
 			summary.WriteString(fmt.Sprintf("\nTracks that no word places, left alone: %d.\n", proposal.UnplacedCount))
 		}
+		for index, row := range proposal.Rows {
+			if index == 0 {
+				summary.WriteString("\nTracks that stay out of a group:\n\n")
+			}
+			summary.WriteString("- " + row.line("") + ". " + row.Reason + "\n")
+		}
 		return summary.String()
 	}
-	summary.WriteString("## Every track, then markers\n\n")
+	summary.WriteString("## Groups, then every track, then markers\n\n")
 	for _, row := range proposal.Rows {
 		box := "- [ ] "
 		if row.ItemID == "" {
 			box = "- "
 		}
-		summary.WriteString(box + row.line() + ". " + row.Reason + "\n")
+		group := ""
+		if row.Joins {
+			group = "joins a group when that is ticked"
+		}
+		summary.WriteString(box + row.line(group) + ". " + row.Reason + "\n")
 	}
 	summary.WriteString("\nNothing in REAPER has been changed. Review the proposal before applying selected items.\n")
 	return summary.String()

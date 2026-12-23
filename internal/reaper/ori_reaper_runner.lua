@@ -31,8 +31,9 @@ local id_path      = ori_dir .. "/runner.id"
 local version_path = ori_dir .. "/runner.version"
 local status_path  = ori_dir .. "/last_status.txt"
 -- Bumped whenever an allowlist grows. 2: EnumInstalledFX (0.11.0). 3: track
--- names, files, instruments and order for Project Tidy (0.16.0).
-local runner_version = "3"
+-- names, files, instruments and order for Project Tidy (0.16.0). 4: groups for
+-- Project Tidy (0.17.0).
+local runner_version = "4"
 
 -- This exact one-shot header selects the audited inspector path. Ordinary
 -- inbox scripts keep the historical mutation path below. The Go exchange
@@ -43,6 +44,7 @@ local tidy_applier_header = "-- ori-runner-mode: tidy-applier-v1\n"
 local read_only_apis = {
   ColorFromNative = true,
   CountProjectMarkers = true,
+  CountTrackEnvelopes = true,
   CountTrackMediaItems = true,
   CountTracks = true,
   EnumInstalledFX = true,
@@ -50,6 +52,7 @@ local read_only_apis = {
   EnumProjects = true,
   GetActiveTake = true,
   GetAppVersion = true,
+  GetMasterTrack = true,
   GetMediaItemTake_Source = true,
   GetMediaSourceFileName = true,
   GetMediaTrackInfo_Value = true,
@@ -59,19 +62,24 @@ local read_only_apis = {
   GetTrackGUID = true,
   GetTrackMediaItem = true,
   GetTrackName = true,
+  GetTrackNumSends = true,
   IsProjectDirty = true,
   TrackFX_GetCount = true,
   TrackFX_GetFXName = true,
   TrackFX_GetInstrument = true,
+  TrackFX_GetRecCount = true,
+  get_config_var_string = true,
 }
 
 local tidy_applier_apis = {
   ColorToNative = true,
   CountProjectMarkers = true,
+  CountTrackEnvelopes = true,
   CountTracks = true,
   DeleteProjectMarker = true,
   EnumProjectMarkers3 = true,
   EnumProjects = true,
+  GetMasterTrack = true,
   GetMediaTrackInfo_Value = true,
   GetProjectName = true,
   GetProjectStateChangeCount = true,
@@ -79,6 +87,8 @@ local tidy_applier_apis = {
   GetTrack = true,
   GetTrackGUID = true,
   GetTrackName = true,
+  GetTrackNumSends = true,
+  InsertTrackAtIndex = true,
   IsTrackSelected = true,
   PreventUIRefresh = true,
   ReorderSelectedTracks = true,
@@ -86,9 +96,21 @@ local tidy_applier_apis = {
   SetOnlyTrackSelected = true,
   SetProjectMarker3 = true,
   SetTrackSelected = true,
+  TrackFX_GetCount = true,
+  TrackFX_GetRecCount = true,
+  get_config_var_string = true,
+}
+
+-- The only calls that both modes accept of two functions that can also write: a
+-- mask of zero sets nothing. They are cut out before the audit, so any other use
+-- of these functions is refused, because neither is on a list.
+local membership_reads = {
+  'reaper.GetSetTrackGroupMembership(track, "VOLUME_VCA_FOLLOW", 0, 0)',
+  'reaper.GetSetTrackGroupMembershipEx(track, "VOLUME_VCA_FOLLOW", offset, 0, 0)',
 }
 
 local function audit_direct_apis(source, allowed)
+  for _, read in ipairs(membership_reads) do source = source:gsub(read:gsub("%p", "%%%0"), "0") end
   for api in source:gmatch("reaper%s*%.%s*([%a_][%w_]*)") do
     if not allowed[api] then return false, "API " .. api .. " is not allowed in this mode" end
   end

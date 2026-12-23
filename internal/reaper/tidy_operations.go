@@ -137,9 +137,10 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	if proposal.UnplacedCount > 0 {
 		summary += fmt.Sprintf(" %d track(s) that no word places are left alone.", proposal.UnplacedCount)
 	}
-	if proposal.OrderKept {
-		summary += " " + tidyOrderKeptNote
+	if proposal.GroupCount > 0 {
+		summary += fmt.Sprintf(" Group rows among them, which start unticked: %d.", proposal.GroupCount)
 	}
+	summary += proposal.groupNotes()
 	return TidySurveyResult{
 		Outcome: outcome, Summary: summary, ProposalID: proposalID,
 		ItemCount: itemCount, TrackCount: len(state.Tracks), UnplacedCount: proposal.UnplacedCount, AlreadyTidy: proposal.AlreadyTidy,
@@ -297,12 +298,22 @@ func parseTidySelection(ranges string, count, total int) ([]bool, error) {
 
 // selectedTidyPlan keeps the ticked items and works out the order again for
 // them. A track that was renamed since the survey is skipped by the applier, so
-// it keeps its slot here like one that was never ticked.
+// it keeps its slot here like one that was never ticked. In the same way a group
+// that would now change the sound, or one of whose tracks changed, is left out of
+// the order; the applier finds the reason and reports it skipped.
 func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, selected []bool, state TidyInspectedState) (TidyEditPlan, error) {
 	liveNames := make(map[string]string, len(state.Tracks))
 	for _, track := range state.Tracks {
 		liveNames[track.GUID] = track.Name
 	}
+	joining, snapshotNames := make(map[string]bool), make(map[string]string)
+	for index, item := range plan.Items {
+		if item.Verb == TidyVerbTidyTrack && selected[index] {
+			joining[item.Target.TrackGUID] = true
+			snapshotNames[item.Target.TrackGUID] = *item.Target.SnapshotName
+		}
+	}
+	reader := newTidyGroupReader(state)
 	result := plan
 	result.Items = nil
 	ticked := make(map[string]bool, len(plan.Items))
@@ -310,14 +321,30 @@ func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, selected []bool
 		if !selected[index] {
 			continue
 		}
-		result.Items = append(result.Items, item)
-		if item.Verb == TidyVerbTidyTrack {
+		switch item.Verb {
+		case TidyVerbTidyTrack:
 			name, exists := liveNames[item.Target.TrackGUID]
 			ticked[item.ID] = exists && name == *item.Target.SnapshotName
+		case TidyVerbGroupTracks:
+			tracks := []string(nil)
+			for _, guid := range item.Payload.Tracks {
+				if joining[guid] {
+					tracks = append(tracks, guid)
+				}
+			}
+			item.Payload.Tracks = tracks
+			ticked[item.ID] = reader.holds(item, func(guid string) bool { return liveNames[guid] == snapshotNames[guid] })
+		}
+		result.Items = append(result.Items, item)
+	}
+	renamed := make(map[string]bool)
+	for _, row := range rows {
+		if name, exists := liveNames[row.TrackGUID]; row.Type == TidyRowTrack && exists && name != row.Name {
+			renamed[row.TrackGUID] = true
 		}
 	}
-	result.TrackOrder = tidyOrderForRows(rows, ticked)
-	moved := result.TrackOrder.movedGUIDs()
+	result.TrackOrder = tidyOrderForRows(rows, ticked, renamed)
+	moved := result.TrackOrder.movedGUIDs(result.Items)
 	for index, item := range result.Items {
 		if item.Verb != TidyVerbTidyTrack {
 			continue
