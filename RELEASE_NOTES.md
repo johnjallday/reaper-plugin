@@ -1,5 +1,24 @@
 # Release notes
 
+## 0.19.0 — Session rules from REAPER Studio
+
+- REAPER Studio's page has a **Session rules** button. It opens the page that
+  "Edit rules" opens on a song, with no song open and REAPER closed. A Studio
+  you already have shows it once the plugin is updated; there is nothing to set
+  up and nothing is written into the Studio.
+- They are the same rules. What you save in the Studio is on every song, and a
+  proposal goes out of date only when a rule it follows changed. If a song and
+  the Studio are open together, the second save is refused and offers a reload.
+- In the Studio the page asks for no type of project, and its preview shows
+  sample tracks. Closing it with changes that are not saved drops them.
+- **It needs an Ori with `resource_catalog_surface_v1`**, one new host feature.
+  An older Ori refuses this version before it changes anything and keeps 0.18.0.
+- A song's page, "Tidy up project" and live control work as before. The runner
+  stays at version 4; the rules file, the Surface protocol, the REAPER Studio
+  blueprint **v2** and the Reaper Song blueprint **v12** are unchanged.
+- The macOS arm64 service reports `0.19.0`: 9,830,786 bytes, SHA-256
+  `e842b5258554962d4a65650e14a9d0ad40f6d6011eca531f451ed0bfe33dbd2f`.
+
 ## 0.18.0 — Your session rules, on a page
 
 - "Edit rules" in "Tidy up project" opens a page with the rules Tidy follows:
