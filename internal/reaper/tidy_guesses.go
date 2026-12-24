@@ -1,8 +1,10 @@
 package reaper
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -21,6 +23,12 @@ const (
 	// A task of Ori's runs for five minutes, and longer on a local model. After this
 	// the panel says that no answer came; one that still comes is taken.
 	tidyGuessWait = 10 * time.Minute
+
+	// TidyGuessHold is how long an answer waits for an apply or a change of the
+	// owner's to end. Ori gives the operation 60 seconds.
+	TidyGuessHold = 45 * time.Second
+
+	tidyGuessAgain = " Nothing was recorded, so call tidy.guess once more with the same answers."
 )
 
 // What came of a track that the assistant was shown, on its row.
@@ -48,6 +56,8 @@ const (
 	TidyGuessesWaiting  = "waiting"
 	TidyGuessesLate     = "late"
 	TidyGuessesAnswered = "answered"
+	// The answer came and could not be kept. It is known until the service stops.
+	TidyGuessesRefused = "refused"
 )
 
 // The outcomes of tidy.guess that a fix does not have.
@@ -204,9 +214,11 @@ func (l *TidyAssistantLook) note(state string) string {
 	if !l.Answered {
 		switch state {
 		case TidyGuessesWaiting:
-			return note + " Its guesses can still arrive, unticked. You can review and apply without them."
+			return note + " Its guesses can still arrive, unticked, unless its ticket ended. You can review and apply without them."
 		case TidyGuessesLate:
-			return note + " No answer came: its ticket failed, was stopped or ran out of time, and the ticket says which. The proposal is whole without it."
+			return note + " No answer has come. Its ticket, or the chat where you asked, says whether it is still working, failed, was stopped or ran out of time. The proposal is whole without it."
+		case TidyGuessesRefused:
+			return note + " Its answer came but could not be kept with this proposal, which is whole without it. A fresh survey asks again."
 		default:
 			return note + " It had not answered yet when this was written."
 		}
@@ -377,14 +389,22 @@ func (p tidyFixable) answered(answers []TidyGuessAnswer) *TidyAssistantLook {
 
 // KeepTidyGuesses takes the assistant's answers for the open proposal, once, and makes
 // the proposal again with the ones that pass. The rows that were there stay as they
-// were, and no guess is ticked.
-func (s *Service) KeepTidyGuesses(host HostContext, input TidyGuessInput) (TidyGuessResult, error) {
+// were, and no guess is ticked. The assistant answers once, so an answer that comes
+// while the owner changes a row or an apply runs waits for that, as long as ctx lasts.
+func (s *Service) KeepTidyGuesses(ctx context.Context, host HostContext, input TidyGuessInput) (TidyGuessResult, error) {
 	unavailable := errors.New("tidy proposal is unavailable")
 	if s == nil || !validTidyID(input.ProposalID) || len(input.Guesses) > maxTidyGuessAnswers {
 		return TidyGuessResult{}, unavailable
 	}
-	if !s.tidyApplyMu.TryLock() {
-		return TidyGuessResult{Outcome: TidyFixBusy, Summary: "No guess was kept: Tidy is applying a proposal right now."}, nil
+	for !s.tidyApplyMu.TryLock() {
+		select {
+		case <-ctx.Done():
+			s.tidyProposalMu.Lock()
+			defer s.tidyProposalMu.Unlock()
+			s.tidyGuessLost = input.ProposalID
+			return TidyGuessResult{Outcome: TidyFixBusy, Summary: "No guess was kept: Tidy was busy with this project all the time." + tidyGuessAgain}, nil
+		case <-time.After(10 * time.Millisecond):
+		}
 	}
 	defer s.tidyApplyMu.Unlock()
 	s.tidyProposalMu.Lock()
@@ -394,6 +414,9 @@ func (s *Service) KeepTidyGuesses(host HostContext, input TidyGuessInput) (TidyG
 		return TidyGuessResult{}, unavailable
 	}
 	if refusal != nil {
+		if refusal.Outcome == TidyFixNeedsSurvey {
+			s.tidyGuessLost = input.ProposalID
+		}
 		return TidyGuessResult{Outcome: refusal.Outcome, Summary: strings.Replace(refusal.Summary, "Nothing was changed", "No guess was kept", 1)}, nil
 	}
 	fixes := open.record.fixes()
@@ -410,14 +433,37 @@ func (s *Service) KeepTidyGuesses(host HostContext, input TidyGuessInput) (TidyG
 		_, err = open.store.RemakeProposal(open.record, proposal)
 	}
 	if err != nil {
-		return TidyGuessResult{Outcome: TidyFixNotWritten, Summary: "No guess was kept: the proposal could not be written. It stands as it was."}, nil
+		s.tidyGuessLost = input.ProposalID
+		return TidyGuessResult{Outcome: TidyFixNotWritten, Summary: "No guess was kept: the proposal could not be written. It stands as it was." + tidyGuessAgain}, nil
 	}
+	s.tidyGuessLost = ""
 	result := TidyGuessResult{Outcome: TidyGuessesKept, GuessCount: look.count(TidyAssistantGuess), DroppedCount: look.Dropped}
 	if result.GuessCount == 0 {
 		result.Outcome = TidyGuessesNoneKept
 	}
 	result.Summary = fmt.Sprintf("%d guess(es) are in the proposal, unticked, for the person to review. %d answer(s) did not pass the check.", result.GuessCount, result.DroppedCount)
 	return result, nil
+}
+
+// guessState is where the guesses for a proposal stand. The caller holds
+// tidyProposalMu.
+func (s *Service) guessState(record TidyProposalRecord) string {
+	state := record.fixes().Assistant.state(time.Now())
+	if s.tidyGuessLost == record.ProposalID && (state == TidyGuessesWaiting || state == TidyGuessesLate) {
+		return TidyGuessesRefused
+	}
+	return state
+}
+
+// droppedName tells the owner that a name of the assistant's goes with its guess, when
+// the track is placed by them or by a rule from now on.
+func (p tidyFixable) droppedName(guid string) string {
+	for _, row := range p.record.Rows {
+		if shown, _ := p.record.fixes().Assistant.track(guid); row.TrackGUID == guid && row.isGuess() && shown.Name != "" && !slices.Contains(row.Fixed, TidyFixedName) {
+			return fmt.Sprintf(" The assistant's name “%s” went with its guess.", shown.Name)
+		}
+	}
+	return ""
 }
 
 // beforeGuesses is the proposal as it was when the answers came, for an apply that was

@@ -221,7 +221,7 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	status.HasOpenProposal = status.State == TidyProposalStatusOpen
 	status.AlreadyTidy = status.State == TidyProposalStatusAlreadyTidy
 	if status.HasOpenProposal || status.AlreadyTidy {
-		status.Guesses = latest.Record.fixes().Assistant.state(time.Now())
+		status.Guesses = s.guessState(latest.Record)
 	}
 	status.UpdatedAt = latest.Record.CreatedAt.UTC().Format(time.RFC3339Nano)
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
@@ -295,8 +295,7 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 	}
 	if view.HasOpenProposal || view.AlreadyTidy {
 		view.forFixes(store, stored.Record, rules.conventions)
-		look := stored.Record.fixes().Assistant
-		view.AssistantNote = look.note(look.state(time.Now()))
+		view.AssistantNote = stored.Record.fixes().Assistant.note(s.guessState(stored.Record))
 	}
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")

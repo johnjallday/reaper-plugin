@@ -14,9 +14,10 @@
 - **A guess starts unticked, and unticked it changes nothing**: not its track, not
   another one, and no group. Tick it, and it is applied like any row, in the same
   single undo. A track that you named keeps its name.
-- **Change** makes a guess your own change. **Save as a rule** keeps its kind for a
-  word that you see first; the track is then placed by the word, and the next song
-  needs no guess for it.
+- Another kind under **Change** makes a guess your own change, and a name that you type
+  or a place that you move it to ticks it. **Save as a rule** keeps its kind for a word
+  that you see first; the track is then placed by the word, and the next song needs no
+  guess for it.
 - Without an answer the proposal is whole, and says that none came. An Apply that you
   pressed before the guesses arrived carries out the rows as they were then.
 - A proposal that 0.20.0 left open can still be reviewed, changed and applied.
@@ -24,8 +25,8 @@
   change and apply nothing. No new host feature or permission. The runner stays at
   version 4; the rules file, the Surface protocol, the REAPER Studio blueprint **v2**
   and the Reaper Song blueprint **v12** are unchanged. Saved proposals are schema 5.
-- The macOS arm64 service reports `0.21.0`: 10,065,906 bytes, SHA-256
-  `03307279895f141a6ca24e6e625c9cfa46f35096ca3a1bafc16caca5f8e2f92f`.
+- The macOS arm64 service reports `0.21.0`: 10,065,938 bytes, SHA-256
+  `a350ff9a0e11657b85daf117a9e06a68efec5a482bc2324a53a47b62c39cf5e9`.
 
 ## 0.20.0 — Change the proposal, and keep the change as a rule
 

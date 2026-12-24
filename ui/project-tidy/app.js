@@ -262,7 +262,12 @@ function wordRule(item) {
       more = " If another kind has the word now, it moves over.";
     else if (item.ruleFrom)
       more = ` It stops being a word of ${item.ruleFrom}.`;
-    if (item.newName && !item.newName.toLowerCase().includes(typed))
+    // The name of a guess can go with it, and the answer says so.
+    if (
+      !item.guess &&
+      item.newName &&
+      !item.newName.toLowerCase().includes(typed)
+    )
       more += ` The new name “${item.newName}” does not have it.`;
     note.textContent = `Tracks with this word go under ${item.kind}, in every session.${more}`;
   };

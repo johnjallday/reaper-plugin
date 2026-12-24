@@ -135,8 +135,10 @@ func runService() int {
 	addTool(server, "tidy.survey", "Run the canonical read-only inspector and persist a Project Tidy proposal for track names, order, groups and colors and markers.", func(ctx context.Context, input reaper.Envelope[reaper.EmptyInput]) (reaper.TidySurveyResult, error) {
 		return service.RunTidySurvey(ctx, input.Context)
 	})
-	addTool(server, "tidy.guess", "Answer once, for the tracks that tidy.survey showed because no word places them, which kind each one is. The person sees every guess unticked; nothing in REAPER changes.", func(_ context.Context, input reaper.Envelope[reaper.TidyGuessInput]) (reaper.TidyGuessResult, error) {
-		return service.KeepTidyGuesses(input.Context, input.Input)
+	addTool(server, "tidy.guess", "Answer once, for the tracks that tidy.survey showed because no word places them, which kind each one is. The person sees every guess unticked; nothing in REAPER changes.", func(ctx context.Context, input reaper.Envelope[reaper.TidyGuessInput]) (reaper.TidyGuessResult, error) {
+		ctx, cancel := context.WithTimeout(ctx, reaper.TidyGuessHold)
+		defer cancel()
+		return service.KeepTidyGuesses(ctx, input.Context, input.Input)
 	})
 	addTool(server, "tidy.apply_selection", "Apply only the selected rows of an open Project Tidy proposal and persist the bounded report.", func(ctx context.Context, input reaper.Envelope[reaper.TidyApplySelectionInput]) (reaper.TidyApplyOperationResult, error) {
 		return service.RunTidyApplySelection(ctx, input.Context, input.Input)

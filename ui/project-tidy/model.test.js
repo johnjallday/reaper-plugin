@@ -386,6 +386,42 @@ test("a tick from before the guesses does not tick one", () => {
   assert.deepEqual([...normalizeProposal(raw(own), guessed).selected], [1]);
 });
 
+test("a name that the person types on a guess ticks it", () => {
+  const rows = [guess("Pad", 4, 1, { fixed: ["name"] }), guess("Hat", 1, 2)];
+  const proposal = open(rows);
+  assert.deepEqual([...proposal.selected], [1]);
+  assert.match(proposalMessage(proposal), /^1 change ready.* 1 guess /);
+  const unticked = toggleSelection(proposal, 1, false);
+  const raw = { proposal_id: "p-1", state: "open", rows };
+  assert.deepEqual([...normalizeProposal(raw, unticked).selected], []);
+  // A tick or an untick from before the name does not count for it.
+  const before = open([guess("Pad", 4, 1), guess("Hat", 1, 2)]);
+  const cleared = toggleSelection(toggleSelection(before, 1, true), 1, false);
+  assert.deepEqual([...normalizeProposal(raw, cleared).selected], [1]);
+});
+
+test("a guess joins a ticked group only when it is ticked as well", () => {
+  let proposal = open([
+    group(1, { ticked: true }),
+    track("Vox", 5, { place: 1 }),
+    guess("Shaker", 1, 2, { joins: true }),
+    track("Kick", 1, { place: 3, joins: true }),
+    track("Snare", 1, { place: 4, joins: true }),
+  ]);
+  const after = () => trackPlaces(proposal).map((place) => place.after);
+  const without = after();
+  assert.equal(applyVariables(proposal).selected_rows, "1-2,4-5");
+  // The drums are places 1 to 3, and the guess comes after them.
+  assert.deepEqual([without[0], without[2]], [1, 4]);
+  proposal = toggleSelection(proposal, 3, true);
+  assert.equal(applyVariables(proposal).selected_rows, "1-5");
+  const [drums, , ...members] = after();
+  assert.deepEqual(
+    members.toSorted(),
+    [1, 2, 3].map((step) => drums + step),
+  );
+});
+
 test("a guess with nothing to tick follows no group", () => {
   const rows = [
     group(1, { ticked: true }),

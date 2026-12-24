@@ -303,7 +303,7 @@ func renderTidyApplyReport(proposal TidyStoredProposal, record TidyApplyReportRe
 	report.WriteString("Proposal: `" + record.ProposalID + "`  \n")
 	report.WriteString("Outcome: **" + strings.ReplaceAll(record.Outcome, "_", " ") + "**  \n")
 	report.WriteString(fmt.Sprintf("Project change count: %d → %d\n\n", record.ProjectChangeCountBefore, record.ProjectChangeCountAfter))
-	report.WriteString("Places are the ones proposed with every row ticked.\n\n")
+	report.WriteString("Places are the ones proposed with every row ticked but the assistant's guesses; a guess shows its place with that guess ticked as well.\n\n")
 	report.WriteString("Track order: " + tidyOrderSentence(*record.Order) + "\n\n")
 	for _, status := range []string{TidyApplyStatusFailed, TidyApplyStatusSkipped, TidyApplyStatusApplied} {
 		title := strings.ToUpper(status[:1]) + status[1:]

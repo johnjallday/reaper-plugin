@@ -233,8 +233,8 @@
             "kind": "https",
             "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.21.0/reaper-plugin_v0.21.0_darwin_arm64"
           },
-          "sha256": "03307279895f141a6ca24e6e625c9cfa46f35096ca3a1bafc16caca5f8e2f92f",
-          "size": 10065906
+          "sha256": "a350ff9a0e11657b85daf117a9e06a68efec5a482bc2324a53a47b62c39cf5e9",
+          "size": 10065938
         }
       ],
       "operations": [
@@ -1559,7 +1559,7 @@
             "additionalProperties": false
           },
           "max_output_bytes": 4096,
-          "timeout_class": "normal",
+          "timeout_class": "long",
           "policy": "reversible",
           "scopes": []
         },
@@ -1831,7 +1831,8 @@
                   "none",
                   "waiting",
                   "late",
-                  "answered"
+                  "answered",
+                  "refused"
                 ]
               },
               "needs_type": {

@@ -555,6 +555,9 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		return summary.String()
 	}
 	summary.WriteString("## Groups, then every track, then markers\n\n")
+	if slices.ContainsFunc(proposal.Rows, TidyProposalRow.isGuess) {
+		summary.WriteString("The place of a guess is the one it gets when that guess is ticked. The other places are those without any guess.\n\n")
+	}
 	for _, row := range proposal.Rows {
 		box := "- [ ] "
 		if row.ItemID == "" {

@@ -96,10 +96,12 @@ says what was shown and how many were not. The assistant answers once. Tidy chec
 each answer by itself, and drops one for a track that was not shown, with a kind that
 is not yours or with a name that a track cannot get. The rest are rows marked
 **Assistant's guess**. A guess starts unticked, and **unticked it changes nothing**: not
-its track, not another one, and no group. Tick it to apply it like any row, press
-**Change** to make it your own change, or save it as a rule, and then the word places
-the track from there on. A track that you named keeps its name. When no answer
-comes, the proposal says so and is whole without it.
+its track, not another one, and no group. Tick it to apply it like any row. Under
+**Change**, another kind makes it your own change, and a name that you
+type or a place that you move it to ticks it. Save it as a rule, and the word places
+the track from there on; a name that the assistant gave goes with the guess. A track
+that you named keeps its name. When no answer comes, the proposal says so and is
+whole without it.
 
 **Session rules** say how Tidy lays out a session. "Edit rules" in the pop-up
 opens them on a page: the kinds of tracks with their colors and the words that
@@ -142,7 +144,8 @@ setup updates it.
 
 Ori capability-scoped Codex tasks keep arbitrary localhost access disabled and
 call exact brokered `tidy.survey` / `tidy.guess` / `tidy.apply_selection`
-operations. Portable Claude/Codex skill use can still follow the documented shell runner path.
+operations. Portable Claude/Codex skill use can still follow the documented shell
+runner path.
 
 ## Plugin-owned guided setup
 
@@ -436,8 +439,8 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.21.0` release artifact is 10,065,906 bytes with SHA-256
-`03307279895f141a6ca24e6e625c9cfa46f35096ca3a1bafc16caca5f8e2f92f`.
+The `v0.21.0` release artifact is 10,065,938 bytes with SHA-256
+`a350ff9a0e11657b85daf117a9e06a68efec5a482bc2324a53a47b62c39cf5e9`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
 publishing the manifest's `v0.21.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not

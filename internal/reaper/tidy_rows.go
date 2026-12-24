@@ -73,9 +73,10 @@ type TidyProposalRow struct {
 
 func (r TidyProposalRow) isGuess() bool { return r.Assistant == TidyAssistantGuess }
 
-// startsTicked is the tick of a row that nobody has touched.
+// startsTicked is the tick of a row that nobody has touched. A guess that the owner
+// gave a name or a place of their own is one that they work with.
 func (r TidyProposalRow) startsTicked() bool {
-	return r.ItemID != "" && !r.isGuess() && (r.Type != TidyRowGroup || r.Ticked)
+	return r.ItemID != "" && (!r.isGuess() || slices.Contains(r.Fixed, TidyFixedName) || slices.Contains(r.Fixed, TidyFixedPlace)) && (r.Type != TidyRowGroup || r.Ticked)
 }
 
 func (r TidyProposalRow) validFixed() bool {
@@ -619,14 +620,21 @@ func clipTidyReason(reason string) string {
 	return strings.ToValidUTF8(reason[:maxTidyReasonBytes-len(ending)], "") + ending
 }
 
-// uniqueTidyName numbers a proposed name that another track already has.
+// uniqueTidyName numbers a proposed name that another track already has. A name at the
+// limit of bytes makes room for the number.
 func uniqueTidyName(name string, used map[string]bool) string {
 	if name == "" {
 		return ""
 	}
-	candidate := name
+	fit := func(ending string) string {
+		if len(name)+len(ending) <= maxTidyNameBytes {
+			return name + ending
+		}
+		return strings.TrimSpace(strings.ToValidUTF8(name[:maxTidyNameBytes-len(ending)], "")) + ending
+	}
+	candidate := fit("")
 	for number := 2; used[strings.ToLower(candidate)]; number++ {
-		candidate = fmt.Sprintf("%s %d", name, number)
+		candidate = fit(fmt.Sprintf(" %d", number))
 	}
 	used[strings.ToLower(candidate)] = true
 	return candidate

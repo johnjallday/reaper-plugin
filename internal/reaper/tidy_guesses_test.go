@@ -1,6 +1,7 @@
 package reaper
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math/rand"
@@ -43,7 +44,9 @@ func newTidyGuessSong(t *testing.T, tracks ...TidyInspectedTrack) (tidyFixSong, 
 
 func (s tidyFixSong) guess(want string, answers ...TidyGuessAnswer) TidyGuessResult {
 	s.t.Helper()
-	result, err := s.service.KeepTidyGuesses(s.host, TidyGuessInput{ProposalID: s.id, Guesses: answers})
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancel()
+	result, err := s.service.KeepTidyGuesses(ctx, s.host, TidyGuessInput{ProposalID: s.id, Guesses: answers})
 	if err != nil {
 		s.t.Fatal(err)
 	}
@@ -228,7 +231,7 @@ func TestTidySaysThatNoAnswerCame(t *testing.T) {
 	if err := store.writeRecord(record); err != nil {
 		t.Fatal(err)
 	}
-	if song.guessState() != TidyGuessesLate || !strings.Contains(song.view().AssistantNote, "No answer came") {
+	if song.guessState() != TidyGuessesLate || !strings.Contains(song.view().AssistantNote, "No answer has come") {
 		t.Fatalf("note = %q", song.view().AssistantNote)
 	}
 	song.guess(TidyGuessesKept, TidyGuessAnswer{2, "Drums", ""})
@@ -249,7 +252,19 @@ func TestTidyGuessesReachNoClosedProposal(t *testing.T) {
 	song, _ = newTidyGuessSong(t, tidyDemoTracks...)
 	song.service.tidyApplyMu.Lock()
 	song.guess(TidyFixBusy, answer)
+	if song.guessState() != TidyGuessesRefused || !strings.Contains(song.view().AssistantNote, "came but could not be kept") {
+		t.Fatalf("note = %q", song.view().AssistantNote)
+	}
 	song.service.tidyApplyMu.Unlock()
+	song.guess(TidyGuessesKept, answer)
+	if song.guessState() != TidyGuessesAnswered {
+		t.Fatalf("state = %s", song.guessState())
+	}
+
+	// An answer waits for a change of the owner's that is under way.
+	song, _ = newTidyGuessSong(t, tidyDemoTracks...)
+	song.service.tidyApplyMu.Lock()
+	time.AfterFunc(5*time.Millisecond, song.service.tidyApplyMu.Unlock)
 	song.guess(TidyGuessesKept, answer)
 
 	song, _ = newTidyGuessSong(t, TidyInspectedTrack{Name: "Kick"})
@@ -304,8 +319,8 @@ func TestTidyOwnerChangesAGuess(t *testing.T) {
 }
 
 func TestTidyGuessBecomesARule(t *testing.T) {
-	song, _ := newTidyGuessSong(t, append(slices.Clone(tidyDemoTracks), TidyInspectedTrack{Name: "Pad High"})...)
-	song.guess(TidyGuessesKept, TidyGuessAnswer{1, "Keys", "Serum Lead"}, TidyGuessAnswer{3, "Keys", ""})
+	song, _ := newTidyGuessSong(t, append(slices.Clone(tidyDemoTracks), TidyInspectedTrack{Name: "Pad High"}, TidyInspectedTrack{Name: "Pad Low"})...)
+	song.guess(TidyGuessesKept, TidyGuessAnswer{1, "Keys", "Serum Lead"}, TidyGuessAnswer{3, "Keys", ""}, TidyGuessAnswer{6, "Bass", ""})
 	guess := song.row("Pad Wash")
 	song.saveRule(TidyRuleFromFixInput{Place: 4, Word: "nothing"}, TidyFixInvalid)
 	song.saveRule(TidyRuleFromFixInput{Place: 5, Word: "idea"}, TidyFixInvalid)
@@ -313,7 +328,7 @@ func TestTidyGuessBecomesARule(t *testing.T) {
 		t.Fatalf("a refused rule changed the guess: %+v", row)
 	}
 	song.saveRule(TidyRuleFromFixInput{Place: 4, Word: "pad"}, TidyRulesSaved)
-	for _, name := range []string{"Pad Wash", "Pad High"} {
+	for _, name := range []string{"Pad Wash", "Pad High", "Pad Low"} {
 		if row := song.row(name); row.Guess || row.KindID != "keys" || len(row.Fixed) != 0 || !strings.Contains(row.Reason, `the name says "pad"`) {
 			t.Errorf("%s = %+v", name, row)
 		}
@@ -324,6 +339,56 @@ func TestTidyGuessBecomesARule(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(song.host.PluginDataRoot, "tidy-rules.json"))
 	if err != nil || !strings.Contains(string(data), `"schema_version": 1`) || strings.Contains(string(data), "Serum") {
 		t.Fatalf("rules = %s, %v", data, err)
+	}
+}
+
+func TestTidyNameTypedOnAGuessIsTicked(t *testing.T) {
+	song, _ := newTidyGuessSong(t, tidyDemoTracks...)
+	song.guess(TidyGuessesKept, TidyGuessAnswer{3, "Keys", ""})
+	starts := func() bool {
+		for _, row := range song.record().Rows {
+			if row.Name == "Pad Wash" {
+				return row.startsTicked()
+			}
+		}
+		return false
+	}
+	if starts() {
+		t.Fatal("a guess starts ticked")
+	}
+	song.fix(TidyFixInput{Fix: TidyFixName, Place: 4, Name: "Owner Pad"}, TidyFixed)
+	if row := song.row("Pad Wash"); !starts() || !row.Guess || row.NewName != "Owner Pad" {
+		t.Fatalf("named = %+v", row)
+	}
+}
+
+func TestTidyGuessNameGoesWithTheGuess(t *testing.T) {
+	const gone = "The assistant's name “Vocal Chop” went with its guess."
+	song, _ := newTidyGuessSong(t, tidyDemoTracks...)
+	song.guess(TidyGuessesKept, TidyGuessAnswer{1, "Keys", "Vocal Chop"})
+	if got := song.fix(TidyFixInput{Fix: TidyFixKind, Place: 2, Kind: "bass"}, TidyFixed); !strings.Contains(got.Summary, gone) {
+		t.Fatalf("summary = %q", got.Summary)
+	}
+	song.fix(TidyFixInput{Fix: TidyFixPutBack, Place: 2}, TidyFixed)
+	got := song.saveRule(TidyRuleFromFixInput{Place: 2, Word: "Serum"}, TidyRulesSaved)
+	if !strings.Contains(got.Summary, gone) || strings.Contains(got.Summary, "does not have the word") || song.row("Audio 14").NewName != "Serum" {
+		t.Fatalf("summary = %q, row = %+v", got.Summary, song.row("Audio 14"))
+	}
+}
+
+func TestTidyLongGuessNameBlocksNoChange(t *testing.T) {
+	song, _ := newTidyGuessSong(t, tidyDemoTracks...)
+	long := strings.Repeat("é", maxTidyNameBytes/2)
+	song.guess(TidyGuessesKept, TidyGuessAnswer{1, "Keys", long})
+	stored := song.record()
+	stored.Fixes = &TidyFixes{Assistant: stored.fixes().Assistant, Tracks: []TidyTrackFix{{TrackGUID: stored.Rows[4].TrackGUID, Name: long}}}
+	conventions, _ := embeddedTidyConventions()
+	proposal, err := GenerateFixedTidySurvey(tidyGroupState(tidyDemoTracks...), conventions, "song-a", "", stored.fixes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if name := proposal.Rows[1].NewName; len(name) > maxTidyNameBytes || !strings.HasSuffix(name, " 2") {
+		t.Fatalf("name = %q", name)
 	}
 }
 

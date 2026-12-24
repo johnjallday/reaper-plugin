@@ -97,13 +97,22 @@ function rowKey(row) {
   return `marker:${row.label}`;
 }
 
-// A tick that was set on a track before is no tick on the assistant's guess for it.
+// A guess that the person gave a name or a place of their own is one they work with.
+function untouchedGuess(row) {
+  return (
+    row.guess && !row.fixed.includes("name") && !row.fixed.includes("place")
+  );
+}
+
+// A tick that was set on a track before is no tick on the assistant's guess for it,
+// and one on the guess is none on the name that they gave it since.
 function tickKey(row) {
-  return row.guess ? `guess:${row.place}` : row.key;
+  if (!row.guess) return row.key;
+  return `${untouchedGuess(row) ? "guess" : "own"}:${row.place}`;
 }
 
 function startsTicked(row) {
-  return !row.guess && (!row.group || row.ticked);
+  return !untouchedGuess(row) && (!row.group || row.ticked);
 }
 
 function normalizeKind(value) {
@@ -370,7 +379,7 @@ export function proposalMessage(proposal) {
   switch (proposal?.state) {
     case "open": {
       const guesses = proposal.rows.filter(
-        (row) => row.guess && row.number,
+        (row) => untouchedGuess(row) && row.number,
       ).length;
       const count = proposal.selectable - guesses;
       const groupRows = proposal.rows.filter((row) => row.group);

@@ -223,7 +223,7 @@ func (p tidyFixable) change(input TidyFixInput) (fixes TidyFixes, summary, probl
 			return fixes, "", "That kind is no longer among the session rules."
 		}
 		fix.Kind = kind.ID
-		return p.settleTrack(fixes.withTrack(fix), track.GUID), title + " is " + kind.Name + ".", ""
+		return p.settleTrack(fixes.withTrack(fix), track.GUID), title + " is " + kind.Name + "." + p.droppedName(track.GUID), ""
 	case TidyFixName:
 		fix.Name = strings.TrimSpace(input.Name)
 		if problem := p.nameProblem(fix, fixes); problem != "" {
@@ -332,6 +332,13 @@ func (s *Service) SaveTidyFixAsRule(host HostContext, input TidyRuleFromFixInput
 	if err != nil {
 		return OperationResult{}, errors.New("tidy proposal could not be made again")
 	}
+	if track, found := open.track(input.Place); found {
+		for _, row := range proposal.Rows {
+			if row.TrackGUID == track.GUID && row.Type == TidyRowTrack && row.NewName != "" && !check.wordPlacesNamed(track.Index, row.NewName, row.Kind, strings.TrimSpace(input.Word)) {
+				summary += fmt.Sprintf(" The new name “%s” does not have the word, so once it is applied a survey no longer finds this track by it.", row.NewName)
+			}
+		}
+	}
 	if saved := newTidyDataStore(host).saveChecked(open.rules, open.rules.Revision, wanted); saved.Outcome != TidyRulesSaved {
 		return OperationResult{Outcome: saved.Outcome, Summary: saved.Summary}, nil
 	}
@@ -396,12 +403,7 @@ func (p tidyFixable) rule(input TidyRuleFromFixInput) (wanted TidyRuleSet, summa
 		}
 		kind.Words = append(slices.Clone(kind.Words), word)
 	}
-	for _, row := range p.record.Rows {
-		if row.TrackGUID == track.GUID && row.Type == TidyRowTrack && row.NewName != "" && !p.wordPlacesNamed(track.Index, row.NewName, kind.ID, word) {
-			summary += fmt.Sprintf(" The new name “%s” does not have the word, so once it is applied a survey no longer finds this track by it.", row.NewName)
-		}
-	}
-	return wanted, summary, ""
+	return wanted, summary + p.droppedName(track.GUID), ""
 }
 
 // ticked are the IDs of the rows that a selection names. None is a selection too.
