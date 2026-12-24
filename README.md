@@ -194,27 +194,28 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.21.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.22.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
-plus an Ori version that advertises `resource_catalog_surface_v1`, the one host
-feature 0.19.0 added: the first Ori release where a resource catalog can have a
-pop-up. The required host features are
+plus an Ori version that advertises `project_stage_v1`, the one host feature
+0.22.0 added: the first Ori release after `v0.0.147-rc.1` where an operation can
+ask for the song's stage. The required host features are
 `independent_program_homes_v1`, `specialist_setup_journey_v1`,
 `setup_quests_v2`, `template_group_requirements_v1`, `blueprint_inputs_v1`,
-`home_profile_v1`, `resource_workspaces_v1`, `home_sheet_v1`, and
-`resource_catalog_surface_v1`, nine. Older hosts must refuse this
+`home_profile_v1`, `resource_workspaces_v1`, `home_sheet_v1`,
+`resource_catalog_surface_v1`, and `project_stage_v1`, ten. Older hosts must refuse this
 contract rather than ignore its ownership or placement rules. An Ori build
 without `independent_program_homes_v1` cannot safely resolve the separately
 owned Base, an Ori build without `blueprint_inputs_v1` would reject the typed
 `inputs` block, an Ori build without `home_profile_v1` does not know the
 `home_profile_facts` key, an Ori build without `resource_workspaces_v1`
 knows neither the `resource_catalog` key nor a resource team, an Ori build
-without `home_sheet_v1` does not know the `sheet_fill` key, and an Ori build
+without `home_sheet_v1` does not know the `sheet_fill` key, an Ori build
 without `resource_catalog_surface_v1` does not know the
-`resource_catalog_surface` key. Each
+`resource_catalog_surface` key, and an Ori build without `project_stage_v1` does
+not know an operation's `host_context` key. Each
 condition therefore fails before partial registration; such a host keeps the
-release it has (0.18.0 for a host with Base sheets, 0.13.0 for a host that reads project facts, 0.11.0 for one with
+release it has (0.21.0 for a host with a resource catalog's pop-up, 0.18.0 for a host with Base sheets, 0.13.0 for a host that reads project facts, 0.11.0 for one with
 REAPER Studio support, 0.10.1 before it).
 
 ### Filling a Base's sheet for Ori (`sheet.fill`)
@@ -450,10 +451,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.21.0` release artifact is 10,065,938 bytes with SHA-256
-`a350ff9a0e11657b85daf117a9e06a68efec5a482bc2324a53a47b62c39cf5e9`.
+The `v0.22.0` release artifact is 10,066,194 bytes with SHA-256
+`a4fb5c47b6428c878cecc03549f29c6f4bfba084dd05f57b03d2f9d560090548`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.21.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.22.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -462,10 +463,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.21.0
+make release-package VERSION=v0.22.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.21.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.22.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

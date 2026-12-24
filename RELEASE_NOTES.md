@@ -1,5 +1,28 @@
 # Release notes
 
+## 0.22.0 — The type of project is suggested from the song's stage
+
+- "What type of project is this?" now marks one type as **Suggested** when you have
+  given the song a stage in its Base, with a line that says why: "Mixing is suggested
+  because this song's stage in the Base is Mixing."
+- Your own type with the stage's name comes first, such as a type called Mastering for
+  a song at Mastering. Otherwise it is the standard Mixing type at Mixing and
+  Mastering, and the standard Production type at Idea, Writing, Recording and Editing,
+  under the names you gave them. A standard type that you removed is not suggested.
+- **You still choose.** One press keeps a type, the suggested one or another, and until
+  then nothing is chosen. Once a type is chosen, a later stage changes nothing and asks
+  nothing. With no stage the question is as it was.
+- Ori tells the plugin the stage and nothing else of the song's record: no name, note,
+  date or status, and no other song's stage. It is used for this suggestion only. It is
+  not kept, not part of a proposal, and not given to the assistant or its model.
+- **Needs an Ori with the host feature `project_stage_v1`.** An older Ori refuses this
+  version before it replaces anything and keeps the one it has.
+- No new operation or permission. The runner stays at version 4; the rules file, the
+  Surface protocol, saved proposals (schema 5), the REAPER Studio blueprint **v2** and
+  the Reaper Song blueprint **v12** are unchanged.
+- The macOS arm64 service reports `0.22.0`: 10,066,194 bytes, SHA-256
+  `a4fb5c47b6428c878cecc03549f29c6f4bfba084dd05f57b03d2f9d560090548`.
+
 ## 0.21.0 — The assistant guesses what no word places
 
 - **New: names from your session reach the assistant's model.** Until now "Tidy up
