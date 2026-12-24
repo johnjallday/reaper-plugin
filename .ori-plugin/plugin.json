@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "reaper-plugin",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "protocol": {
     "min": 1,
     "max": 1
@@ -230,10 +230,10 @@
           "arch": "arm64",
           "source": {
             "kind": "https",
-            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.19.0/reaper-plugin_v0.19.0_darwin_arm64"
+            "url": "https://github.com/johnjallday/reaper-plugin/releases/download/v0.20.0/reaper-plugin_v0.20.0_darwin_arm64"
           },
-          "sha256": "e842b5258554962d4a65650e14a9d0ad40f6d6011eca531f451ed0bfe33dbd2f",
-          "size": 9830786
+          "sha256": "16215e726dfb0019ad9721518de813cc54c9b3766314bc99380441b167ed02e6",
+          "size": 9982018
         }
       ],
       "operations": [
