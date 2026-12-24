@@ -7,6 +7,7 @@ import {
   canApply,
   canMove,
   fixedNote,
+  guessPlace,
   normalizeProposal,
   normalizeReport,
   normalizeTypes,
@@ -332,6 +333,80 @@ test("the ticks stay when a fix makes the proposal again", () => {
   assert.deepEqual(
     [...normalizeProposal({ ...next, proposal_id: "p-2" }, again).selected],
     [2, 3, 4],
+  );
+});
+
+const guess = (name, kindOrder, place, extra = {}) =>
+  track(name, kindOrder, {
+    place,
+    guess: true,
+    assistant: "a guess",
+    ...extra,
+  });
+
+test("a guess starts unticked and moves nothing until it is ticked", () => {
+  const rows = [
+    track("Vox", 5, { place: 1 }),
+    track("Kick", 1, { place: 2 }),
+    guess("Pad Wash", 4, 3),
+    guess("Shaker Loop", 1, 4),
+    track("Idea 3", 0, { place: 5, assistant: "could not place it" }),
+  ];
+  let proposal = open(rows, { unplaced_count: 1, assistant_note: "a note" });
+  assert.equal(proposal.assistantNote, "a note");
+  assert.equal(applyVariables(proposal).selected_rows, "1-2");
+  const after = () => trackPlaces(proposal).map((place) => place.after);
+  assert.deepEqual(after(), [2, 1, 3, 4, 5]);
+  assert.equal(
+    proposalMessage(proposal),
+    "2 changes ready for review. 2 guesses of the REAPER Assistant start unticked: tick the ones you agree with. 1 track is left alone because no word places it.",
+  );
+  // Where it would go, with the ticks as they are now.
+  const places = () => proposal.rows.map((row) => guessPlace(proposal, row));
+  assert.deepEqual(places(), [0, 0, 2, 2, 0]);
+  proposal = toggleSelection(proposal, 4, true);
+  assert.deepEqual(after(), [4, 1, 3, 2, 5]);
+  assert.deepEqual(places(), [0, 0, 3, 0, 0]);
+  // The tick stays when a change makes the proposal again.
+  assert.deepEqual([...open(rows, { x: 1 }).selected], [1, 2]);
+  const raw = { proposal_id: "p-1", state: "open", rows };
+  assert.deepEqual([...normalizeProposal(raw, proposal).selected], [1, 2, 4]);
+});
+
+test("a tick from before the guesses does not tick one", () => {
+  const raw = (row) => ({ proposal_id: "p-1", state: "open", rows: [row] });
+  // The person moved the track, ticked it, and put it back. Then a guess came.
+  let before = normalizeProposal(raw(track("Pad", 0, { place: 1 })));
+  before.ticks.set("track:1", true);
+  const guessed = normalizeProposal(raw(guess("Pad", 4, 1)), before);
+  assert.deepEqual([...guessed.selected], []);
+  assert.match(proposalMessage(guessed), /rules change nothing here\. 1 guess/);
+  // Another kind makes it the person's own change, which starts ticked.
+  const own = track("Pad", 1, { place: 1, fixed: ["kind"] });
+  assert.deepEqual([...normalizeProposal(raw(own), guessed).selected], [1]);
+});
+
+test("a guess with nothing to tick follows no group", () => {
+  const rows = [
+    group(1, { ticked: true }),
+    track("Vox", 5, { place: 1 }),
+    guess("Shaker", 1, 2, { selectable: false }),
+    track("Kick", 1, { place: 3, joins: true }),
+    track("Snare", 1, { place: 4, joins: true }),
+  ];
+  const places = trackPlaces(open(rows)).map((place) => place.after);
+  const without = rows.toSpliced(2, 1, track("Shaker", 0, { place: 2 }));
+  assert.deepEqual(
+    places,
+    trackPlaces(open(without)).map((place) => place.after),
+  );
+});
+
+test("the answer of the assistant makes the panel read the proposal again", () => {
+  const status = { state: "open", proposal_id: "p-1", guesses: "waiting" };
+  assert.notEqual(
+    proposalKey(status),
+    proposalKey({ ...status, guesses: "late" }),
   );
 });
 

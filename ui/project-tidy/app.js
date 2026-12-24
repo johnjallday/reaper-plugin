@@ -4,6 +4,7 @@ import {
   canApply,
   canMove,
   fixedNote,
+  guessPlace,
   normalizeProposal,
   normalizeTypes,
   openRows,
@@ -24,6 +25,7 @@ const nodes = {
   heading: document.querySelector("[data-heading]"),
   message: document.querySelector("[data-message]"),
   conventions: document.querySelector("[data-conventions]"),
+  assistant: document.querySelector("[data-assistant]"),
   proposal: document.querySelector("[data-proposal]"),
   items: document.querySelector("[data-items]"),
   count: document.querySelector("[data-count]"),
@@ -56,6 +58,7 @@ let surveyNext = false;
 let proposal = normalizeProposal();
 let placeNodes = [];
 let markNodes = [];
+let guessNodes = [];
 let shownStatus = "";
 let readFailed = false;
 let visible = true;
@@ -135,6 +138,8 @@ function nameNode(item) {
   if (item.removed) line.append(element("span", "row-new", "→ removed"));
   else if (item.newName)
     line.append(element("span", "row-new", `→ ${item.newName}`));
+  if (item.guess)
+    line.append(element("span", "row-guess", "Assistant's guess"));
   return line;
 }
 
@@ -301,7 +306,7 @@ function editorNode(item) {
   }
   if (item.track) {
     node.append(kindField(item));
-    if (item.fixed.includes("kind")) node.append(wordRule(item));
+    if (item.guess || item.fixed.includes("kind")) node.append(wordRule(item));
     node.append(nameField(item));
     // Without a proposal the list has only some of the tracks.
     if (proposal.open) node.append(moveField(item));
@@ -323,6 +328,26 @@ function toggleEditor(item) {
   said = null;
   render(`change-${item.key}`);
   document.getElementById("row-editor")?.scrollIntoView({ block: "nearest" });
+}
+
+// The way from a guess to a rule: the editor, at the word that is to place the track.
+function guessLine(item) {
+  if (!item.guess || editing === item.key) return null;
+  const line = element("p", "row-fixed is-guess");
+  const open = button(
+    "rules-link",
+    "Save as a rule…",
+    `rule-${item.key}`,
+    () => {
+      if (changing) return;
+      toggleEditor(item);
+      document.querySelector('#row-editor [data-key="word"]')?.focus();
+    },
+  );
+  const name = item.name || `track ${item.place}`;
+  open.setAttribute("aria-label", `Save ${item.kind} for ${name} as a rule`);
+  line.append(open);
+  return line;
 }
 
 function fixedLine(item) {
@@ -371,8 +396,8 @@ function entryNode(item) {
   change.setAttribute("aria-expanded", String(open));
   if (open) change.setAttribute("aria-controls", "row-editor");
   entry.append(change);
-  const line = fixedLine(item);
-  if (line) entry.append(line);
+  for (const line of [fixedLine(item), guessLine(item)])
+    if (line) entry.append(line);
   if (open) entry.append(editorNode(item));
   return entry;
 }
@@ -380,6 +405,7 @@ function entryNode(item) {
 function rowNode(item) {
   const row = element(item.selectable ? "label" : "div", "proposal-item");
   row.classList.toggle("is-group", item.group);
+  row.classList.toggle("is-guess", item.guess);
   const mark = document.createElement(item.selectable ? "input" : "span");
   if (item.selectable) {
     mark.type = "checkbox";
@@ -401,6 +427,11 @@ function rowNode(item) {
     colorNode(item),
     element("small", "proposal-reason", item.reason),
   );
+  if (item.assistant)
+    row.append(element("small", "proposal-reason", item.assistant));
+  const guessed = item.guess && element("small", "proposal-reason");
+  if (guessed) row.append(guessed);
+  guessNodes.push(guessed);
   return row;
 }
 
@@ -434,8 +465,11 @@ function render(focusKey = document.activeElement?.dataset?.key) {
   nodes.emptyMessage.textContent = proposalMessage(proposal);
   nodes.conventions.hidden = !proposal.conventionsNote;
   nodes.conventions.textContent = proposal.conventionsNote;
+  nodes.assistant.hidden = !proposal.assistantNote;
+  nodes.assistant.textContent = proposal.assistantNote;
   placeNodes = [];
   markNodes = [];
+  guessNodes = [];
   nodes.items.replaceChildren(...(open ? proposal.rows.map(entryNode) : []));
   // With nothing to change, the tracks that are left alone still say why.
   const stays = proposal.state === "already_tidy" ? proposal.rows : [];
@@ -460,6 +494,14 @@ function renderSelection() {
   trackPlaces(proposal).forEach((place, index) => {
     const { number } = proposal.rows[index];
     if (number) markNodes[index].disabled = !open.has(number);
+    if (guessNodes[index]) {
+      const wanted = guessPlace(proposal, proposal.rows[index]);
+      guessNodes[index].hidden = !wanted;
+      guessNodes[index].textContent =
+        wanted === place.before
+          ? "If you tick it, it stays at its place."
+          : `If you tick it, it goes to place ${wanted}.`;
+    }
     if (!place) return;
     const moves = place.after > 0 && place.before !== place.after;
     const before = place.before || "new";

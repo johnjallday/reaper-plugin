@@ -354,6 +354,16 @@ button:disabled {
 .row-new {
   color: var(--amber-hot);
 }
+.row-guess {
+  border: 1px dashed var(--cyan);
+  border-radius: 3px;
+  color: var(--cyan);
+  padding: 0 6px;
+  font:
+    11px/1.6 ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
 .row-label,
 .row-blank,
 .row-arrow {
