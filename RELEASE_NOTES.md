@@ -1,5 +1,32 @@
 # Release notes
 
+## 0.21.0 — The assistant guesses what no word places
+
+- **New: names from your session reach the assistant's model.** Until now "Tidy up
+  project" answered the REAPER Assistant with counts only. From this version the
+  survey shows it the tracks that no word of your rules places: the name, the
+  instrument and up to four audio file names of each, with the names of your kinds.
+  It sees no folder path, color, marker or other track. One survey shows at most 60
+  tracks. The proposal says each time what was shown, and so does every row that was.
+- The assistant answers once with a kind for each track, and a name for one that has
+  none of its own. Tidy checks every answer and leaves out the ones that do not
+  pass. The rest are rows marked **Assistant's guess**.
+- **A guess starts unticked, and unticked it changes nothing**: not its track, not
+  another one, and no group. Tick it, and it is applied like any row, in the same
+  single undo. A track that you named keeps its name.
+- **Change** makes a guess your own change. **Save as a rule** keeps its kind for a
+  word that you see first; the track is then placed by the word, and the next song
+  needs no guess for it.
+- Without an answer the proposal is whole, and says that none came. An Apply that you
+  pressed before the guesses arrived carries out the rows as they were then.
+- A proposal that 0.20.0 left open can still be reviewed, changed and applied.
+- One new operation of the assistant's, `tidy.guess`, holds the answer. It can tick,
+  change and apply nothing. No new host feature or permission. The runner stays at
+  version 4; the rules file, the Surface protocol, the REAPER Studio blueprint **v2**
+  and the Reaper Song blueprint **v12** are unchanged. Saved proposals are schema 5.
+- The macOS arm64 service reports `0.21.0`: 10,065,906 bytes, SHA-256
+  `03307279895f141a6ca24e6e625c9cfa46f35096ca3a1bafc16caca5f8e2f92f`.
+
 ## 0.20.0 — Change the proposal, and keep the change as a rule
 
 - In "Tidy up project" every track's row has **Change**: give the track another
