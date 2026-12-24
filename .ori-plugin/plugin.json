@@ -1877,6 +1877,24 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "suggested_type": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -1892,7 +1910,10 @@
           "max_output_bytes": 65536,
           "timeout_class": "fast",
           "policy": "read_only",
-          "scopes": []
+          "scopes": [],
+          "host_context": [
+            "project_stage"
+          ]
         },
         {
           "id": "tidy.proposal.read",
@@ -6455,7 +6476,8 @@
     "home_profile_v1",
     "resource_workspaces_v1",
     "home_sheet_v1",
-    "resource_catalog_surface_v1"
+    "resource_catalog_surface_v1",
+    "project_stage_v1"
   ],
   "home_profile_facts": {
     "service_id": "reaper-service",

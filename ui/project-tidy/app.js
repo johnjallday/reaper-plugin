@@ -50,6 +50,7 @@ const nodes = {
   typeChange: document.querySelector("[data-type-change]"),
   typeQuestion: document.querySelector("[data-type-question]"),
   typeTitle: document.querySelector("[data-type-title]"),
+  typeReason: document.querySelector("[data-type-reason]"),
   typeChoices: document.querySelector("[data-type-choices]"),
 };
 let types = normalizeTypes();
@@ -629,15 +630,32 @@ function renderTypes(next) {
 }
 
 function renderTypeChoices() {
+  // The stage can change in the Base while the question is open, so the button
+  // that has the focus keeps it.
+  const focused = nodes.typeChoices.contains(document.activeElement)
+    ? document.activeElement.dataset.type
+    : "";
+  nodes.typeReason.textContent = types.suggested?.reason || "";
+  nodes.typeReason.hidden = !types.suggested;
   nodes.typeChoices.replaceChildren(
     ...types.all.map(({ id, name }) => {
       const button = element("button", "rules-button", name);
       button.type = "button";
+      button.dataset.type = id;
       button.setAttribute("aria-pressed", String(types.chosen?.id === id));
+      if (types.suggested?.id === id) {
+        button.append(" ", element("span", "type-suggested", "Suggested"));
+        button.setAttribute("aria-describedby", nodes.typeReason.id);
+      }
       button.addEventListener("click", () => void chooseType(id));
       return button;
     }),
   );
+  if (!focused) return;
+  const again = [...nodes.typeChoices.children].find(
+    (button) => button.dataset.type === focused,
+  );
+  (again || nodes.typeTitle).focus();
 }
 
 function askType(thenSurvey) {

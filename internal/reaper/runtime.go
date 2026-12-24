@@ -15,6 +15,10 @@ type HostContext struct {
 	ProjectEntry   string   `json:"project_entry,omitempty"`
 	PluginDataRoot string   `json:"plugin_data_root,omitempty"`
 	Scopes         []string `json:"scopes,omitempty"`
+	// ProjectStage is the stage the owner gave this song in the Base. Ori tells it
+	// only to an operation that asks for it in the manifest (host_context), which
+	// is tidy.status. It is used for the type that Tidy suggests and kept nowhere.
+	ProjectStage string `json:"project_stage,omitempty"`
 }
 
 type RuntimeRepairReview struct {

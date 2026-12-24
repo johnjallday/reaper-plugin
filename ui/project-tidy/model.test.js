@@ -271,7 +271,30 @@ test("another list of types does not read the proposal again", () => {
   );
   assert.deepEqual(
     normalizeTypes({ needs_type: true, types: [mixing, { id: "x" }] }),
-    { needed: true, chosen: null, all: [mixing] },
+    { needed: true, chosen: null, all: [mixing], suggested: null },
+  );
+});
+
+test("a suggested type is one of the types, with the plugin's own reason", () => {
+  const types = [
+    { id: "production", name: "Production" },
+    { id: "mixing", name: "Final mix" },
+  ];
+  const suggested = (suggested_type) =>
+    normalizeTypes({ needs_type: true, types, suggested_type }).suggested;
+  const reason =
+    "Final mix is suggested because this song's stage in the Base is Mixing.";
+  assert.deepEqual(suggested({ id: "mixing", reason }), {
+    id: "mixing",
+    reason,
+  });
+  assert.equal(suggested({ id: "gone", reason }), null);
+  assert.equal(suggested({ id: "mixing" }), null);
+  assert.equal(suggested(undefined), null);
+  // It changes no row, so the panel does not read the proposal again for it.
+  assert.equal(
+    proposalKey({ state: "open", suggested_type: { id: "mixing", reason } }),
+    proposalKey({ state: "open" }),
   );
 });
 

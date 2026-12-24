@@ -111,6 +111,17 @@ of track names, and the groups that arrive ticked. A preview shows what a sessio
 would look like, and nothing changes until Save rules. Tidy asks once for the
 type of each project file; a moved or copied file is asked about again.
 
+**The question comes with a suggestion** (new in 0.22.0). When you have given the
+song a stage in its Base, one type is marked **Suggested**, and a line says why. It
+is your type with the stage's own name, if you have one (a type called Mastering for
+a song at Mastering). Otherwise it is the standard Mixing type at Mixing and
+Mastering, and the standard Production type at Idea, Writing, Recording and Editing,
+under the names you gave them. A standard type that you removed is not suggested.
+Nothing is chosen until you press a type, and once one is chosen the stage changes
+nothing. For this Ori tells the plugin the song's stage and nothing else of its
+record in the Base. The plugin does not keep the stage, and the assistant does not
+get it.
+
 The same page opens from **REAPER Studio** in a Music Production Base, under
 **Session rules** beside Refresh, with no song open and REAPER closed. It edits
 the same rules. There it asks for no type of project, and its preview always

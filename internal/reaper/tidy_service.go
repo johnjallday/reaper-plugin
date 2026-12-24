@@ -53,6 +53,9 @@ type TidySurfaceStatus struct {
 	NeedsType   bool           `json:"needs_type"`
 	ProjectType *TidyTypeName  `json:"project_type,omitempty"`
 	Types       []TidyTypeName `json:"types"`
+	// SuggestedType is the one of Types that goes with the song's stage in the
+	// Base, while no type is chosen.
+	SuggestedType *TidyTypeSuggestion `json:"suggested_type,omitempty"`
 }
 
 type TidyProposalView struct {
@@ -206,7 +209,10 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	if err != nil {
 		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
 	}
-	status := TidySurfaceStatus{State: "none", NeedsType: rules.needsType, ProjectType: rules.projectType(), Types: []TidyTypeName{}, Guesses: TidyGuessesNone}
+	status := TidySurfaceStatus{
+		State: "none", NeedsType: rules.needsType, ProjectType: rules.projectType(), Types: []TidyTypeName{},
+		SuggestedType: rules.suggestedType(host.ProjectStage), Guesses: TidyGuessesNone,
+	}
 	if !rules.Unreadable {
 		for _, rule := range rules.Rules.Types {
 			status.Types = append(status.Types, TidyTypeName{ID: rule.ID, Name: rule.Name})

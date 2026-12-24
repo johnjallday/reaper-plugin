@@ -122,12 +122,13 @@ func TestNothingReferencesProjectRecents(t *testing.T) {
 	}
 
 	// No new top-level key, host feature or protocol came with it. (The
-	// Studio's pop-up brought resource_catalog_surface and its feature in 0.19.0.)
+	// Studio's pop-up brought resource_catalog_surface and its feature in 0.19.0,
+	// and the stage that tidy.status asks for brought project_stage_v1 in 0.22.0.)
 	keys := sortedKeys(manifest)
 	if !slices.Equal(keys, []string{"blueprints", "capabilities", "home_profile_facts", "name", "protocol", "requires_host_features", "resource_catalog", "resource_catalog_surface", "schema_version", "services", "setup_quests", "sheet_fill", "version"}) {
 		t.Errorf("manifest keys = %v", keys)
 	}
-	if features, _ := manifest["requires_host_features"].([]any); len(features) != 9 {
+	if features, _ := manifest["requires_host_features"].([]any); len(features) != 10 {
 		t.Errorf("host features = %v", features)
 	}
 	if manifest["schema_version"] != float64(1) || !reflect.DeepEqual(manifest["protocol"], map[string]any{"min": float64(1), "max": float64(1)}) {
