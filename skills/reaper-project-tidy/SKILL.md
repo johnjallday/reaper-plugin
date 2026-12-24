@@ -66,15 +66,22 @@ type is chosen yet, the survey uses the rules for every session, with the
 standard order and names. When the user wants another color, word, order, name
 style or group, point to that page.
 
+In the panel the user can also change a row of the open proposal with **Change**
+(its kind, new name or place, or the color of its kind) and save a kind or a color
+as a rule. No agent operation does either. When a track is in the wrong place or
+none, point to **Change** on its row.
+
 For Apply, call the trusted `tidy.apply_selection` operation through
 `plugin_reaper_plugin_reaper_live_control_tidy_apply_selection`, passing only
-the host-validated `proposal_id`, `selected_rows` and `selected_count`, copied
-exactly. `selected_rows` lists the ticked rows as ranges, such as `1-40,42`; the
+the host-validated `proposal_id`, `proposal_revision`, `selected_rows` and
+`selected_count`, copied exactly. `selected_rows` lists the ticked rows as ranges, such as `1-40,42`; the
 count must match it or the call is refused. The operation owns fresh
 inspection, selected-only filtering, canonical application, and artifact-report
 persistence. The outcome `outdated` means that the session rules or the type of
 the project changed after the proposal and nothing was applied: say so, ask for a
-fresh survey, and stop. After any other outcome, call `workspace_save_note` once with the bounded human report;
+fresh survey, and stop. The outcome `changed` means that the user changed the
+proposal after they pressed Apply and nothing was applied: say so, ask them to
+review it and press Apply again, and stop. After any other outcome, call `workspace_save_note` once with the bounded human report;
 never rerun the REAPER operation because note creation failed.
 
 The direct shell procedure below remains the portable path when this skill is
@@ -163,7 +170,8 @@ longer follows it.
 Place each track in one kind of the rules, by the first of these that
 names one: its own name, its audio file names, its instrument. A group is placed
 by its own name, or else by the kind all its tracks share. Say which it was. A
-longer word beats a shorter one inside it ("lead vox" beats "vox"). A
+longer word beats a shorter one inside it ("lead vox" beats "vox"), also when the
+shorter one is of buses and effects. A
 track that nothing places is listed and left alone: never guess a kind, a color,
 a name or a place for it.
 

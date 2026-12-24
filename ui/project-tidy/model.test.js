@@ -5,6 +5,8 @@ import { trackLevels, trackOrder } from "./order.js";
 import {
   applyVariables,
   canApply,
+  canMove,
+  fixedNote,
   normalizeProposal,
   normalizeReport,
   normalizeTypes,
@@ -28,7 +30,13 @@ const track = (name, kindOrder, extra = {}) => ({
 });
 
 const open = (rows, extra = {}) =>
-  normalizeProposal({ proposal_id: "p-1", state: "open", rows, ...extra });
+  normalizeProposal({
+    proposal_id: "p-1",
+    state: "open",
+    fixable: true,
+    rows,
+    ...extra,
+  });
 
 test("the panel orders tracks as the plugin does", async () => {
   const cases = JSON.parse(
@@ -41,8 +49,8 @@ test("the panel orders tracks as the plugin does", async () => {
     ),
   );
   assert.ok(cases.length > 0);
-  for (const { name, rows, groups, order } of cases)
-    assert.deepEqual(trackOrder(rows, groups), order, name);
+  for (const { name, rows, groups, moves, order } of cases)
+    assert.deepEqual(trackOrder(rows, groups, moves), order, name);
 });
 
 test("tracks inside groups are indented", () => {
@@ -119,6 +127,7 @@ test("a group starts unticked, and its tracks can stay out of it", () => {
   proposal = toggleSelection(proposal, 1, true);
   assert.deepEqual(applyVariables(proposal), {
     proposal_id: "p-1",
+    proposal_revision: 0,
     selected_rows: "1-5",
     selected_count: 5,
   });
@@ -157,6 +166,7 @@ test("the selection is sent as ranges with a count", () => {
   );
   assert.deepEqual(applyVariables(proposal), {
     proposal_id: "p-1",
+    proposal_revision: 0,
     selected_rows: "1-6",
     selected_count: 6,
   });
@@ -166,6 +176,7 @@ test("the selection is sent as ranges with a count", () => {
   proposal = toggleSelection(proposal, 5, true);
   assert.deepEqual(applyVariables(proposal), {
     proposal_id: "p-1",
+    proposal_revision: 0,
     selected_rows: "1-2,4-6",
     selected_count: 5,
   });
@@ -278,4 +289,129 @@ test("only an open proposal can be applied", () => {
       /survey|dismissed|superseded|nothing/i,
     );
   }
+});
+
+// Three tracks as the plugin sends them, with their places.
+const session = (extra = {}) => ({
+  proposal_id: "p-1",
+  state: "open",
+  revision: 1,
+  fixable: true,
+  kinds: [
+    { id: "drums", name: "Drums", color: { red: 1, green: 2, blue: 3 } },
+    { id: "odd", name: "No color" },
+  ],
+  rows: [
+    track("Kick", 1, { place: 1, kind_id: "drums" }),
+    track("Snare", 1, { place: 2, kind_id: "drums" }),
+    track("Mystery", 0, { place: 3 }),
+  ],
+  ...extra,
+});
+
+test("the ticks stay when a fix makes the proposal again", () => {
+  let proposal = normalizeProposal(session());
+  proposal = toggleSelection(proposal, 1, false);
+  // Mystery is placed now, and a new group row comes first: every number moved.
+  const next = session({
+    revision: 2,
+    rows: [group(1, { kind_id: "drums" }), ...session().rows],
+  });
+  next.rows[3] = track("Mystery", 1, { place: 3, kind_id: "drums" });
+  let again = normalizeProposal(next, proposal);
+  assert.deepEqual([...again.selected], [3, 4]);
+  assert.deepEqual(applyVariables(again), {
+    proposal_id: "p-1",
+    proposal_revision: 2,
+    selected_rows: "3-4",
+    selected_count: 2,
+  });
+  again = toggleSelection(again, 1, true);
+  assert.deepEqual([...normalizeProposal(next, again).selected], [1, 3, 4]);
+  // Another proposal starts from its own ticks.
+  assert.deepEqual(
+    [...normalizeProposal({ ...next, proposal_id: "p-2" }, again).selected],
+    [2, 3, 4],
+  );
+});
+
+test("a move shows in the places, and stops where it changes nothing", () => {
+  let proposal = normalizeProposal(session({ moves: [{ place: 2, by: -1 }] }));
+  const [kick, snare, mystery] = proposal.rows;
+  assert.deepEqual(
+    trackPlaces(proposal).map((place) => place.after),
+    [2, 1, 3],
+  );
+  assert.equal(canMove(proposal, snare, -1), false);
+  assert.equal(canMove(proposal, snare, 1), true);
+  // A track that no word places can be moved too, and one that is left out not.
+  assert.equal(canMove(proposal, mystery, -1), true);
+  assert.equal(canMove(proposal, mystery, 1), false);
+  proposal = toggleSelection(proposal, 1, false);
+  assert.equal(canMove(proposal, kick, -1), false);
+  assert.equal(
+    canMove(normalizeProposal(session({ fixable: false })), snare, -1),
+    false,
+  );
+});
+
+test("a fixed row says what the person changed", () => {
+  const note = (...fixed) =>
+    fixedNote(open([track("Kick", 1, { kind: "Drums", fixed })]).rows[0]);
+  assert.equal(note(), "");
+  assert.equal(note("kind"), "You changed its kind.");
+  assert.equal(
+    note("place", "kind", "name"),
+    "You changed its kind, name and place.",
+  );
+  assert.equal(note("color"), "You changed the color of Drums.");
+  assert.equal(
+    note("kind", "color"),
+    "You changed its kind, and the color of Drums.",
+  );
+  assert.equal(note("surprise"), "");
+});
+
+test("a proposal without its tracks says how to change a row", () => {
+  const message = (extra) => proposalMessage(normalizeProposal(session(extra)));
+  assert.match(message({ fixable: false }), /run a fresh survey first/);
+  assert.match(
+    message({ state: "already_tidy", fixable: false }),
+    /run a fresh survey first/,
+  );
+  assert.doesNotMatch(message(), /fresh survey/);
+  assert.equal(
+    message({ state: "already_tidy", unplaced_count: 2 }),
+    "The latest survey found nothing to change. 2 tracks are left alone because no word places them.",
+  );
+  assert.deepEqual(
+    normalizeProposal(session()).kinds.map((kind) => kind.id),
+    ["drums"],
+  );
+});
+
+test("a tick set while the pages arrive counts", async () => {
+  let proposal = normalizeProposal(session());
+  const again = await readProposal(
+    async () => {
+      proposal = toggleSelection(proposal, 2, false);
+      return session({ revision: 2 });
+    },
+    () => proposal,
+  );
+  assert.deepEqual([...again.selected], [1]);
+});
+
+test("pages of two different proposals are never put together", async () => {
+  const { rows } = session();
+  await assert.rejects(
+    readProposal(async ({ offset = 0 }) =>
+      session({
+        revision: offset ? 2 : 1,
+        total_rows: 3,
+        rows: rows.slice(offset, offset + 2),
+      }),
+    ),
+    /changed while it was read/,
+  );
 });

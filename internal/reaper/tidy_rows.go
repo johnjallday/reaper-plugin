@@ -20,6 +20,15 @@ const (
 // than one proposal lists.
 var ErrTidyProjectTooLarge = errors.New("REAPER project has too many tracks for one tidy proposal")
 
+// What the owner changed on a row. A color is the kind's, so it is on every row of
+// that kind.
+const (
+	TidyFixedKind  = "kind"
+	TidyFixedName  = "name"
+	TidyFixedPlace = "place"
+	TidyFixedColor = "color"
+)
+
 // TidyProposalRow is one line of a proposal: the groups on offer, then every
 // track once, then each marker or region that changes. ItemID ties the row to
 // its plan item and is empty when there is nothing to tick. Places count from 1,
@@ -49,13 +58,43 @@ type TidyProposalRow struct {
 	// Stays marks a track that is left out of its kind's group; Reason says why.
 	Stays  bool   `json:"stays,omitempty"`
 	Reason string `json:"reason"`
+	// Fixed names what the owner changed. On a track with a fixed kind, RuleWord is
+	// the word that would place it so in every session, if there is one, and
+	// RuleFrom the kind that would lose the word.
+	Fixed    []string `json:"fixed,omitempty"`
+	RuleWord string   `json:"rule_word,omitempty"`
+	RuleFrom string   `json:"rule_from,omitempty"`
+}
+
+func (r TidyProposalRow) validFixed() bool {
+	seen := make(map[string]bool)
+	for _, what := range r.Fixed {
+		switch what {
+		case TidyFixedColor:
+			if r.Kind == "" {
+				return false
+			}
+		case TidyFixedKind, TidyFixedName, TidyFixedPlace:
+			if r.Type != TidyRowTrack {
+				return false
+			}
+		default:
+			return false
+		}
+		if seen[what] {
+			return false
+		}
+		seen[what] = true
+	}
+	return (r.RuleWord == "" || seen[TidyFixedKind] && !invalidTidyRuleText(r.RuleWord)) &&
+		(r.RuleFrom == "" || r.RuleWord != "" && validTidyID(r.RuleFrom))
 }
 
 func (r TidyProposalRow) validate() error {
 	valid := !invalidOptionalText(r.Name, maxTidyNameBytes) && !invalidOptionalText(r.NewName, maxTidyNameBytes) &&
 		!invalidOptionalText(r.Label, maxTidyNameBytes) && !invalidRequiredText(r.Reason, maxTidyReasonBytes) &&
 		validOptionalTidyRGB(r.Color) && validOptionalTidyRGB(r.NewColor) && (r.ItemID == "" || validTidyID(r.ItemID)) &&
-		(!r.Ticked || r.Type == TidyRowGroup)
+		(!r.Ticked || r.Type == TidyRowGroup) && r.validFixed()
 	switch r.Type {
 	case TidyRowTrack:
 		valid = valid && validTidyTrackGUID(r.TrackGUID) && !r.Removed && r.Place > 0 && r.NewPlace > 0 &&
@@ -138,12 +177,17 @@ type tidyPlacement struct {
 	reason    string
 }
 
-const tidyUnplacedReason = "No word places this track, so it is left alone."
+const (
+	tidyUnplacedReason = "No word places this track, so it is left alone."
+	// A track without a kind can still have a name or a place of the owner's.
+	tidyKindlessReason = "No word places this track, so it has no kind."
+)
 
 // placeTidyTracks places each track by its own name, then its audio files, then
 // its instrument. A group is placed by its own name, or else by the kind that
-// every track in it shares.
-func placeTidyTracks(tracks []TidyInspectedTrack, roles []TidyTrackRoleConvention) []tidyPlacement {
+// every track in it shares. The kind that the owner chose for a track, by its GUID,
+// comes before all of them.
+func placeTidyTracks(tracks []TidyInspectedTrack, roles []TidyTrackRoleConvention, chosen map[string]string) []tidyPlacement {
 	placements := make([]tidyPlacement, len(tracks))
 	depths := make([]int, len(tracks))
 	for index, track := range tracks {
@@ -160,7 +204,10 @@ func placeTidyTracks(tracks []TidyInspectedTrack, roles []TidyTrackRoleConventio
 		}
 		track := tracks[node.index]
 		found := tidyPlacement{reason: tidyUnplacedReason}
-		if role, ok := tidyRoleNamed(track.Name, roles); ok {
+		own := slices.IndexFunc(roles, func(role TidyTrackRoleConvention) bool { return role.Name == chosen[track.GUID] })
+		if own >= 0 {
+			found = tidyPlacement{own + 1, "you chose this kind"}
+		} else if role, ok := tidyRoleNamed(track.Name, roles); ok {
 			found = tidyPlacement{role + 1, "it has the name of the kind"}
 		} else if role, word, ok := matchTidyRole(track.Name, roles); ok {
 			found = tidyPlacement{role + 1, fmt.Sprintf("the name says %q", word)}
@@ -216,9 +263,10 @@ func tidyRoleNamed(name string, roles []TidyTrackRoleConvention) (int, bool) {
 }
 
 // matchTidyRole returns the one role whose words appear in value, and the word.
-// A bus or effect word gives way to a single other role ("DRUM BUS" is drums),
-// and a word gives way to a longer one that holds it ("lead vox" beats "vox").
-// Any other tie is no answer.
+// A word gives way to a longer one that holds it ("lead vox" beats "vox"). After
+// that a bus or effect word gives way to a single other role ("DRUM BUS" is drums),
+// so that "snare verb" can still be made a word of the buses. Any other tie is no
+// answer.
 func matchTidyRole(value string, roles []TidyTrackRoleConvention) (int, string, bool) {
 	words := normalizeTidyWords(value)
 	text := " " + words + " | " + splitTidyDigits(words) + " "
@@ -231,10 +279,15 @@ func matchTidyRole(value string, roles []TidyTrackRoleConvention) (int, string, 
 			}
 		}
 		return longest
+	}, func(word, other string) bool {
+		words := normalizeTidyWords(word)
+		return strings.Contains(" "+words+" | "+splitTidyDigits(words)+" ", " "+normalizeTidyWords(other)+" ")
 	})
 }
 
-func pickTidyRole(roles []TidyTrackRoleConvention, find func(TidyTrackRoleConvention) string) (int, string, bool) {
+// pickTidyRole asks find for the word of each role, and holds whether a word has
+// another one inside it.
+func pickTidyRole(roles []TidyTrackRoleConvention, find func(TidyTrackRoleConvention) string, holds func(word, other string) bool) (int, string, bool) {
 	var matches []int
 	words := make(map[int]string)
 	for index, role := range roles {
@@ -243,20 +296,17 @@ func pickTidyRole(roles []TidyTrackRoleConvention, find func(TidyTrackRoleConven
 			words[index] = word
 		}
 	}
-	if len(matches) == 2 {
-		if roles[matches[0]].Name == tidyKindBuses {
-			matches = matches[1:]
-		} else if roles[matches[1]].Name == tidyKindBuses {
-			matches = matches[:1]
+	for _, match := range matches {
+		if !slices.ContainsFunc(matches, func(other int) bool { return other != match && !holds(words[match], words[other]) }) {
+			return match, words[match], true
 		}
 	}
-	for _, match := range matches {
-		word := " " + normalizeTidyWords(words[match]) + " "
-		holdsAll := !slices.ContainsFunc(matches, func(other int) bool {
-			return other != match && !strings.Contains(word, " "+normalizeTidyWords(words[other])+" ")
-		})
-		if holdsAll {
-			return match, words[match], true
+	if len(matches) == 2 {
+		for position, match := range matches {
+			if roles[match].Name == tidyKindBuses {
+				other := matches[1-position]
+				return other, words[other], true
+			}
 		}
 	}
 	return 0, "", false
@@ -290,12 +340,16 @@ func matchTidyInstrument(instrument string, roles []TidyTrackRoleConvention) (in
 		if !tidyKindCanGroup(role.Name) {
 			return ""
 		}
+		longest := ""
 		for _, keyword := range role.Keywords {
-			if candidate := normalizeTidyWords(keyword); len(candidate) >= 4 && strings.Contains(text, candidate) {
-				return keyword
+			candidate := normalizeTidyWords(keyword)
+			if len(candidate) >= 4 && len(candidate) > len(normalizeTidyWords(longest)) && strings.Contains(text, candidate) {
+				longest = keyword
 			}
 		}
-		return ""
+		return longest
+	}, func(word, other string) bool {
+		return strings.Contains(normalizeTidyWords(word), normalizeTidyWords(other))
 	})
 }
 
@@ -384,10 +438,14 @@ func tidyNameFromFile(file string) string {
 // tidyTrackRows lists the groups on offer and then every track, with what the
 // standard changes on it, and the plan items that would carry it out. leftAlone
 // counts the tracks that stay out of a group because of the sound.
-func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, withGroups bool) (rows []TidyProposalRow, items []TidyPlanItem, leftAlone int) {
+func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, fixes TidyFixes, withGroups bool) (rows []TidyProposalRow, items []TidyPlanItem, leftAlone int) {
 	tracks := state.Tracks
-	placements := placeTidyTracks(tracks, conventions.Roles)
+	placements := placeTidyTracks(tracks, conventions.Roles, fixes.kinds())
+	names, shifted := fixes.names(), fixes.shifted()
 	used := make(map[string]bool, len(tracks))
+	for _, name := range names {
+		used[strings.ToLower(name)] = true
+	}
 	orderRows := make([]tidyOrderRow, len(tracks))
 	for index, track := range tracks {
 		used[strings.ToLower(track.Name)] = true
@@ -396,6 +454,8 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, withGr
 	order, _ := tidyOrder(orderRows, nil)
 	reader := newTidyGroupReader(state)
 	moved := tidyArrangement{before: reader.parents, after: reader.parents, order: order}.moved()
+	// A track that only makes room for one that the owner moved has nothing to tick.
+	order, _ = tidyOrder(orderRows, nil, fixes.steps(tracks)...)
 	places := make([]int, len(tracks))
 	for place, index := range order {
 		places[index] = place
@@ -427,6 +487,7 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, withGr
 			joins[index] = true
 			item.Payload.Tracks = append(item.Payload.Tracks, tracks[index].GUID)
 		}
+		row.Fixed = fixes.marks(row)
 		rows, items = append(rows, row), append(items, item)
 	}
 
@@ -436,29 +497,39 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, withGr
 			Place: index + 1, NewPlace: places[index] + 1, Joins: joins[index], Stays: notes[index] != "" && !joins[index],
 			Reason: clipTidyReason(strings.TrimSpace(placements[index].reason + " " + notes[index])),
 		}
+		payload := TidyPlanPayload{Move: moved[index] || row.Joins || shifted[track.GUID]}
+		ownName := names[track.GUID]
+		if ownName != "" && ownName != track.Name {
+			row.NewName, payload.NewName = ownName, &ownName
+		}
 		if kind := placements[index].kindOrder; kind > 0 {
 			role := conventions.Roles[kind-1]
 			row.Kind, row.KindOrder = role.Name, kind
-			payload := TidyPlanPayload{Move: moved[index] || row.Joins}
 			if track.Color == nil || *track.Color != role.Color {
 				color := role.Color
 				row.NewColor, payload.Color = &color, &color
 			}
-			if isDefaultTidyName(track.Name) {
+			if ownName != "" {
+				// It is taken as typed, also when it is the name the track has.
+			} else if isDefaultTidyName(track.Name) {
 				if name := uniqueTidyName(styleTidyName(proposeTidyName(track), conventions.NameStyle), used); name != "" && name != track.Name {
 					row.NewName, payload.NewName = name, &name
 				}
 			} else if name := styleTidyName(track.Name, conventions.NameStyle); name != track.Name {
 				row.NewName, payload.NewName = name, &name
 			}
-			row.GroupOnly = row.Joins && !moved[index] && payload.Color == nil && payload.NewName == nil
-			if payload.Move || payload.Color != nil || payload.NewName != nil {
-				row.ItemID = "track-" + strings.ToLower(strings.ReplaceAll(strings.Trim(track.GUID, "{}"), "-", ""))
-				items = append(items, TidyPlanItem{
-					ID: row.ItemID, Verb: TidyVerbTidyTrack, Reason: row.Reason, Payload: payload,
-					Target: TidyPlanTarget{TrackGUID: track.GUID, SnapshotName: tidyStringPointer(track.Name)},
-				})
-			}
+		}
+		row.Fixed = fixes.marks(row)
+		if row.KindOrder == 0 && len(row.Fixed) > 0 {
+			row.Reason = tidyKindlessReason
+		}
+		row.GroupOnly = row.Joins && !moved[index] && !shifted[track.GUID] && payload.Color == nil && payload.NewName == nil
+		if payload.Move || payload.Color != nil || payload.NewName != nil {
+			row.ItemID = "track-" + strings.ToLower(strings.ReplaceAll(strings.Trim(track.GUID, "{}"), "-", ""))
+			items = append(items, TidyPlanItem{
+				ID: row.ItemID, Verb: TidyVerbTidyTrack, Reason: row.Reason, Payload: payload,
+				Target: TidyPlanTarget{TrackGUID: track.GUID, SnapshotName: tidyStringPointer(track.Name)},
+			})
 		}
 		rows = append(rows, row)
 	}
@@ -489,8 +560,11 @@ func uniqueTidyName(name string, used map[string]bool) string {
 
 // tidyOrderForRows works out the order for the rows that are ticked. It returns
 // nil when nothing moves. A renamed track keeps its slot, also when it has nothing
-// to tick, because its kind may be another now.
-func tidyOrderForRows(rows []TidyProposalRow, ticked, renamed map[string]bool) *TidyTrackOrder {
+// to tick, because its kind may be another now. The owner's moves count for the
+// rows that are ticked.
+func tidyOrderForRows(rows []TidyProposalRow, ticked, renamed map[string]bool, moves ...TidyMove) *TidyTrackOrder {
+	shifted := TidyFixes{Moves: moves}.shifted()
+	at := make(map[string]int, len(rows))
 	order := &TidyTrackOrder{Movable: []string{}, Groups: []string{}}
 	var groups []tidyOrderGroup
 	var names []string
@@ -511,7 +585,8 @@ func tidyOrderForRows(rows []TidyProposalRow, ticked, renamed map[string]bool) *
 		orderRow := tidyOrderRow{Depth: row.Depth, Kind: row.KindOrder, Joins: row.Joins}
 		orderRow.Ticked = row.ItemID != "" && ticked[row.ItemID]
 		orderRow.Idle = !renamed[row.TrackGUID] && (row.ItemID == "" || row.GroupOnly && !isTicked[row.KindOrder])
-		if orderRow.Ticked && orderRow.Kind > 0 {
+		at[row.TrackGUID] = len(orderRows)
+		if orderRow.Ticked && (orderRow.Kind > 0 || shifted[row.TrackGUID]) {
 			order.Movable = append(order.Movable, row.TrackGUID)
 		}
 		orderRows = append(orderRows, orderRow)
@@ -522,7 +597,7 @@ func tidyOrderForRows(rows []TidyProposalRow, ticked, renamed map[string]bool) *
 			return nil
 		}
 	}
-	places, made := tidyOrder(orderRows, groups)
+	places, made := tidyOrder(orderRows, groups, tidySteps(moves, at)...)
 	for position, isMade := range made {
 		if isMade {
 			order.Groups = append(order.Groups, names[position])

@@ -19,13 +19,14 @@ func TestTidyOrderCases(t *testing.T) {
 		Name   string
 		Rows   []tidyOrderRow
 		Groups []tidyOrderGroup
+		Moves  []tidyOrderMove
 		Order  []int
 	}
 	if err := json.Unmarshal(data, &cases); err != nil || len(cases) == 0 {
 		t.Fatalf("cases = %d, %v", len(cases), err)
 	}
 	for _, test := range cases {
-		if got, _ := tidyOrder(test.Rows, test.Groups); !slices.Equal(got, test.Order) {
+		if got, _ := tidyOrder(test.Rows, test.Groups, test.Moves...); !slices.Equal(got, test.Order) {
 			t.Errorf("%s: order = %v, want %v", test.Name, got, test.Order)
 		}
 	}
@@ -89,7 +90,7 @@ func TestPlaceTidyTracks(t *testing.T) {
 		{"nothing", TidyInspectedTrack{Name: "Mystery"}, "", tidyUnplacedReason},
 	}
 	for _, test := range tests {
-		got := placeTidyTracks([]TidyInspectedTrack{test.track}, conventions.Roles)[0]
+		got := placeTidyTracks([]TidyInspectedTrack{test.track}, conventions.Roles, nil)[0]
 		kind := ""
 		if got.kindOrder > 0 {
 			kind = conventions.Roles[got.kindOrder-1].Name
@@ -100,11 +101,11 @@ func TestPlaceTidyTracks(t *testing.T) {
 	}
 
 	group := []TidyInspectedTrack{{Name: "Stack", FolderDepth: 1}, {Name: "Kick"}, {Name: "Snare", FolderDepth: -1}}
-	if got := placeTidyTracks(group, conventions.Roles)[0]; got.kindOrder != 1 {
+	if got := placeTidyTracks(group, conventions.Roles, nil)[0]; got.kindOrder != 1 {
 		t.Errorf("a group of drums = %+v", got)
 	}
 	group[2].Name = "Vox"
-	if got := placeTidyTracks(group, conventions.Roles)[0]; got.kindOrder != 0 {
+	if got := placeTidyTracks(group, conventions.Roles, nil)[0]; got.kindOrder != 0 {
 		t.Errorf("a mixed group = %+v", got)
 	}
 }

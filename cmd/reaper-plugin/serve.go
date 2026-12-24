@@ -150,6 +150,12 @@ func runService() int {
 	addTool(server, "tidy.proposal.dismiss", "Dismiss one open Project Tidy proposal without changing REAPER.", func(_ context.Context, input reaper.Envelope[reaper.TidyProposalActionInput]) (reaper.OperationResult, error) {
 		return service.DismissTidyProposal(input.Context, input.Input)
 	})
+	addTool(server, "tidy.proposal.fix", "Change one row or one kind's color on the open Project Tidy proposal, for the human panel only, without changing REAPER.", func(_ context.Context, input reaper.Envelope[reaper.TidyFixInput]) (reaper.OperationResult, error) {
+		return service.FixTidyProposal(input.Context, input.Input)
+	})
+	addTool(server, "tidy.proposal.save_rule", "Save the owner's change on the open Project Tidy proposal as a session rule for the whole studio, for the human panel only.", func(_ context.Context, input reaper.Envelope[reaper.TidyRuleFromFixInput]) (reaper.OperationResult, error) {
+		return service.SaveTidyFixAsRule(input.Context, input.Input)
+	})
 	addTool(server, "tidy.rules.read", "Read the studio's session rules and the standard for the human page.", func(_ context.Context, input reaper.Envelope[reaper.EmptyInput]) (reaper.TidyRulesView, error) {
 		return service.ReadTidyRules(input.Context)
 	})

@@ -64,3 +64,15 @@ test("the poll reads the proposal only when its status changed", async () => {
     /sdk\.invoke\("tidy\.status"[\s\S]*if \(status !== shownStatus\)[\s\S]*sdk\.invoke\("tidy\.proposal\.read"/,
   );
 });
+
+test("a change names the proposal it was made on, one at a time", async () => {
+  const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
+  assert.match(app, /if \(changing\) return;\n {2}changing = true;/);
+  assert.match(
+    app,
+    /proposal_id: proposal\.id,\n {6}revision: proposal\.revision,/,
+  );
+  // Nothing becomes a rule without the press on its button.
+  assert.equal(app.match(/void saveRule\(/g).length, 2);
+  assert.equal(app.match(/"tidy\.proposal\.save_rule"/g).length, 1);
+});

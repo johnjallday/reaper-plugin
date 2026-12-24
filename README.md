@@ -69,6 +69,23 @@ left alone. Only a track with no name of its own, or a default one such as
 one letter case. A group moves as one block. Markers and regions can
 be renamed, and an exact duplicate marker removed.
 
+**You can change the proposal before you apply it.** Press **Change** on a row
+to give the track another kind, type another new name or move it up or down
+among the tracks beside it, and on any row of a kind to change that kind's color.
+The proposal is made again at once from the tracks the survey read, so the color,
+the group and every other row follow, and your ticks stay. A changed row says
+so and has a way back. The changes belong to this proposal: the next survey
+starts without them. Apply carries out the rows as they stood when you pressed
+it; if you changed the proposal after the press, it applies nothing and says so.
+Your change never moves a track where the sound would change.
+
+**Two changes can become a session rule**, with **Save as a rule**: a kind, for a
+word that you see and can change first, and a color. The rule is saved only when
+that word really puts this track under that kind, and it is then on the page of
+session rules as one that you set. When the word belongs to a kind of the
+standard, it stops being a word of that kind. A name and a place stay changes to
+one proposal.
+
 **Session rules** say how Tidy lays out a session. "Edit rules" in the pop-up
 opens them on a page: the kinds of tracks with their colors and the words that
 place a track, which are the same in every session, and for each type of project

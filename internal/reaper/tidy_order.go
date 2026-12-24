@@ -212,6 +212,13 @@ type tidyOrderGroup struct {
 	At   int
 }
 
+// tidyOrderMove is one step of the owner's: the track at the index At goes By
+// places down among the ones beside it, or up when By is negative.
+type tidyOrderMove struct {
+	At int
+	By int
+}
+
 type tidyTrackNode struct {
 	index    int
 	children []*tidyTrackNode
@@ -262,11 +269,13 @@ func (n *tidyTrackNode) parents(count int) []int {
 // goes to its end. Then tracks and groups are ordered only among the ones
 // beside them, and a group moves as one block. Those that are placed and ticked
 // are put in the standard's order of kinds, first come first within a kind, in
-// the slots they held between them; every other one keeps its slot. The live
+// the slots they held between them; every other one keeps its slot. The owner's
+// moves come last, in the order they were made, and only those of ticked tracks:
+// what a track passes makes room for it. The live
 // probes never moved anything in a project that ends inside a group, so such a
 // project keeps its order. ui/project-tidy/order.js does the same for the
 // panel; both are held to testdata/tidy_order_cases.json.
-func tidyOrder(rows []tidyOrderRow, groups []tidyOrderGroup) (order []int, made []bool) {
+func tidyOrder(rows []tidyOrderRow, groups []tidyOrderGroup, moves ...tidyOrderMove) (order []int, made []bool) {
 	depths := make([]int, len(rows))
 	for index, row := range rows {
 		depths[index] = row.Depth
@@ -285,6 +294,7 @@ func tidyOrder(rows []tidyOrderRow, groups []tidyOrderGroup) (order []int, made 
 			all = append(all, tidyOrderRow{Kind: group.Kind, Ticked: true})
 		}
 		root.sortByKind(all)
+		root.shift(rows, moves)
 	}
 	root.walk(func(node, _ *tidyTrackNode) { order = append(order, node.index) })
 	return order, made
@@ -324,6 +334,25 @@ func (n *tidyTrackNode) joinGroups(rows []tidyOrderRow, groups []tidyOrderGroup,
 			target.children = append(target.children, member)
 		}
 		made[position] = true
+	}
+}
+
+// shift carries out the owner's moves. A move past either end stops there.
+func (n *tidyTrackNode) shift(rows []tidyOrderRow, moves []tidyOrderMove) {
+	if len(moves) == 0 {
+		return
+	}
+	parents := make(map[int]*tidyTrackNode)
+	n.walk(func(node, parent *tidyTrackNode) { parents[node.index] = parent })
+	for _, move := range moves {
+		if move.At < 0 || move.At >= len(rows) || !rows[move.At].Ticked {
+			continue
+		}
+		parent := parents[move.At]
+		slot := slices.IndexFunc(parent.children, func(node *tidyTrackNode) bool { return node.index == move.At })
+		node := parent.children[slot]
+		rest := slices.Delete(parent.children, slot, slot+1)
+		parent.children = slices.Insert(rest, max(0, min(slot+move.By, len(rest))), node)
 	}
 }
 

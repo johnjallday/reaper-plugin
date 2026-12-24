@@ -278,6 +278,12 @@ func TestContributionDeclaresGrantGatedAgentOperationsWithoutPortableMCP(t *test
 			t.Errorf("agent operation %q is not declared", required)
 		}
 	}
+	// Changing a proposal and saving a rule are the owner's alone.
+	for _, own := range []string{"tidy.proposal.fix", "tidy.proposal.save_rule", "tidy.rules.save", "tidy.type.choose"} {
+		if operations[own] {
+			t.Errorf("the assistant can call %q", own)
+		}
+	}
 	if _, err := os.Stat(filepath.Join(root, ".mcp.json")); !os.IsNotExist(err) {
 		t.Fatalf("private service must not be exposed as portable native MCP: %v", err)
 	}

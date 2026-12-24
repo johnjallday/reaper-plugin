@@ -40,10 +40,13 @@ type TidySurveyResult struct {
 // TidyApplySelectionInput names the ticked rows by position among the rows that
 // can be ticked, from 1, as ranges: "1-40,42". An assistant copies it from the
 // panel's task, so SelectedCount catches a slip that would change the choice.
+// ProposalRevision says which rows the numbers count: a fix makes them again. A task
+// from before 0.20.0 has none, which is right for a proposal without a fix.
 type TidyApplySelectionInput struct {
-	ProposalID    string `json:"proposal_id"`
-	SelectedRows  string `json:"selected_rows"`
-	SelectedCount int    `json:"selected_count"`
+	ProposalID       string `json:"proposal_id"`
+	ProposalRevision int    `json:"proposal_revision,omitempty"`
+	SelectedRows     string `json:"selected_rows"`
+	SelectedCount    int    `json:"selected_count"`
 }
 
 // TidyApplyOperationResult answers the assistant with counts and the applier's
@@ -77,6 +80,10 @@ const (
 // TidyApplyOutdated is the outcome of an apply that changed nothing, because the
 // proposal follows rules that are no longer in force.
 const TidyApplyOutdated = "outdated"
+
+// TidyApplyChanged is the outcome of an apply that changed nothing, because the
+// owner changed the proposal after they pressed Apply.
+const TidyApplyChanged = "changed"
 
 const (
 	maxTidySelectionBytes = 8 << 10
@@ -130,8 +137,14 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey artifacts are unavailable")
 	}
-	// Only the preview of the rules page reads this, so the survey goes on without.
-	_ = store.WriteTracks(state)
+	s.tidyProposalMu.Lock()
+	defer s.tidyProposalMu.Unlock()
+	// Without the kept tracks the proposal can still be ticked and applied, so the
+	// survey goes on. The panel then says that a fix needs a fresh survey.
+	proposal.TracksID, err = store.WriteTracks(state)
+	if err != nil {
+		proposal.TracksID = ""
+	}
 	stored, err := store.WriteProposal(proposal, time.Now().UTC())
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey artifacts could not be written")
@@ -176,6 +189,9 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 	if err != nil {
 		return TidyApplyOperationResult{}, errors.New("tidy apply artifacts are unavailable")
 	}
+	// No fix changes the proposal between here and the report.
+	s.tidyApplyMu.Lock()
+	defer s.tidyApplyMu.Unlock()
 	proposal, err := store.ReadProposal(input.ProposalID)
 	if err != nil || proposal.Record.Status != TidyProposalStatusOpen || proposal.Plan == nil {
 		return TidyApplyOperationResult{}, errors.New("tidy apply proposal is unavailable")
@@ -191,6 +207,12 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 			Summary: "Nothing was applied: the session rules or the type of this project changed since the proposal was made. Run a fresh survey.",
 		}, nil
 	}
+	if input.ProposalRevision != proposal.Record.Revision {
+		return TidyApplyOperationResult{
+			ProposalID: input.ProposalID, Outcome: TidyApplyChanged, SkippedReasons: []TidyReasonCount{}, OrderStatus: TidyOrderStatusNone,
+			Summary: "Nothing was applied: the proposal was changed after Apply was pressed. Review it in the panel and press Apply again.",
+		}, nil
+	}
 	selected, err := parseTidySelection(input.SelectedRows, input.SelectedCount, len(proposal.Plan.Items))
 	if err != nil {
 		return TidyApplyOperationResult{}, err
@@ -199,7 +221,7 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 	if err != nil {
 		return TidyApplyOperationResult{}, err
 	}
-	selectedPlan, err := selectedTidyPlan(*proposal.Plan, proposal.Record.Rows, selected, state)
+	selectedPlan, err := selectedTidyPlan(*proposal.Plan, proposal.Record.Rows, proposal.Record.fixes().Moves, selected, state)
 	if err != nil {
 		return TidyApplyOperationResult{}, err
 	}
@@ -223,7 +245,9 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 	if err != nil || applyResult.ValidateAgainstPlan(selectedPlan) != nil {
 		return TidyApplyOperationResult{}, errors.New("tidy apply result is invalid")
 	}
+	s.tidyProposalMu.Lock()
 	report, err := store.WriteApplyReport(input.ProposalID, applyResult, time.Now().UTC())
+	s.tidyProposalMu.Unlock()
 	if err != nil {
 		return TidyApplyOperationResult{}, errors.New("tidy apply report could not be written")
 	}
@@ -325,7 +349,7 @@ func parseTidySelection(ranges string, count, total int) ([]bool, error) {
 // it keeps its slot here like one that was never ticked. In the same way a group
 // that would now change the sound, or one of whose tracks changed, is left out of
 // the order; the applier finds the reason and reports it skipped.
-func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, selected []bool, state TidyInspectedState) (TidyEditPlan, error) {
+func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, moves []TidyMove, selected []bool, state TidyInspectedState) (TidyEditPlan, error) {
 	liveNames := make(map[string]string, len(state.Tracks))
 	for _, track := range state.Tracks {
 		liveNames[track.GUID] = track.Name
@@ -367,7 +391,7 @@ func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, selected []bool
 			renamed[row.TrackGUID] = true
 		}
 	}
-	result.TrackOrder = tidyOrderForRows(rows, ticked, renamed)
+	result.TrackOrder = tidyOrderForRows(rows, ticked, renamed, moves...)
 	moved := result.TrackOrder.movedGUIDs(result.Items)
 	for index, item := range result.Items {
 		if item.Verb != TidyVerbTidyTrack {
