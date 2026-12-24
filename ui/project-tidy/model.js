@@ -84,6 +84,9 @@ function normalizeRow(row) {
     ticked: row?.ticked === true,
     groupPlace: safeCount(row?.group_place),
     reason: safeText(row?.reason, 1024),
+    // The assistant guessed the kind, and what came of a track that it was shown.
+    guess: row?.guess === true,
+    assistant: safeText(row?.assistant, 200),
   };
 }
 
@@ -92,6 +95,24 @@ function rowKey(row) {
   if (row.track) return `track:${row.place}`;
   if (row.group) return `group:${row.kindId || row.kindOrder}`;
   return `marker:${row.label}`;
+}
+
+// A guess that the person gave a name or a place of their own is one they work with.
+function untouchedGuess(row) {
+  return (
+    row.guess && !row.fixed.includes("name") && !row.fixed.includes("place")
+  );
+}
+
+// A tick that was set on a track before is no tick on the assistant's guess for it,
+// and one on the guess is none on the name that they gave it since.
+function tickKey(row) {
+  if (!row.guess) return row.key;
+  return `${untouchedGuess(row) ? "guess" : "own"}:${row.place}`;
+}
+
+function startsTicked(row) {
+  return !untouchedGuess(row) && (!row.group || row.ticked);
 }
 
 function normalizeKind(value) {
@@ -103,8 +124,8 @@ function normalizeKind(value) {
 
 // The rows stay as the plugin sent them: a row is picked by its number among
 // the ones that can be ticked, so dropping one would pick another track. Every
-// row starts ticked but the groups that the session rules do not tick. The ticks
-// that the person set on the same proposal before stay.
+// row starts ticked but the assistant's guesses and the groups that the session
+// rules do not tick. The ticks that the person set on the same proposal before stay.
 export function normalizeProposal(value = {}, before = null) {
   const state = STATES.has(value.state) ? value.state : "none";
   const id = safeText(value.proposal_id, 64);
@@ -133,6 +154,7 @@ export function normalizeProposal(value = {}, before = null) {
     outdatedBy: value.outdated_by === "rules" ? "rules" : "version",
     open,
     conventionsNote: safeText(value.conventions_note, 2048),
+    assistantNote: safeText(value.assistant_note, 1500),
     unplaced: safeCount(value.unplaced_count),
     rows,
     selectable: number,
@@ -141,8 +163,7 @@ export function normalizeProposal(value = {}, before = null) {
         ? rows
             .filter(
               (row) =>
-                row.number &&
-                (ticks.get(row.key) ?? (!row.group || row.ticked)),
+                row.number && (ticks.get(tickKey(row)) ?? startsTicked(row)),
             )
             .map((row) => row.number)
         : [],
@@ -175,7 +196,7 @@ export function toggleSelection(proposal, number, checked) {
   else selected.delete(number);
   const ticks = new Map(proposal.ticks);
   const row = proposal.rows.find((candidate) => candidate.number === number);
-  if (row) ticks.set(row.key, checked);
+  if (row) ticks.set(tickKey(row), checked);
   return { ...proposal, selected, ticks };
 }
 
@@ -220,7 +241,8 @@ function arrangedTracks(proposal, moves, forced = null) {
         depth: row.depth,
         kind: row.kindOrder,
         ticked: row === forced || ticked.has(row.number),
-        idle: !open.has(row.number),
+        // A guess that is not ticked is like a track that nothing places.
+        idle: !row.guess && !open.has(row.number),
         joins: row.joins,
       })),
     tickedGroups(proposal).map((row) => ({
@@ -243,6 +265,16 @@ export function canMove(proposal, row, by) {
     row,
   );
   return before.some((index, place) => index !== after[place]);
+}
+
+// The place that a guess would get if it were ticked now as well, or 0 for a row
+// that is no guess or is ticked already.
+export function guessPlace(proposal, row) {
+  if (!row.guess || !row.number || selection(proposal).includes(row.number))
+    return 0;
+  const tracks = proposal.rows.filter((candidate) => candidate.track);
+  const order = arrangedTracks(proposal, proposal.moves, row);
+  return order.indexOf(tracks.indexOf(row)) + 1;
 }
 
 // Place before and after for each row, counted from 1; null for a marker. A new
@@ -318,6 +350,13 @@ function unplacedNote(count) {
     : ` ${count} tracks are left alone because no word places them.`;
 }
 
+function guessNote(count) {
+  if (!count) return "";
+  return count === 1
+    ? " 1 guess of the REAPER Assistant starts unticked: tick it if you agree."
+    : ` ${count} guesses of the REAPER Assistant start unticked: tick the ones you agree with.`;
+}
+
 function surveyFirst(proposal) {
   return proposal.fixable || !proposal.rows.length
     ? ""
@@ -339,7 +378,10 @@ export function fixedNote(row) {
 export function proposalMessage(proposal) {
   switch (proposal?.state) {
     case "open": {
-      const count = proposal.selectable;
+      const guesses = proposal.rows.filter(
+        (row) => untouchedGuess(row) && row.number,
+      ).length;
+      const count = proposal.selectable - guesses;
       const groupRows = proposal.rows.filter((row) => row.group);
       let groups = "";
       if (groupRows.some((row) => !row.ticked))
@@ -348,8 +390,10 @@ export function proposalMessage(proposal) {
           : " Groups start unticked: tick one to put its tracks in it.";
       else if (groupRows.length)
         groups = " Groups are ticked as your session rules say.";
-      const changes = `${count} change${count === 1 ? "" : "s"} ready for review.${groups}`;
-      return `${changes}${unplacedNote(proposal.unplaced)}${surveyFirst(proposal)}`;
+      const changes = count
+        ? `${count} change${count === 1 ? "" : "s"} ready for review.${groups}`
+        : "Your session rules change nothing here.";
+      return `${changes}${guessNote(guesses)}${unplacedNote(proposal.unplaced)}${surveyFirst(proposal)}`;
     }
     case "outdated":
       return proposal.outdatedBy === "rules"

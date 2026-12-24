@@ -64,10 +64,11 @@ the authoritative open project through an audited no-undo inspector, applies
 your session rules, and writes a reviewable proposal with one row per
 track. A track is placed by its own name, then its audio file names, then its
 instrument, and the row says which; a track that no word places is listed and
-left alone. Only a track with no name of its own, or a default one such as
-"Audio 3", gets a new name, unless your rules put the names of placed tracks in
-one letter case. A group moves as one block. Markers and regions can
-be renamed, and an exact duplicate marker removed.
+left alone, unless you agree with a guess of the REAPER Assistant for it. Only a
+track with no name of its own, or a default one such as "Audio 3", gets a new
+name, unless your rules put the names of placed tracks in one letter case. A group
+moves as one block. Markers and regions can be renamed, and an exact duplicate
+marker removed.
 
 **You can change the proposal before you apply it.** Press **Change** on a row
 to give the track another kind, type another new name or move it up or down
@@ -85,6 +86,22 @@ that word really puts this track under that kind, and it is then on the page of
 session rules as one that you set. When the word belongs to a kind of the
 standard, it stops being a word of that kind. A name and a place stay changes to
 one proposal.
+
+**The REAPER Assistant guesses what no word places** (new in 0.21.0). In the same
+task as the survey, the assistant's model is shown those tracks and nothing else of
+the session: the name, the instrument and up to four audio file names of each, with
+the names of your kinds. It sees no folder path, color, marker or other track. One
+survey shows at most 60 tracks, so that one answer can hold them all; the proposal
+says what was shown and how many were not. The assistant answers once. Tidy checks
+each answer by itself, and drops one for a track that was not shown, with a kind that
+is not yours or with a name that a track cannot get. The rest are rows marked
+**Assistant's guess**. A guess starts unticked, and **unticked it changes nothing**: not
+its track, not another one, and no group. Tick it to apply it like any row. Under
+**Change**, another kind makes it your own change, and a name that you
+type or a place that you move it to ticks it. Save it as a rule, and the word places
+the track from there on; a name that the assistant gave goes with the guess. A track
+that you named keeps its name. When no answer comes, the proposal says so and is
+whole without it.
 
 **Session rules** say how Tidy lays out a session. "Edit rules" in the pop-up
 opens them on a page: the kinds of tracks with their colors and the words that
@@ -118,15 +135,17 @@ Apply runs only checked rows in one REAPER undo step and persists
 applied/skipped/failed reports. A track renamed since the survey is skipped, and
 if the track order changed since then no track is moved. A project whose last
 group is not closed keeps its order, and the proposal says so. Neither phase has an
-`.rpp` fallback or a vocabulary for sound-affecting edits. `tidy.survey` and
-`tidy.apply_selection` answer the assistant with counts only: no rule, track, file or
-instrument name reaches a model through them. Tidy needs version 4 of the Ori
+`.rpp` fallback or a vocabulary for sound-affecting edits. `tidy.survey` answers the
+assistant with counts and with the tracks that no word places, as above;
+`tidy.guess` and `tidy.apply_selection` answer with counts only. The words of your
+rules never reach a model through them. Tidy needs version 4 of the Ori
 runner; the survey says so when REAPER still has an older one, and live-control
 setup updates it.
 
 Ori capability-scoped Codex tasks keep arbitrary localhost access disabled and
-call exact brokered `tidy.survey` / `tidy.apply_selection` operations. Portable
-Claude/Codex skill use can still follow the documented shell runner path.
+call exact brokered `tidy.survey` / `tidy.guess` / `tidy.apply_selection`
+operations. Portable Claude/Codex skill use can still follow the documented shell
+runner path.
 
 ## Plugin-owned guided setup
 
@@ -164,7 +183,7 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.20.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.21.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `resource_catalog_surface_v1`, the one host
@@ -420,10 +439,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.20.0` release artifact is 9,982,018 bytes with SHA-256
-`16215e726dfb0019ad9721518de813cc54c9b3766314bc99380441b167ed02e6`.
+The `v0.21.0` release artifact is 10,065,938 bytes with SHA-256
+`a350ff9a0e11657b85daf117a9e06a68efec5a482bc2324a53a47b62c39cf5e9`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.20.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.21.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -432,10 +451,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.20.0
+make release-package VERSION=v0.21.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.20.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.21.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

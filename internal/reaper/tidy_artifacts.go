@@ -6,18 +6,21 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
 )
 
-// TidyProposalSchemaVersion is the version of a proposal's own record. Version 4
-// (0.20.0) keeps the owner's fixes. The plan beside it, and what REAPER reads and
-// writes, stay at TidySchemaVersion, and an open record of that version is still
-// reviewed and applied.
-const TidyProposalSchemaVersion = 4
+// TidyProposalSchemaVersion is the version of a proposal's own record. Version 5
+// (0.21.0) keeps what the assistant was shown and guessed, and version 4 (0.20.0) the
+// owner's fixes. The plan beside it, and what REAPER reads and writes, stay at
+// TidySchemaVersion. An open record of any of the three is still reviewed and applied.
+const TidyProposalSchemaVersion = 5
 
 const (
+	tidyFixesSchemaVersion = 4
+
 	tidyArtifactDirectory       = "tidy"
 	tidyTracksFileName          = "last-tracks.json"
 	maxTidyArtifactStateBytes   = 2 << 20
@@ -74,7 +77,7 @@ func (r TidyProposalRecord) Outdated() bool {
 
 // hasPlan reports a record whose plan this version can still carry out.
 func (r TidyProposalRecord) hasPlan() bool {
-	return r.SchemaVersion == TidyProposalSchemaVersion || r.SchemaVersion == TidySchemaVersion
+	return r.SchemaVersion == TidyProposalSchemaVersion || r.SchemaVersion == tidyFixesSchemaVersion || r.SchemaVersion == TidySchemaVersion
 }
 
 func (r TidyProposalRecord) fixes() TidyFixes {
@@ -403,7 +406,11 @@ func (r TidyProposalRecord) Validate() error {
 		r.RulesID != "" && !validTidyID(r.RulesID) || len(r.KindNames) > maxTidyKinds {
 		return errors.New("tidy proposal record is invalid")
 	}
-	if r.SchemaVersion == TidyProposalSchemaVersion {
+	if r.SchemaVersion != TidyProposalSchemaVersion && (r.fixes().Assistant != nil ||
+		slices.ContainsFunc(r.Rows, func(row TidyProposalRow) bool { return row.Assistant != "" })) {
+		return errors.New("tidy proposal record is invalid")
+	}
+	if r.SchemaVersion == TidyProposalSchemaVersion || r.SchemaVersion == tidyFixesSchemaVersion {
 		if r.Revision < 0 || r.TracksID != "" && !validTidyID(r.TracksID) || r.fixes().validate() != nil {
 			return errors.New("tidy proposal record is invalid")
 		}
@@ -411,7 +418,7 @@ func (r TidyProposalRecord) Validate() error {
 		return errors.New("tidy proposal record is invalid")
 	}
 	switch r.SchemaVersion {
-	case TidyProposalSchemaVersion, TidySchemaVersion, tidyRowsSchemaVersion:
+	case TidyProposalSchemaVersion, tidyFixesSchemaVersion, TidySchemaVersion, tidyRowsSchemaVersion:
 		if len(r.LegacyItems) != 0 {
 			return errors.New("tidy proposal record is invalid")
 		}
@@ -531,6 +538,9 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 	if proposal.ConventionsNote != "" {
 		summary.WriteString("> " + strings.ReplaceAll(proposal.ConventionsNote, "\n", " ") + "\n\n")
 	}
+	if note := proposal.Fixes.Assistant.note(""); note != "" {
+		summary.WriteString("> " + note + "\n\n")
+	}
 	if proposal.AlreadyTidy {
 		summary.WriteString("## Project already tidy\n\nNothing to change was found.\n")
 		if proposal.UnplacedCount > 0 {
@@ -540,11 +550,14 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 			if index == 0 {
 				summary.WriteString("\nTracks left alone or changed by you:\n\n")
 			}
-			summary.WriteString("- " + row.line("") + ". " + row.Reason + "\n")
+			summary.WriteString("- " + row.line("") + ". " + row.reasons() + "\n")
 		}
 		return summary.String()
 	}
 	summary.WriteString("## Groups, then every track, then markers\n\n")
+	if slices.ContainsFunc(proposal.Rows, TidyProposalRow.isGuess) {
+		summary.WriteString("The place of a guess is the one it gets when that guess is ticked. The other places are those without any guess.\n\n")
+	}
 	for _, row := range proposal.Rows {
 		box := "- [ ] "
 		if row.ItemID == "" {
@@ -554,7 +567,7 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		if row.Joins {
 			group = "joins a group when that is ticked"
 		}
-		summary.WriteString(box + row.line(group) + ". " + row.Reason + "\n")
+		summary.WriteString(box + row.line(group) + ". " + row.reasons() + "\n")
 	}
 	summary.WriteString("\nNothing in REAPER has been changed. Review the proposal before applying selected items.\n")
 	return summary.String()

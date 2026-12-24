@@ -211,6 +211,29 @@ func (r tidyGroupReader) propose(placements []tidyPlacement, roles []TidyTrackRo
 	return proposals, notes, leftAlone
 }
 
+// guessNote says what the group row of its kind does with a track that the assistant
+// placed. Only a group that is offered without the guess takes it along.
+func (r tidyGroupReader) guessNote(index, kind int, proposals []tidyGroupProposal, conventions TidyConventions) string {
+	position := slices.IndexFunc(proposals, func(proposal tidyGroupProposal) bool { return proposal.kind == kind })
+	if position < 0 || r.isGroup[index] {
+		return ""
+	}
+	at, around := proposals[position].at, r.groupsAround(index)
+	switch {
+	case at != tidyNoGroup && slices.Contains(around, at) || at == tidyNoGroup && len(around) > 0:
+		return ""
+	case len(around) > 1:
+		return "Stays: it is more than one group deep."
+	}
+	if change := r.soundChange(index, at); change != "" {
+		return tidyLeftAloneWords + " " + change
+	}
+	if at == tidyNoGroup {
+		return fmt.Sprintf("Joins the new group %q if both rows are ticked.", styleTidyName(conventions.Roles[kind-1].Label, conventions.NameStyle))
+	}
+	return fmt.Sprintf("Joins the group %s if both rows are ticked.", r.title(at))
+}
+
 // reason names the tracks of a group row, as many as fit.
 func (r tidyGroupReader) reason(proposal tidyGroupProposal) string {
 	count := len(proposal.members)

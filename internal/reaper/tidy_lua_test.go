@@ -157,7 +157,10 @@ func TestTidyLuaAppliesTickedNamesAndOrderInOneUndo(t *testing.T) {
 	}
 	checkTidyOutput(t, "tidy.survey", survey)
 	encoded, _ := json.Marshal(survey)
-	for _, name := range []string{"Vox", "kick", "ReaSynth", "Mystery"} {
+	if len(survey.UnplacedTracks) != 1 || survey.UnplacedTracks[0].Name != "Mystery" {
+		t.Fatalf("shown = %+v", survey.UnplacedTracks)
+	}
+	for _, name := range []string{"Vox", "kick", "ReaSynth", "Gtr", "/songs"} {
 		if strings.Contains(string(encoded), name) {
 			t.Fatalf("the assistant's answer names %q: %s", name, encoded)
 		}

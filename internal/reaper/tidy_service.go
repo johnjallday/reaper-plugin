@@ -46,6 +46,9 @@ type TidySurfaceStatus struct {
 	AlreadyTidy       bool   `json:"already_tidy"`
 	UpdatedAt         string `json:"updated_at,omitempty"`
 	LastReportOutcome string `json:"last_report_outcome,omitempty"`
+	// Guesses says where the assistant's guesses for this proposal stand. The panel
+	// reads the proposal again when it changes.
+	Guesses string `json:"guesses"`
 	// NeedsType means that Tidy should ask which of Types this project file is.
 	NeedsType   bool           `json:"needs_type"`
 	ProjectType *TidyTypeName  `json:"project_type,omitempty"`
@@ -72,6 +75,8 @@ type TidyProposalView struct {
 	Fixable  bool           `json:"fixable"`
 	Kinds    []TidyKindView `json:"kinds,omitempty"`
 	Moves    []TidyMoveView `json:"moves,omitempty"`
+	// AssistantNote says in words what the assistant was shown and what it answered.
+	AssistantNote string `json:"assistant_note,omitempty"`
 }
 
 // TidyKindView is a kind to choose, with the color it has on this proposal.
@@ -116,6 +121,10 @@ type TidyRowView struct {
 	// RuleFrom is the name of the kind that would lose RuleWord.
 	RuleWord string `json:"rule_word,omitempty"`
 	RuleFrom string `json:"rule_from,omitempty"`
+	// Guess marks a row whose kind the assistant guessed, and Assistant says in words
+	// what became of a track that it was shown.
+	Guess     bool   `json:"guess,omitempty"`
+	Assistant string `json:"assistant,omitempty"`
 }
 
 // TidyApplyReportView counts every row and lists the ones that were not
@@ -197,7 +206,7 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	if err != nil {
 		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
 	}
-	status := TidySurfaceStatus{State: "none", NeedsType: rules.needsType, ProjectType: rules.projectType(), Types: []TidyTypeName{}}
+	status := TidySurfaceStatus{State: "none", NeedsType: rules.needsType, ProjectType: rules.projectType(), Types: []TidyTypeName{}, Guesses: TidyGuessesNone}
 	if !rules.Unreadable {
 		for _, rule := range rules.Rules.Types {
 			status.Types = append(status.Types, TidyTypeName{ID: rule.ID, Name: rule.Name})
@@ -211,6 +220,9 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	status.Revision = latest.Record.Revision
 	status.HasOpenProposal = status.State == TidyProposalStatusOpen
 	status.AlreadyTidy = status.State == TidyProposalStatusAlreadyTidy
+	if status.HasOpenProposal || status.AlreadyTidy {
+		status.Guesses = s.guessState(latest.Record)
+	}
 	status.UpdatedAt = latest.Record.CreatedAt.UTC().Format(time.RFC3339Nano)
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
 		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
@@ -283,6 +295,7 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 	}
 	if view.HasOpenProposal || view.AlreadyTidy {
 		view.forFixes(store, stored.Record, rules.conventions)
+		view.AssistantNote = stored.Record.fixes().Assistant.note(s.guessState(stored.Record))
 	}
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
@@ -327,6 +340,7 @@ func tidyRowPage(rows []TidyProposalRow, kindNames map[string]string, offset int
 			Removed: row.Removed, Color: row.Color, NewColor: row.NewColor, Depth: row.Depth,
 			Kind: kindNames[row.Kind], KindOrder: row.KindOrder, Joins: row.Joins, GroupOnly: row.GroupOnly, Ticked: row.Ticked, Reason: row.Reason,
 			KindID: row.Kind, Fixed: row.Fixed, RuleWord: row.RuleWord, RuleFrom: kindNames[row.RuleFrom],
+			Guess: row.isGuess(), Assistant: tidyAssistantWords[row.Assistant],
 		}
 		if row.Type == TidyRowGroup {
 			view.GroupPlace = row.Place

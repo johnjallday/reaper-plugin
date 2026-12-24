@@ -248,7 +248,7 @@ func TestContributionDeclaresBoundedTidyReadOperations(t *testing.T) {
 			t.Errorf("tidy operation %q = %+v, %t", id, operation, ok)
 		}
 	}
-	for _, id := range []string{"tidy.survey", "tidy.apply_selection"} {
+	for _, id := range []string{"tidy.survey", "tidy.guess", "tidy.apply_selection"} {
 		operation, ok := operations[id]
 		if !ok || operation.policy != "reversible" || operation.scopes != 0 {
 			t.Errorf("tidy brokered operation %q = %+v, %t", id, operation, ok)
@@ -266,20 +266,20 @@ func TestContributionDeclaresGrantGatedAgentOperationsWithoutPortableMCP(t *test
 	if err := json.Unmarshal(data, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Name != "reaper-plugin" || manifest.Version != "0.20.0" || len(manifest.Capabilities) != 1 {
+	if manifest.Name != "reaper-plugin" || manifest.Version != "0.21.0" || len(manifest.Capabilities) != 1 {
 		t.Fatalf("manifest = %+v", manifest)
 	}
 	operations := map[string]bool{}
 	for _, id := range manifest.Capabilities[0].AgentOperations {
 		operations[id] = true
 	}
-	for _, required := range []string{"state.read", "actions.list", "actions.run_safe", "actions.run_confirmed", "scripts.list", "draft.validate", "draft.run", "tidy.survey", "tidy.apply_selection"} {
+	for _, required := range []string{"state.read", "actions.list", "actions.run_safe", "actions.run_confirmed", "scripts.list", "draft.validate", "draft.run", "tidy.survey", "tidy.guess", "tidy.apply_selection"} {
 		if !operations[required] {
 			t.Errorf("agent operation %q is not declared", required)
 		}
 	}
 	// Changing a proposal and saving a rule are the owner's alone.
-	for _, own := range []string{"tidy.proposal.fix", "tidy.proposal.save_rule", "tidy.rules.save", "tidy.type.choose"} {
+	for _, own := range []string{"tidy.proposal.fix", "tidy.proposal.save_rule", "tidy.rules.save", "tidy.type.choose", "tidy.rules.read", "tidy.proposal.read", "tidy.proposal.dismiss"} {
 		if operations[own] {
 			t.Errorf("the assistant can call %q", own)
 		}

@@ -35,6 +35,9 @@ type Service struct {
 	// They are taken in this order, and before tidyDataMu.
 	tidyApplyMu    sync.Mutex
 	tidyProposalMu sync.Mutex
+	// tidyGuessLost is the proposal whose answer of the assistant's came and could not
+	// be kept. tidyProposalMu covers it.
+	tidyGuessLost string
 }
 
 func NewService(manager *Manager, probes ProbeSet, roots RunnerRootResolver) *Service {
@@ -173,7 +176,7 @@ func (s *Service) Runtime() *RuntimeProvider {
 }
 
 func (s *Service) Info() ServiceInfo {
-	return ServiceInfo{Name: "reaper-plugin", Version: "0.20.0", ProtocolVersion: ServiceProtocolVersion, Healthy: s != nil}
+	return ServiceInfo{Name: "reaper-plugin", Version: "0.21.0", ProtocolVersion: ServiceProtocolVersion, Healthy: s != nil}
 }
 
 func (s *Service) Station(ctx context.Context, host HostContext) StationResult {

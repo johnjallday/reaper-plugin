@@ -57,6 +57,16 @@ test("proposal checklist uses safe text nodes and disables empty apply", async (
   assert.match(app, /proposal\.state === "already_tidy" \? proposal\.rows/);
 });
 
+test("a guess says in words what it is, inside the label of its tick", async () => {
+  const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
+  assert.match(
+    app,
+    /function nameNode\(item\)[\s\S]*if \(item\.guess\)\s*line\.append\(element\("span", "row-guess", "Assistant's guess"\)\)/,
+  );
+  assert.match(app, /item\.assistant\)\);/);
+  assert.match(app, /nodes\.assistant\.textContent = proposal\.assistantNote/);
+});
+
 test("the poll reads the proposal only when its status changed", async () => {
   const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
   assert.match(
