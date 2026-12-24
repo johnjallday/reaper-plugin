@@ -422,12 +422,19 @@ export function normalizeTypes(status) {
     const name = safeText(value?.name, 64);
     return id && name ? { id, name } : null;
   };
+  const all = (Array.isArray(status?.types) ? status.types : [])
+    .map(typeOf)
+    .filter(Boolean);
+  // Which type is suggested, and why, is the plugin's answer: nothing is worked
+  // out here.
+  const id = safeText(status?.suggested_type?.id, 64);
+  const reason = safeText(status?.suggested_type?.reason, 300);
   return {
     needed: status?.needs_type === true,
     chosen: typeOf(status?.project_type),
-    all: (Array.isArray(status?.types) ? status.types : [])
-      .map(typeOf)
-      .filter(Boolean),
+    all,
+    suggested:
+      reason && all.some((type) => type.id === id) ? { id, reason } : null,
   };
 }
 
@@ -439,5 +446,6 @@ export function proposalKey(status) {
     needs_type: undefined,
     project_type: undefined,
     types: undefined,
+    suggested_type: undefined,
   });
 }

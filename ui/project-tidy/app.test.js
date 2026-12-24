@@ -67,6 +67,22 @@ test("a guess says in words what it is, inside the label of its tick", async () 
   assert.match(app, /nodes\.assistant\.textContent = proposal\.assistantNote/);
 });
 
+test("a suggested type says so in words, and only a press keeps a type", async () => {
+  const [html, app] = await Promise.all(
+    ["index.html", "app.js"].map((name) =>
+      readFile(new URL(`./${name}`, import.meta.url), "utf8"),
+    ),
+  );
+  assert.match(html, /<p id="type-reason" data-type-reason hidden><\/p>/);
+  assert.match(
+    app,
+    /button\.append\(" ", element\("span", "type-suggested", "Suggested"\)\);\s*button\.setAttribute\("aria-describedby", nodes\.typeReason\.id\)/,
+  );
+  assert.equal(app.match(/void chooseType\(/g).length, 1);
+  // The rule is the plugin's: the panel knows no stage and no standard type.
+  assert.doesNotMatch(app, /"(mixing|mastering|production)"|project_stage/);
+});
+
 test("the poll reads the proposal only when its status changed", async () => {
   const app = await readFile(new URL("./app.js", import.meta.url), "utf8");
   assert.match(

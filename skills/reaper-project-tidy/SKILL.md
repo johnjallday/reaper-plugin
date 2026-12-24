@@ -87,8 +87,11 @@ The user sets the session rules and the type of a project in the Project Tidy
 panel, under **Edit rules**, and the rules also on REAPER Studio's page, under
 **Session rules**; no agent operation reads or changes them. When no
 type is chosen yet, the survey uses the rules for every session, with the
-standard order and names. When the user wants another color, word, order, name
-style or group, point to that page.
+standard order and names. Since 0.22.0 the panel's question about the type marks one
+as suggested, from the stage that the user gave the song in its Base. Ori tells the
+stage to the panel only, and nothing else of the song's record: you do not have it,
+so do not name or guess it, and do not choose a type for the user. When the user
+wants another color, word, order, name style or group, point to that page.
 
 In the panel the user can also change a row of the open proposal with **Change**
 (its kind, new name or place, or the color of its kind) and save a kind or a color

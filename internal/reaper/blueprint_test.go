@@ -125,8 +125,9 @@ func TestReaperSongBlueprintV11ReferencesIndependentHomeAndDeclaresStandaloneCus
 	// and resource_workspaces_v1 gates the reaper-studio blueprint and the
 	// resource_catalog key (0.11.0), and home_sheet_v1 gates the sheet_fill key
 	// (0.14.0), in the place project_facts_v1 had from 0.12.0, and
-	// resource_catalog_surface_v1 gates the Studio's pop-up (0.19.0).
-	if !slices.Equal(manifest.RequiresHostFeatures, []string{"independent_program_homes_v1", "specialist_setup_journey_v1", "setup_quests_v2", "template_group_requirements_v1", "blueprint_inputs_v1", "home_profile_v1", "resource_workspaces_v1", "home_sheet_v1", "resource_catalog_surface_v1"}) {
+	// resource_catalog_surface_v1 gates the Studio's pop-up (0.19.0), and
+	// project_stage_v1 gates the host_context of tidy.status (0.22.0).
+	if !slices.Equal(manifest.RequiresHostFeatures, []string{"independent_program_homes_v1", "specialist_setup_journey_v1", "setup_quests_v2", "template_group_requirements_v1", "blueprint_inputs_v1", "home_profile_v1", "resource_workspaces_v1", "home_sheet_v1", "resource_catalog_surface_v1", "project_stage_v1"}) {
 		t.Fatalf("requires_host_features = %v", manifest.RequiresHostFeatures)
 	}
 	// reaper-song stays first; the Studio blueprint (TestStudioResourceCatalog

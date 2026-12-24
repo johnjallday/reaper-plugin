@@ -18,6 +18,12 @@ const (
 	TidyNamesUpper = "upper"
 )
 
+// The standard's two types of project. The owner can rename and remove them.
+const (
+	tidyTypeProduction = "production"
+	tidyTypeMixing     = "mixing"
+)
+
 const (
 	tidyKindBuses     = "bus_fx"
 	tidyKindReference = "reference"
@@ -125,7 +131,7 @@ func standardTidyRules(conventions TidyConventions) TidyRuleSet {
 		set.Kinds = append(set.Kinds, TidyKindRule{ID: role.Name, Name: role.Label, Color: role.Color, Words: slices.Clone(role.Keywords)})
 		order = append(order, role.Name)
 	}
-	for _, standard := range [][2]string{{"production", "Production"}, {"mixing", "Mixing"}} {
+	for _, standard := range [][2]string{{tidyTypeProduction, "Production"}, {tidyTypeMixing, "Mixing"}} {
 		set.Types = append(set.Types, TidyTypeRule{ID: standard[0], Name: standard[1], Order: slices.Clone(order), NameStyle: TidyNamesKeep, Groups: []string{}})
 	}
 	return set
