@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -24,8 +25,9 @@ var canonicalTidyApplierLua string
 // tidyRunnerVersion refuses Tidy's scripts.
 var errTidyRunnerOutdated = errors.New("the Ori runner registered in REAPER is older than this plugin; update it from live-control setup, then survey again")
 
-// TidySurveyResult answers the assistant, so it holds counts only: no track,
-// file or instrument name reaches a model through it.
+// TidySurveyResult answers the assistant with counts, and with the tracks that no
+// word places, for one answer through tidy.guess. No other track, and nothing else
+// about these, reaches a model through it.
 type TidySurveyResult struct {
 	Outcome            string `json:"outcome"`
 	Summary            string `json:"summary"`
@@ -35,6 +37,12 @@ type TidySurveyResult struct {
 	UnplacedCount      int    `json:"unplaced_count"`
 	AlreadyTidy        bool   `json:"already_tidy"`
 	ProjectChangeCount int64  `json:"project_change_count"`
+	// GuessRequest, UnplacedTracks and Kinds are absent when there is nothing to
+	// guess. Kinds are the names of the owner's kinds.
+	GuessRequest   string              `json:"guess_request,omitempty"`
+	UnplacedTracks []TidyUnplacedTrack `json:"unplaced_tracks,omitempty"`
+	Kinds          []string            `json:"kinds,omitempty"`
+	NotShownCount  int                 `json:"not_shown_count,omitempty"`
 }
 
 // TidyApplySelectionInput names the ticked rows by position among the rows that
@@ -129,10 +137,6 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey proposal is invalid")
 	}
-	proposal.RulesID = rules.id
-	if rules.typeRule != nil {
-		proposal.TypeName = rules.typeRule.Name
-	}
 	store, err := NewTidyArtifactStore(projectRoot)
 	if err != nil {
 		return TidySurveyResult{}, errors.New("tidy survey artifacts are unavailable")
@@ -141,9 +145,23 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	defer s.tidyProposalMu.Unlock()
 	// Without the kept tracks the proposal can still be ticked and applied, so the
 	// survey goes on. The panel then says that a fix needs a fresh survey.
-	proposal.TracksID, err = store.WriteTracks(state)
+	tracksID, err := store.WriteTracks(state)
 	if err != nil {
-		proposal.TracksID = ""
+		tracksID = ""
+	}
+	// A guess is put into the proposal by making it again, so nothing is shown when
+	// that could not be done.
+	canKeep := tracksID != "" && len(state.Tracks) <= maxTidyPlanItems
+	look, shown := newTidyAssistantLook(state, rules.conventions.Roles, canKeep, time.Now().UTC())
+	if look != nil {
+		proposal, err = GenerateFixedTidySurvey(state, rules.conventions, proposalID, rules.note, TidyFixes{Assistant: look})
+		if err != nil {
+			return TidySurveyResult{}, errors.New("tidy survey proposal is invalid")
+		}
+	}
+	proposal.RulesID, proposal.TracksID = rules.id, tracksID
+	if rules.typeRule != nil {
+		proposal.TypeName = rules.typeRule.Name
 	}
 	stored, err := store.WriteProposal(proposal, time.Now().UTC())
 	if err != nil {
@@ -167,11 +185,21 @@ func (s *Service) RunTidySurvey(ctx context.Context, host HostContext) (TidySurv
 	if rules.note != "" {
 		summary += " " + rules.note
 	}
-	return TidySurveyResult{
+	result := TidySurveyResult{
 		Outcome: outcome, Summary: summary, ProposalID: proposalID,
 		ItemCount: itemCount, TrackCount: len(state.Tracks), UnplacedCount: proposal.UnplacedCount, AlreadyTidy: proposal.AlreadyTidy,
 		ProjectChangeCount: state.Project.ProjectChangeCount,
-	}, nil
+	}
+	if look != nil {
+		result.NotShownCount = look.NotShown
+	}
+	if len(shown) > 0 {
+		result.GuessRequest, result.UnplacedTracks = tidyGuessRequest, shown
+		for _, role := range rules.conventions.Roles {
+			result.Kinds = append(result.Kinds, role.Label)
+		}
+	}
+	return result, nil
 }
 
 // RunTidyApplySelection applies only the checked rows from one open proposal.
@@ -206,6 +234,14 @@ func (s *Service) RunTidyApplySelection(ctx context.Context, host HostContext, i
 			ProposalID: input.ProposalID, Outcome: TidyApplyOutdated, SkippedReasons: []TidyReasonCount{}, OrderStatus: TidyOrderStatusNone,
 			Summary: "Nothing was applied: the session rules or the type of this project changed since the proposal was made. Run a fresh survey.",
 		}, nil
+	}
+	if input.ProposalRevision != proposal.Record.Revision {
+		s.tidyProposalMu.Lock()
+		before, isBefore := beforeGuesses(host, proposal, input.ProposalRevision)
+		s.tidyProposalMu.Unlock()
+		if isBefore {
+			proposal = before
+		}
 	}
 	if input.ProposalRevision != proposal.Record.Revision {
 		return TidyApplyOperationResult{
@@ -374,10 +410,18 @@ func selectedTidyPlan(plan TidyEditPlan, rows []TidyProposalRow, moves []TidyMov
 			name, exists := liveNames[item.Target.TrackGUID]
 			ticked[item.ID] = exists && name == *item.Target.SnapshotName
 		case TidyVerbGroupTracks:
+			// A guess is on no group row: it goes along only when its own row is
+			// ticked too.
+			kind := ""
+			for _, row := range rows {
+				if row.ItemID == item.ID {
+					kind = row.Kind
+				}
+			}
 			tracks := []string(nil)
-			for _, guid := range item.Payload.Tracks {
-				if joining[guid] {
-					tracks = append(tracks, guid)
+			for _, row := range rows {
+				if joining[row.TrackGUID] && (slices.Contains(item.Payload.Tracks, row.TrackGUID) || row.isGuess() && row.Joins && row.Kind == kind) {
+					tracks = append(tracks, row.TrackGUID)
 				}
 			}
 			item.Payload.Tracks = tracks

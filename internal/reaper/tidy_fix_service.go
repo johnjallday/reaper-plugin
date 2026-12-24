@@ -31,6 +31,9 @@ const (
 	TidyFixNotWritten  = "not_written"
 )
 
+// anyTidyRevision opens the proposal as it is now.
+const anyTidyRevision = -1
+
 const tidyTooManyToFix = "this project has more tracks than one proposal can hold."
 
 // TidyFixInput is one change of the owner's. Place names the track as the survey read
@@ -102,8 +105,8 @@ func openForFix(host HostContext, proposalID string, revision int) (tidyFixable,
 		return refuse(TidyFixClosed, "Nothing was changed: this proposal is no longer open.")
 	case state == TidyStateOutdated:
 		return refuse(TidyFixOutdated, "Nothing was changed: this proposal is out of date. Run a fresh survey.")
-	case record.Revision != revision:
-		return refuse(TidyFixChanged, "Nothing was changed: the proposal was changed in another window. It is shown here as it is now.")
+	case record.Revision != revision && revision != anyTidyRevision:
+		return refuse(TidyFixChanged, "Nothing was changed: the proposal was changed in another window, or the assistant's guesses arrived. It is shown here as it is now.")
 	}
 	tracks, found := store.TracksOf(record)
 	if !found {
@@ -125,7 +128,7 @@ func (p tidyFixable) remake(fixes TidyFixes, rules tidyRulesInForce) (TidySurvey
 	}
 	check := tidyFixCheck{state: p.state, conventions: rules.conventions}
 	for index, row := range proposal.Rows {
-		if slices.Contains(row.Fixed, TidyFixedKind) {
+		if slices.Contains(row.Fixed, TidyFixedKind) || row.isGuess() {
 			proposal.Rows[index].RuleWord, proposal.Rows[index].RuleFrom = check.proposeWord(row.TrackGUID, row.Kind, fixes, func(word string) bool {
 				return rules.ownWord(word, row.Kind) != nil
 			})
@@ -356,9 +359,16 @@ func (p tidyFixable) rule(input TidyRuleFromFixInput) (wanted TidyRuleSet, summa
 	}
 
 	track, found := p.track(input.Place)
-	kind := wanted.kind(fixes.track(track.GUID).Kind)
+	kindID := fixes.track(track.GUID).Kind
+	for _, row := range p.record.Rows {
+		if kindID == "" && row.TrackGUID == track.GUID && row.isGuess() {
+			// The owner takes the assistant's kind, for a word that they choose.
+			kindID = row.Kind
+		}
+	}
+	kind := wanted.kind(kindID)
 	if !found || kind == nil {
-		return wanted, "", "The kind of that track is not changed on this proposal."
+		return wanted, "", "The kind of that track is not changed on this proposal, and it is no guess of the assistant's."
 	}
 	word := strings.TrimSpace(input.Word)
 	switch {

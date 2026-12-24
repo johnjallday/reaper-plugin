@@ -275,7 +275,7 @@ func TestTidyServiceShowsAProposalWithoutGroupsAsOutdated(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		older := regexp.MustCompile(`"schema_version": ?[34]`).ReplaceAllString(string(data), `"schema_version": 2`)
+		older := regexp.MustCompile(`"schema_version": ?[345]`).ReplaceAllString(string(data), `"schema_version": 2`)
 		if older == string(data) {
 			t.Fatalf("%s has no schema version", path)
 		}

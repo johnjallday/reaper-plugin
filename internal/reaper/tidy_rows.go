@@ -36,7 +36,8 @@ const (
 // the groups. Joins marks a track that the group row of its kind takes along, and
 // GroupOnly one that has nothing else to do. A group row has a Place and a
 // TrackGUID when the group is there already, and is Ticked when the type of
-// project asks for it: every other group row starts unticked.
+// project asks for it: every other group row starts unticked. On a guess of the
+// REAPER Assistant, NewPlace is the place with that guess ticked as well.
 type TidyProposalRow struct {
 	ItemID    string   `json:"item_id,omitempty"`
 	Type      string   `json:"type"`
@@ -58,12 +59,23 @@ type TidyProposalRow struct {
 	// Stays marks a track that is left out of its kind's group; Reason says why.
 	Stays  bool   `json:"stays,omitempty"`
 	Reason string `json:"reason"`
-	// Fixed names what the owner changed. On a track with a fixed kind, RuleWord is
+	// Fixed names what the owner changed. On a track with a fixed or a guessed kind, RuleWord is
 	// the word that would place it so in every session, if there is one, and
 	// RuleFrom the kind that would lose the word.
 	Fixed    []string `json:"fixed,omitempty"`
 	RuleWord string   `json:"rule_word,omitempty"`
 	RuleFrom string   `json:"rule_from,omitempty"`
+	// Assistant says that the REAPER Assistant was shown the track, and what came of
+	// it. A row that is TidyAssistantGuess has the kind of the guess, starts unticked
+	// and changes nothing until it is ticked.
+	Assistant string `json:"assistant,omitempty"`
+}
+
+func (r TidyProposalRow) isGuess() bool { return r.Assistant == TidyAssistantGuess }
+
+// startsTicked is the tick of a row that nobody has touched.
+func (r TidyProposalRow) startsTicked() bool {
+	return r.ItemID != "" && !r.isGuess() && (r.Type != TidyRowGroup || r.Ticked)
 }
 
 func (r TidyProposalRow) validFixed() bool {
@@ -86,7 +98,7 @@ func (r TidyProposalRow) validFixed() bool {
 		}
 		seen[what] = true
 	}
-	return (r.RuleWord == "" || seen[TidyFixedKind] && !invalidTidyRuleText(r.RuleWord)) &&
+	return (r.RuleWord == "" || (seen[TidyFixedKind] || r.isGuess()) && !invalidTidyRuleText(r.RuleWord)) &&
 		(r.RuleFrom == "" || r.RuleWord != "" && validTidyID(r.RuleFrom))
 }
 
@@ -94,7 +106,9 @@ func (r TidyProposalRow) validate() error {
 	valid := !invalidOptionalText(r.Name, maxTidyNameBytes) && !invalidOptionalText(r.NewName, maxTidyNameBytes) &&
 		!invalidOptionalText(r.Label, maxTidyNameBytes) && !invalidRequiredText(r.Reason, maxTidyReasonBytes) &&
 		validOptionalTidyRGB(r.Color) && validOptionalTidyRGB(r.NewColor) && (r.ItemID == "" || validTidyID(r.ItemID)) &&
-		(!r.Ticked || r.Type == TidyRowGroup) && r.validFixed()
+		(!r.Ticked || r.Type == TidyRowGroup) && r.validFixed() &&
+		(r.Assistant == "" || r.Type == TidyRowTrack && tidyAssistantWords[r.Assistant] != "") &&
+		(!r.isGuess() || r.KindOrder > 0 && !slices.Contains(r.Fixed, TidyFixedKind))
 	switch r.Type {
 	case TidyRowTrack:
 		valid = valid && validTidyTrackGUID(r.TrackGUID) && !r.Removed && r.Place > 0 && r.NewPlace > 0 &&
@@ -161,6 +175,11 @@ func (r TidyProposalRow) line(group string) string {
 		changes = append(changes, "no change")
 	}
 	return fmt.Sprintf("Track %d %s: %s", r.Place, name, strings.Join(changes, ", "))
+}
+
+// reasons is the reason with what became of the track at the assistant.
+func (r TidyProposalRow) reasons() string {
+	return strings.TrimSpace(r.Reason + " " + tidyAssistantWords[r.Assistant])
 }
 
 func tidyColorText(color *TidyRGB) string {
@@ -438,28 +457,41 @@ func tidyNameFromFile(file string) string {
 // tidyTrackRows lists the groups on offer and then every track, with what the
 // standard changes on it, and the plan items that would carry it out. leftAlone
 // counts the tracks that stay out of a group because of the sound.
+//
+// The assistant's guesses come after all of that and only onto their own rows: every
+// other row, and every group, is what it would be without them.
 func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, fixes TidyFixes, withGroups bool) (rows []TidyProposalRow, items []TidyPlanItem, leftAlone int) {
 	tracks := state.Tracks
 	placements := placeTidyTracks(tracks, conventions.Roles, fixes.kinds())
-	names, shifted := fixes.names(), fixes.shifted()
-	used := make(map[string]bool, len(tracks))
-	for _, name := range names {
-		used[strings.ToLower(name)] = true
-	}
+	guesses := fixes.guesses(tracks, placements, conventions.Roles)
+	shifted := fixes.shifted()
 	orderRows := make([]tidyOrderRow, len(tracks))
 	for index, track := range tracks {
-		used[strings.ToLower(track.Name)] = true
-		orderRows[index] = tidyOrderRow{Depth: track.FolderDepth, Kind: placements[index].kindOrder, Ticked: true}
+		_, isGuess := guesses[index]
+		orderRows[index] = tidyOrderRow{Depth: track.FolderDepth, Kind: placements[index].kindOrder, Ticked: !isGuess}
 	}
-	order, _ := tidyOrder(orderRows, nil)
-	reader := newTidyGroupReader(state)
-	moved := tidyArrangement{before: reader.parents, after: reader.parents, order: order}.moved()
-	// A track that only makes room for one that the owner moved has nothing to tick.
-	order, _ = tidyOrder(orderRows, nil, fixes.steps(tracks)...)
-	places := make([]int, len(tracks))
-	for place, index := range order {
-		places[index] = place
+	reader, steps := newTidyGroupReader(state), fixes.steps(tracks)
+	arrange := func() (moved []bool, places []int) {
+		order, _ := tidyOrder(orderRows, nil)
+		moved = tidyArrangement{before: reader.parents, after: reader.parents, order: order}.moved()
+		// A track that only makes room for one that the owner moved has nothing to tick.
+		order, _ = tidyOrder(orderRows, nil, steps...)
+		places = make([]int, len(tracks))
+		for place, index := range order {
+			places[index] = place
+		}
+		return moved, places
 	}
+	moved, places := arrange()
+	for index, kind := range guesses {
+		// A guess says where its track goes when that guess is ticked as well.
+		untouched := orderRows[index]
+		orderRows[index].Kind, orderRows[index].Ticked = kind, true
+		withGuess, placesWithGuess := arrange()
+		moved[index], places[index] = withGuess[index], placesWithGuess[index]
+		orderRows[index] = untouched
+	}
+	newNames := fixes.newNames(tracks, placements, guesses, conventions.NameStyle)
 
 	var proposals []tidyGroupProposal
 	var notes map[int]string
@@ -491,16 +523,27 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, fixes 
 		rows, items = append(rows, row), append(items, item)
 	}
 
+	for index, kind := range guesses {
+		reason := conventions.Roles[kind-1].Label + ": the REAPER Assistant guessed this kind."
+		placements[index] = tidyPlacement{kind, reason}
+		if withGroups {
+			if notes[index] = reader.guessNote(index, kind, proposals, conventions); notes[index] == "" {
+				continue
+			}
+			joins[index] = !strings.HasPrefix(notes[index], "Stays") && !strings.HasPrefix(notes[index], tidyLeftAloneWords)
+		}
+	}
+
 	for index, track := range tracks {
+		_, isGuess := guesses[index]
 		row := TidyProposalRow{
 			Type: TidyRowTrack, TrackGUID: track.GUID, Name: track.Name, Color: track.Color, Depth: track.FolderDepth,
 			Place: index + 1, NewPlace: places[index] + 1, Joins: joins[index], Stays: notes[index] != "" && !joins[index],
 			Reason: clipTidyReason(strings.TrimSpace(placements[index].reason + " " + notes[index])),
 		}
 		payload := TidyPlanPayload{Move: moved[index] || row.Joins || shifted[track.GUID]}
-		ownName := names[track.GUID]
-		if ownName != "" && ownName != track.Name {
-			row.NewName, payload.NewName = ownName, &ownName
+		if name := newNames[index]; name != "" && name != track.Name {
+			row.NewName, payload.NewName = name, &name
 		}
 		if kind := placements[index].kindOrder; kind > 0 {
 			role := conventions.Roles[kind-1]
@@ -509,16 +552,8 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, fixes 
 				color := role.Color
 				row.NewColor, payload.Color = &color, &color
 			}
-			if ownName != "" {
-				// It is taken as typed, also when it is the name the track has.
-			} else if isDefaultTidyName(track.Name) {
-				if name := uniqueTidyName(styleTidyName(proposeTidyName(track), conventions.NameStyle), used); name != "" && name != track.Name {
-					row.NewName, payload.NewName = name, &name
-				}
-			} else if name := styleTidyName(track.Name, conventions.NameStyle); name != track.Name {
-				row.NewName, payload.NewName = name, &name
-			}
 		}
+		row.Assistant = fixes.assistantMark(track.GUID, row.KindOrder > 0, isGuess)
 		row.Fixed = fixes.marks(row)
 		if row.KindOrder == 0 && len(row.Fixed) > 0 {
 			row.Reason = tidyKindlessReason
@@ -534,6 +569,45 @@ func tidyTrackRows(state TidyInspectedState, conventions TidyConventions, fixes 
 		rows = append(rows, row)
 	}
 	return rows, items, leftAlone
+}
+
+// newNames are the names that the tracks get, by index: the owner's as typed, and the
+// ones that Tidy proposes for tracks that have a kind. A guess names only a track
+// without a name of its own. It comes last, so that no other name depends on it.
+func (f TidyFixes) newNames(tracks []TidyInspectedTrack, placements []tidyPlacement, guesses map[int]int, style string) []string {
+	own := f.names()
+	used := make(map[string]bool, len(tracks))
+	for _, name := range own {
+		used[strings.ToLower(name)] = true
+	}
+	for _, track := range tracks {
+		used[strings.ToLower(track.Name)] = true
+	}
+	names := make([]string, len(tracks))
+	for index, track := range tracks {
+		switch {
+		case own[track.GUID] != "":
+			// It is taken as typed, also when it is the name the track has.
+			names[index] = own[track.GUID]
+		case placements[index].kindOrder == 0:
+		case isDefaultTidyName(track.Name):
+			names[index] = uniqueTidyName(styleTidyName(proposeTidyName(track), style), used)
+		default:
+			names[index] = styleTidyName(track.Name, style)
+		}
+	}
+	for index, track := range tracks {
+		if _, isGuess := guesses[index]; !isGuess || own[track.GUID] != "" || !isDefaultTidyName(track.Name) {
+			continue
+		}
+		shown, _ := f.Assistant.track(track.GUID)
+		name := shown.Name
+		if name == "" {
+			name = proposeTidyName(track)
+		}
+		names[index] = uniqueTidyName(styleTidyName(name, style), used)
+	}
+	return names
 }
 
 // clipTidyReason keeps long names from making a reason too long for the plan.
@@ -584,7 +658,8 @@ func tidyOrderForRows(rows []TidyProposalRow, ticked, renamed map[string]bool, m
 		}
 		orderRow := tidyOrderRow{Depth: row.Depth, Kind: row.KindOrder, Joins: row.Joins}
 		orderRow.Ticked = row.ItemID != "" && ticked[row.ItemID]
-		orderRow.Idle = !renamed[row.TrackGUID] && (row.ItemID == "" || row.GroupOnly && !isTicked[row.KindOrder])
+		// A guess that is not ticked is like a track that nothing places.
+		orderRow.Idle = !renamed[row.TrackGUID] && !row.isGuess() && (row.ItemID == "" || row.GroupOnly && !isTicked[row.KindOrder])
 		at[row.TrackGUID] = len(orderRows)
 		if orderRow.Ticked && (orderRow.Kind > 0 || shifted[row.TrackGUID]) {
 			order.Movable = append(order.Movable, row.TrackGUID)

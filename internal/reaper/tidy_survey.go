@@ -47,7 +47,8 @@ type TidySurveyProposal struct {
 	Plan        *TidyEditPlan
 	Rows        []TidyProposalRow
 	AlreadyTidy bool
-	// UnplacedCount is how many tracks no word places.
+	// UnplacedCount is how many tracks have no kind: no word places them, and
+	// neither the owner nor the assistant gave them one.
 	UnplacedCount int
 	// OrderKept means the project ends inside an open group, so nothing moves.
 	OrderKept bool
@@ -290,14 +291,13 @@ func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 
 	proposal.Rows, plan.Items, proposal.LeftAloneCount = tidyTrackRows(state, conventions, fixes, withGroups)
 	ticked := make(map[string]bool, len(plan.Items))
-	for _, item := range plan.Items {
-		ticked[item.ID] = true
-	}
 	for _, row := range proposal.Rows {
+		if row.ItemID != "" {
+			ticked[row.ItemID] = row.startsTicked()
+		}
 		if row.Type != TidyRowGroup {
 			continue
 		}
-		ticked[row.ItemID] = row.Ticked
 		proposal.GroupCount++
 		if row.Ticked {
 			proposal.TickedGroupCount++
@@ -358,10 +358,11 @@ func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 
 	if len(plan.Items) == 0 {
 		// What is left alone still says why, so that the owner can fix it, and so
-		// does what they fixed, as many as a record can hold.
+		// does what they fixed or what the assistant was shown, as many as a record
+		// can hold.
 		proposal.AlreadyTidy = true
 		proposal.Rows = slices.DeleteFunc(proposal.Rows, func(row TidyProposalRow) bool {
-			return !row.Stays && row.KindOrder > 0 && len(row.Fixed) == 0
+			return !row.Stays && row.KindOrder > 0 && len(row.Fixed) == 0 && row.Assistant == ""
 		})
 		proposal.Rows = proposal.Rows[:min(len(proposal.Rows), maxTidyPlanItems)]
 		return proposal, nil

@@ -406,7 +406,7 @@ func TestTidyProposalOf019StaysOpenWithoutFixes(t *testing.T) {
 		t.Fatal(err)
 	}
 	record := song.record()
-	older := strings.Replace(string(data), `"schema_version": 4`, `"schema_version": 3`, 1)
+	older := strings.Replace(string(data), `"schema_version": 5`, `"schema_version": 3`, 1)
 	older = strings.Replace(older, "  \"tracks_id\": \""+record.TracksID+"\"\n", "", 1)
 	older = strings.Replace(older, "},\n}", "}\n}", 1)
 	if err := os.WriteFile(path, []byte(older), 0o600); err != nil {

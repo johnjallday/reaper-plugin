@@ -23,6 +23,10 @@ type TidyFixes struct {
 	// Moves are in the order they were made. Each starts from what the ones before
 	// it left.
 	Moves []TidyMove `json:"moves,omitempty"`
+	// Assistant is what the REAPER Assistant was shown and guessed. It is no change
+	// of the owner's, and it comes after everything else that places a track. What it
+	// points to is never changed in place.
+	Assistant *TidyAssistantLook `json:"assistant,omitempty"`
 }
 
 // TidyTrackFix is the kind, the name or both that the owner gave a track.
@@ -45,7 +49,7 @@ type TidyMove struct {
 }
 
 func (f TidyFixes) isEmpty() bool {
-	return len(f.Tracks)+len(f.Colors)+len(f.Moves) == 0
+	return len(f.Tracks)+len(f.Colors)+len(f.Moves) == 0 && f.Assistant == nil
 }
 
 func (f TidyFixes) validate() error {
@@ -72,7 +76,7 @@ func (f TidyFixes) validate() error {
 			return invalid
 		}
 	}
-	return nil
+	return f.Assistant.validate()
 }
 
 func invalidTidyTrackName(name string) bool {
@@ -81,11 +85,12 @@ func invalidTidyTrackName(name string) bool {
 }
 
 func (f TidyFixes) clone() TidyFixes {
-	return TidyFixes{Tracks: slices.Clone(f.Tracks), Colors: slices.Clone(f.Colors), Moves: slices.Clone(f.Moves)}
+	return TidyFixes{Tracks: slices.Clone(f.Tracks), Colors: slices.Clone(f.Colors), Moves: slices.Clone(f.Moves), Assistant: f.Assistant}
 }
 
 func (f TidyFixes) equal(other TidyFixes) bool {
-	return slices.Equal(f.Tracks, other.Tracks) && slices.Equal(f.Colors, other.Colors) && slices.Equal(f.Moves, other.Moves)
+	return slices.Equal(f.Tracks, other.Tracks) && slices.Equal(f.Colors, other.Colors) && slices.Equal(f.Moves, other.Moves) &&
+		f.Assistant == other.Assistant
 }
 
 func (f TidyFixes) track(guid string) TidyTrackFix {
