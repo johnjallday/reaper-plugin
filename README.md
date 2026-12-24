@@ -77,6 +77,13 @@ of track names, and the groups that arrive ticked. A preview shows what a sessio
 would look like, and nothing changes until Save rules. Tidy asks once for the
 type of each project file; a moved or copied file is asked about again.
 
+The same page opens from **REAPER Studio** in a Music Production Base, under
+**Session rules** beside Refresh, with no song open and REAPER closed. It edits
+the same rules. There it asks for no type of project, and its preview always
+shows sample tracks. Two pages open at once cannot overwrite each other: the
+second save is refused and offers a reload. Closing the pop-up with changes that
+are not saved drops them.
+
 The rules are kept once for the whole studio, in this plugin's data folder in Ori
 (`tidy-rules.json`; the type of each project is in `tidy-project-types.json`), and
 every song follows them. The file holds only what you changed, so the rest keeps
@@ -140,24 +147,27 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.18.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.19.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
-plus an Ori version that advertises `home_sheet_v1`, the one host feature 0.14.0
-added in the place of `project_facts_v1`: the first Ori release with Base sheets. The required host features are
+plus an Ori version that advertises `resource_catalog_surface_v1`, the one host
+feature 0.19.0 added: the first Ori release where a resource catalog can have a
+pop-up. The required host features are
 `independent_program_homes_v1`, `specialist_setup_journey_v1`,
 `setup_quests_v2`, `template_group_requirements_v1`, `blueprint_inputs_v1`,
-`home_profile_v1`, `resource_workspaces_v1`, and `home_sheet_v1`, eight,
-the most Ori accepts. Older hosts must refuse this
+`home_profile_v1`, `resource_workspaces_v1`, `home_sheet_v1`, and
+`resource_catalog_surface_v1`, nine. Older hosts must refuse this
 contract rather than ignore its ownership or placement rules. An Ori build
 without `independent_program_homes_v1` cannot safely resolve the separately
 owned Base, an Ori build without `blueprint_inputs_v1` would reject the typed
 `inputs` block, an Ori build without `home_profile_v1` does not know the
 `home_profile_facts` key, an Ori build without `resource_workspaces_v1`
-knows neither the `resource_catalog` key nor a resource team, and an Ori build
-without `home_sheet_v1` does not know the `sheet_fill` key. Each
+knows neither the `resource_catalog` key nor a resource team, an Ori build
+without `home_sheet_v1` does not know the `sheet_fill` key, and an Ori build
+without `resource_catalog_surface_v1` does not know the
+`resource_catalog_surface` key. Each
 condition therefore fails before partial registration; such a host keeps the
-release it has (0.13.0 for a host that reads project facts, 0.11.0 for one with
+release it has (0.18.0 for a host with Base sheets, 0.13.0 for a host that reads project facts, 0.11.0 for one with
 REAPER Studio support, 0.10.1 before it).
 
 ### Filling a Base's sheet for Ori (`sheet.fill`)
@@ -240,6 +250,17 @@ Unicode forms of such a name. The list changed on disk while REAPER was running,
 with no save or quit, but no delay is promised. A position or a refresh time is
 not proof that a project was opened, edited or saved: restarting REAPER after
 **Clear list** put cleared entries back.
+
+### REAPER Studio's Session rules (`studio.rules.read`, `studio.rules.preview`, `studio.rules.save`)
+
+The manifest's top-level `resource_catalog_surface` gives Ori's catalog page one
+pop-up, `ui/session-rules/`. Ori shows its button on every Studio bound to this
+plugin's catalog, older ones too, and keeps nothing about it in the Studio. The
+page is the one `ui/project-tidy/rules-page.js` draws on a song; the operations
+share the song's code and its `tidy-rules.json`, and differ in one thing: they
+need no project file and never read or write `tidy-project-types.json`. The
+song's `tidy.rules.*` still refuse a workspace with no project file. No agent is
+offered either set.
 
 ### REAPER Studio resource catalog (`studio.sources.read`, `studio.inventory.read`)
 
@@ -382,10 +403,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.18.0` release artifact is 9,814,274 bytes with SHA-256
-`d5f7f67794eecf9fdc939020162a7d90dfbc2e11e9453a2a720d957e5eb29dd6`.
+The `v0.19.0` release artifact is 9,830,786 bytes with SHA-256
+`e842b5258554962d4a65650e14a9d0ad40f6d6011eca531f451ed0bfe33dbd2f`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.18.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.19.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -394,10 +415,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.18.0
+make release-package VERSION=v0.19.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.18.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.19.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

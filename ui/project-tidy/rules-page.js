@@ -33,9 +33,24 @@ function chip(color) {
   return node;
 }
 
-// The page of session rules, a second screen of the pop-up. It works without
-// REAPER and without a proposal.
-export function createRulesPage({ root, sdk, onLeave, onSaved }) {
+export const SONG_OPERATIONS = Object.freeze({
+  read: "tidy.rules.read",
+  preview: "tidy.rules.preview",
+  save: "tidy.rules.save",
+});
+
+// The page of session rules. It is a second screen of a song's pop-up, and the
+// whole pop-up in REAPER Studio (ui/session-rules), which names its own
+// operations: they need no project file. It works without REAPER and without a
+// proposal.
+export function createRulesPage({
+  root,
+  sdk,
+  operations = SONG_OPERATIONS,
+  sampleNote = "Sample tracks: no survey has read this song yet.",
+  onLeave = () => {},
+  onSaved = async () => {},
+}) {
   const part = (name) => root.querySelector(`[data-rules-${name}]`);
   const nodes = {
     notice: part("notice"),
@@ -565,6 +580,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
         );
         if (button) button.textContent = name || "Untitled type";
         drawNameMark();
+        drawPreviewAs();
       },
     );
     return [
@@ -786,7 +802,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
     const turn = (previewTurn += 1);
     const type = shownType();
     try {
-      const preview = await sdk.invoke("tidy.rules.preview", {
+      const preview = await sdk.invoke(operations.preview, {
         rules: model.forPreview(),
         ...(type ? { type_id: type.id } : {}),
       });
@@ -815,7 +831,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
         "p",
         { class: "rules-hint" },
         preview.sample
-          ? "Sample tracks: no survey has read this song yet."
+          ? sampleNote
           : "This song's tracks, as the latest survey read them.",
       ),
       h(
@@ -932,7 +948,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
     drawBar();
     let result;
     try {
-      result = await sdk.invoke("tidy.rules.save", {
+      result = await sdk.invoke(operations.save, {
         revision: model.revision,
         rules: model.draft,
       });
@@ -991,7 +1007,7 @@ export function createRulesPage({ root, sdk, onLeave, onSaved }) {
   async function load(message = "") {
     say("Reading the rules…");
     try {
-      view = await sdk.invoke("tidy.rules.read", {});
+      view = await sdk.invoke(operations.read, {});
     } catch (error) {
       nodes.body.hidden = true;
       say("");

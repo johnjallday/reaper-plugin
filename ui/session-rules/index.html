@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Session rules</title>
+    <link rel="stylesheet" href="../project-tidy/style.css" />
+  </head>
+  <body>
+    <main class="rules" data-rules-screen aria-labelledby="rules-title">
+      <header class="rules-head">
+        <!-- Ori's title bar already shows it: this pop-up is only this page. -->
+        <h1 id="rules-title" class="sr-only" tabindex="-1">Session rules</h1>
+        <p>
+          How Tidy lays out a session. The rules are kept once and followed on
+          every song. Nothing is saved until you press Save rules.
+        </p>
+      </header>
+      <div class="rules-notice" data-rules-notice hidden></div>
+      <output class="outcome" data-rules-said aria-live="polite"
+        >Opening the rules…</output
+      >
+      <fieldset class="rules-body" data-rules-body hidden>
+        <legend class="sr-only">Session rules</legend>
+        <div
+          class="rules-tabs"
+          data-rules-tabs
+          role="group"
+          aria-label="Rules for"
+        ></div>
+        <div class="rules-columns">
+          <section class="rules-card" data-rules-editor></section>
+          <aside class="rules-card" aria-labelledby="preview-title">
+            <h2 id="preview-title">How a session would look</h2>
+            <p class="preview-as" data-rules-preview-as></p>
+            <div data-rules-preview></div>
+          </aside>
+        </div>
+      </fieldset>
+      <div class="rules-bar" data-rules-bar hidden></div>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

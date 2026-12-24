@@ -46,6 +46,18 @@ type tidyRulesInForce struct {
 	id string
 }
 
+// tidyStudioRules are the rules for every session, on their own: no project file,
+// no type of project, and nothing of REAPER.
+func tidyStudioRules(host HostContext) (tidyRulesInForce, error) {
+	embedded, err := embeddedTidyConventions()
+	if err != nil {
+		return tidyRulesInForce{}, err
+	}
+	rules := tidyRulesInForce{standard: standardTidyRules(embedded)}
+	rules.tidyLoadedRules = newTidyDataStore(host).loadRules(rules.standard)
+	return rules, nil
+}
+
 func tidyRulesFor(host HostContext) (tidyRulesInForce, error) {
 	embedded, err := embeddedTidyConventions()
 	if err != nil {
@@ -55,10 +67,11 @@ func tidyRulesFor(host HostContext) (tidyRulesInForce, error) {
 	if err != nil {
 		return tidyRulesInForce{}, err
 	}
-	store := newTidyDataStore(host)
-	rules := tidyRulesInForce{standard: standardTidyRules(embedded)}
-	rules.tidyLoadedRules = store.loadRules(rules.standard)
-	chosen, typesErr := store.projectType(project)
+	rules, err := tidyStudioRules(host)
+	if err != nil {
+		return tidyRulesInForce{}, err
+	}
+	chosen, typesErr := newTidyDataStore(host).projectType(project)
 	rules.typeRule = rules.Rules.typeRule(chosen)
 	typeID := ""
 	switch {
@@ -126,8 +139,19 @@ type TidyTypeChooseInput struct {
 	TypeID string `json:"type_id"`
 }
 
+// The page opens from a song and from the REAPER Studio. Both read and save the
+// same file through the same code: the Studio's operations only leave out the
+// project file, so that a song whose file is gone still refuses as it did.
 func (s *Service) ReadTidyRules(host HostContext) (TidyRulesView, error) {
-	rules, err := tidyRulesFor(host)
+	return s.readRules(host, tidyRulesFor)
+}
+
+func (s *Service) ReadStudioRules(host HostContext) (TidyRulesView, error) {
+	return s.readRules(host, tidyStudioRules)
+}
+
+func (s *Service) readRules(host HostContext, inForce func(HostContext) (tidyRulesInForce, error)) (TidyRulesView, error) {
+	rules, err := inForce(host)
 	if s == nil || err != nil {
 		return TidyRulesView{}, errors.New("tidy session rules are unavailable")
 	}
@@ -141,12 +165,20 @@ func (s *Service) ReadTidyRules(host HostContext) (TidyRulesView, error) {
 // that the page opened with. One process serves every pop-up, so the lock closes
 // the gap between looking and writing.
 func (s *Service) SaveTidyRules(host HostContext, input TidyRulesSaveInput) (TidyRulesSaveResult, error) {
+	return s.saveRules(host, input, tidyRulesFor)
+}
+
+func (s *Service) SaveStudioRules(host HostContext, input TidyRulesSaveInput) (TidyRulesSaveResult, error) {
+	return s.saveRules(host, input, tidyStudioRules)
+}
+
+func (s *Service) saveRules(host HostContext, input TidyRulesSaveInput, inForce func(HostContext) (tidyRulesInForce, error)) (TidyRulesSaveResult, error) {
 	if s == nil {
 		return TidyRulesSaveResult{}, errors.New("tidy session rules are unavailable")
 	}
 	s.tidyDataMu.Lock()
 	defer s.tidyDataMu.Unlock()
-	rules, err := tidyRulesFor(host)
+	rules, err := inForce(host)
 	if err != nil {
 		return TidyRulesSaveResult{}, errors.New("tidy session rules are unavailable")
 	}
@@ -205,7 +237,8 @@ type TidyRulesPreviewInput struct {
 
 // TidyRulesPreview is how a session would look under rules that are not saved.
 type TidyRulesPreview struct {
-	// Sample means that no survey has read this song yet.
+	// Sample means that these are not a song's own tracks: no survey has read the
+	// song yet, or the page is the Studio's.
 	Sample    bool               `json:"sample"`
 	TooLarge  bool               `json:"too_large"`
 	Total     int                `json:"total"`
@@ -226,20 +259,34 @@ type TidyPreviewTrack struct {
 // PreviewTidyRules runs the survey's own code over the tracks that the last
 // survey read, so that the page cannot promise what a proposal would not do.
 func (s *Service) PreviewTidyRules(host HostContext, input TidyRulesPreviewInput) (TidyRulesPreview, error) {
+	store, err := tidyStoreForHost(host)
+	if s == nil || err != nil {
+		return TidyRulesPreview{}, errors.New("tidy preview is unavailable")
+	}
+	if state, found := store.ReadTracks(); found {
+		return previewTidyState(state, false, input)
+	}
+	return previewTidyState(sampleTidyState(), true, input)
+}
+
+// PreviewStudioRules shows the sample session: a Studio has no song of its own.
+func (s *Service) PreviewStudioRules(input TidyRulesPreviewInput) (TidyRulesPreview, error) {
+	if s == nil {
+		return TidyRulesPreview{}, errors.New("tidy preview is unavailable")
+	}
+	return previewTidyState(sampleTidyState(), true, input)
+}
+
+func previewTidyState(state TidyInspectedState, sample bool, input TidyRulesPreviewInput) (TidyRulesPreview, error) {
 	embedded, err := embeddedTidyConventions()
-	store, storeErr := tidyStoreForHost(host)
-	if s == nil || err != nil || storeErr != nil {
+	if err != nil {
 		return TidyRulesPreview{}, errors.New("tidy preview is unavailable")
 	}
 	rules := input.Rules.cleaned()
 	if rules.checkShape(standardTidyRules(embedded)) != nil {
 		return TidyRulesPreview{}, errors.New("tidy session rules are invalid")
 	}
-	preview := TidyRulesPreview{Tracks: []TidyPreviewTrack{}}
-	state, found := store.ReadTracks()
-	if !found {
-		state, preview.Sample = sampleTidyState(), true
-	}
+	preview := TidyRulesPreview{Sample: sample, Tracks: []TidyPreviewTrack{}}
 	state.Markers = nil
 	conventions := rules.conventionsFor(input.TypeID, embedded)
 	proposal, err := GenerateTidySurvey(state, conventions, "preview", "")
