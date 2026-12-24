@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -274,7 +275,7 @@ func TestTidyServiceShowsAProposalWithoutGroupsAsOutdated(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		older := strings.Replace(strings.Replace(string(data), `"schema_version": 3`, `"schema_version": 2`, 1), `"schema_version":3`, `"schema_version":2`, 1)
+		older := regexp.MustCompile(`"schema_version": ?[34]`).ReplaceAllString(string(data), `"schema_version": 2`)
 		if older == string(data) {
 			t.Fatalf("%s has no schema version", path)
 		}

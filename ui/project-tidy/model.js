@@ -57,8 +57,16 @@ export function normalizeReport(value) {
   };
 }
 
+const FIXES = ["kind", "name", "place", "color"];
+
 function normalizeRow(row) {
   return {
+    // The place names a track for a fix, as the survey read it.
+    place: safeCount(row?.place),
+    kindId: safeText(row?.kind_id, 64),
+    fixed: FIXES.filter((fix) => row?.fixed?.includes?.(fix)),
+    ruleWord: safeText(row?.rule_word, 160),
+    ruleFrom: safeText(row?.rule_from, 64),
     selectable: row?.selectable === true,
     track: row?.type === "track",
     group: row?.type === "group",
@@ -79,10 +87,25 @@ function normalizeRow(row) {
   };
 }
 
+// What stays the same about a row when a fix makes the proposal again.
+function rowKey(row) {
+  if (row.track) return `track:${row.place}`;
+  if (row.group) return `group:${row.kindId || row.kindOrder}`;
+  return `marker:${row.label}`;
+}
+
+function normalizeKind(value) {
+  const id = safeText(value?.id, 64);
+  const name = safeText(value?.name, 64);
+  const color = safeColor(value?.color);
+  return id && name && color ? { id, name, color } : null;
+}
+
 // The rows stay as the plugin sent them: a row is picked by its number among
 // the ones that can be ticked, so dropping one would pick another track. Every
-// row starts ticked but the groups that the session rules do not tick.
-export function normalizeProposal(value = {}) {
+// row starts ticked but the groups that the session rules do not tick. The ticks
+// that the person set on the same proposal before stay.
+export function normalizeProposal(value = {}, before = null) {
   const state = STATES.has(value.state) ? value.state : "none";
   const id = safeText(value.proposal_id, 64);
   const rows = (Array.isArray(value.rows) ? value.rows : []).map(normalizeRow);
@@ -92,9 +115,20 @@ export function normalizeProposal(value = {}) {
   trackLevels(tracks).forEach((level, index) => {
     tracks[index].level = level;
   });
+  for (const row of rows) row.key = rowKey(row);
   const open = state === "open" && Boolean(id) && number > 0;
+  const ticks = new Map(before && before.id === id ? before.ticks : []);
   return {
     id,
+    revision: safeCount(value.revision),
+    fixable: value.fixable === true && (open || state === "already_tidy"),
+    kinds: (Array.isArray(value.kinds) ? value.kinds : [])
+      .map(normalizeKind)
+      .filter(Boolean),
+    moves: (Array.isArray(value.moves) ? value.moves : [])
+      .filter((move) => safeCount(move?.place) && Number.isInteger(move?.by))
+      .map((move) => ({ at: move.place - 1, by: move.by })),
+    ticks,
     state,
     outdatedBy: value.outdated_by === "rules" ? "rules" : "version",
     open,
@@ -105,7 +139,11 @@ export function normalizeProposal(value = {}) {
     selected: new Set(
       open
         ? rows
-            .filter((row) => row.number && (!row.group || row.ticked))
+            .filter(
+              (row) =>
+                row.number &&
+                (ticks.get(row.key) ?? (!row.group || row.ticked)),
+            )
             .map((row) => row.number)
         : [],
     ),
@@ -114,7 +152,8 @@ export function normalizeProposal(value = {}) {
 }
 
 // Reads every page of a proposal through read(input).
-export async function readProposal(read) {
+// before() is asked at the end, so that a tick set while the pages arrive counts.
+export async function readProposal(read, before = () => null) {
   const first = await read({});
   const rows = [...(first.rows || [])];
   while (rows.length < (first.total_rows || 0)) {
@@ -122,17 +161,22 @@ export async function readProposal(read) {
       proposal_id: first.proposal_id,
       offset: rows.length,
     });
+    if ((page.revision || 0) !== (first.revision || 0))
+      throw new Error("The proposal changed while it was read.");
     if (!page.rows?.length) throw new Error("The proposal is incomplete.");
     rows.push(...page.rows);
   }
-  return normalizeProposal({ ...first, rows });
+  return normalizeProposal({ ...first, rows }, before());
 }
 
 export function toggleSelection(proposal, number, checked) {
   const selected = new Set(proposal.selected);
   if (checked) selected.add(number);
   else selected.delete(number);
-  return { ...proposal, selected };
+  const ticks = new Map(proposal.ticks);
+  const row = proposal.rows.find((candidate) => candidate.number === number);
+  if (row) ticks.set(row.key, checked);
+  return { ...proposal, selected, ticks };
 }
 
 // The kinds whose group row is ticked.
@@ -166,24 +210,50 @@ export function canApply(proposal) {
   return Boolean(proposal?.open && selection(proposal).length > 0);
 }
 
+function arrangedTracks(proposal, moves, forced = null) {
+  const ticked = new Set(selection(proposal));
+  const open = openRows(proposal);
+  return trackOrder(
+    proposal.rows
+      .filter((row) => row.track)
+      .map((row) => ({
+        depth: row.depth,
+        kind: row.kindOrder,
+        ticked: row === forced || ticked.has(row.number),
+        idle: !open.has(row.number),
+        joins: row.joins,
+      })),
+    tickedGroups(proposal).map((row) => ({
+      kind: row.kindOrder,
+      at: row.groupPlace - 1,
+    })),
+    moves,
+  );
+}
+
+// Whether one step up (-1) or down (1) changes anything. A row that is left out
+// stays where it is, and a group's tracks do not leave it.
+export function canMove(proposal, row, by) {
+  if (!proposal.open || !proposal.fixable || !row.track) return false;
+  if (row.number && !proposal.selected.has(row.number)) return false;
+  const before = arrangedTracks(proposal, proposal.moves, row);
+  const after = arrangedTracks(
+    proposal,
+    [...proposal.moves, { at: row.place - 1, by }],
+    row,
+  );
+  return before.some((index, place) => index !== after[place]);
+}
+
 // Place before and after for each row, counted from 1; null for a marker. A new
 // group has no place before, and none after until enough of its tracks join.
 export function trackPlaces(proposal) {
   const tracks = proposal.rows.filter((row) => row.track);
   const groups = tickedGroups(proposal);
-  const ticked = new Set(selection(proposal));
-  const open = openRows(proposal);
   const after = [];
-  trackOrder(
-    tracks.map((row) => ({
-      depth: row.depth,
-      kind: row.kindOrder,
-      ticked: ticked.has(row.number),
-      idle: !open.has(row.number),
-      joins: row.joins,
-    })),
-    groups.map((row) => ({ kind: row.kindOrder, at: row.groupPlace - 1 })),
-  ).forEach((index, place) => (after[index] = place + 1));
+  arrangedTracks(proposal, proposal.moves).forEach(
+    (index, place) => (after[index] = place + 1),
+  );
   let index = -1;
   return proposal.rows.map((row) => {
     if (row.group) {
@@ -201,8 +271,7 @@ export function trackPlaces(proposal) {
 }
 
 // "1-40,42": short enough for an assistant to copy, with a count to check it.
-export function applyVariables(proposal) {
-  if (!canApply(proposal)) return null;
+export function selectedRows(proposal) {
   const numbers = selection(proposal);
   const ranges = [];
   for (const number of numbers) {
@@ -211,13 +280,22 @@ export function applyVariables(proposal) {
     else ranges.push([number, number]);
   }
   return {
-    proposal_id: proposal.id,
     selected_rows: ranges
       .map(([first, last]) =>
         first === last ? `${first}` : `${first}-${last}`,
       )
       .join(","),
     selected_count: numbers.length,
+  };
+}
+
+// The revision holds the numbers to the rows that are shown.
+export function applyVariables(proposal) {
+  if (!canApply(proposal)) return null;
+  return {
+    proposal_id: proposal.id,
+    proposal_revision: proposal.revision,
+    ...selectedRows(proposal),
   };
 }
 
@@ -233,6 +311,31 @@ export function reportSummary(report) {
   return `${parts.join(", ")}.${order || ""}`;
 }
 
+function unplacedNote(count) {
+  if (!count) return "";
+  return count === 1
+    ? " 1 track is left alone because no word places it."
+    : ` ${count} tracks are left alone because no word places them.`;
+}
+
+function surveyFirst(proposal) {
+  return proposal.fixable || !proposal.rows.length
+    ? ""
+    : " To change a row yourself, run a fresh survey first.";
+}
+
+// What the person changed on a row, or nothing.
+export function fixedNote(row) {
+  const own = row.fixed.filter((fix) => fix !== "color");
+  const parts = [];
+  if (own.length)
+    parts.push(
+      `its ${own.length > 1 ? `${own.slice(0, -1).join(", ")} and ` : ""}${own.at(-1)}`,
+    );
+  if (row.fixed.includes("color")) parts.push(`the color of ${row.kind}`);
+  return parts.length ? `You changed ${parts.join(", and ")}.` : "";
+}
+
 export function proposalMessage(proposal) {
   switch (proposal?.state) {
     case "open": {
@@ -246,15 +349,14 @@ export function proposalMessage(proposal) {
       else if (groupRows.length)
         groups = " Groups are ticked as your session rules say.";
       const changes = `${count} change${count === 1 ? "" : "s"} ready for review.${groups}`;
-      if (!proposal.unplaced) return changes;
-      return `${changes} ${proposal.unplaced} track${proposal.unplaced === 1 ? " is" : "s are"} left alone because no word places ${proposal.unplaced === 1 ? "it" : "them"}.`;
+      return `${changes}${unplacedNote(proposal.unplaced)}${surveyFirst(proposal)}`;
     }
     case "outdated":
       return proposal.outdatedBy === "rules"
         ? "This proposal is out of date: the session rules or the type of this project changed after it was made. Run a fresh survey."
         : "This proposal was made by an earlier version. Run a fresh survey.";
     case "already_tidy":
-      return "The latest survey found nothing to change.";
+      return `The latest survey found nothing to change.${unplacedNote(proposal.unplaced)}${surveyFirst(proposal)}`;
     case "dismissed":
       return "The latest proposal was dismissed. REAPER was not changed.";
     case "superseded":
@@ -286,7 +388,7 @@ export function normalizeTypes(status) {
 }
 
 // What makes the panel read the proposal again. The types are left out: another
-// list of them changes no row, and a read ticks every row again.
+// list of them changes no row.
 export function proposalKey(status) {
   return JSON.stringify({
     ...status,

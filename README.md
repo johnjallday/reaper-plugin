@@ -69,6 +69,23 @@ left alone. Only a track with no name of its own, or a default one such as
 one letter case. A group moves as one block. Markers and regions can
 be renamed, and an exact duplicate marker removed.
 
+**You can change the proposal before you apply it.** Press **Change** on a row
+to give the track another kind, type another new name or move it up or down
+among the tracks beside it, and on any row of a kind to change that kind's color.
+The proposal is made again at once from the tracks the survey read, so the color,
+the group and every other row follow, and your ticks stay. A changed row says
+so and has a way back. The changes belong to this proposal: the next survey
+starts without them. Apply carries out the rows as they stood when you pressed
+it; if you changed the proposal after the press, it applies nothing and says so.
+Your change never moves a track where the sound would change.
+
+**Two changes can become a session rule**, with **Save as a rule**: a kind, for a
+word that you see and can change first, and a color. The rule is saved only when
+that word really puts this track under that kind, and it is then on the page of
+session rules as one that you set. When the word belongs to a kind of the
+standard, it stops being a word of that kind. A name and a place stay changes to
+one proposal.
+
 **Session rules** say how Tidy lays out a session. "Edit rules" in the pop-up
 opens them on a page: the kinds of tracks with their colors and the words that
 place a track, which are the same in every session, and for each type of project
@@ -147,7 +164,7 @@ The waveform in `icon.png` identifies the plugin on Ori hosts that show package
 icons. Earlier hosts ignore the image. It ships with the plugin source, not
 inside the service executable.
 
-The first supported service artifact is **macOS arm64**. Version **0.19.0** uses
+The first supported service artifact is **macOS arm64**. Version **0.20.0** uses
 Workspace Surface protocol v1 and requires Music Project Management `v0.1.0` or
 newer (`v0.4.0` or newer for REAPER Studio, `v0.7.0` or newer to fill a sheet)
 plus an Ori version that advertises `resource_catalog_surface_v1`, the one host
@@ -403,10 +420,10 @@ restaffed. Connect a fresh external `.rpp` folder
 through the reviewed existing-project flow; its files stay in place and grouping
 still grants no filesystem or runtime permission.
 
-The `v0.19.0` release artifact is 9,830,786 bytes with SHA-256
-`e842b5258554962d4a65650e14a9d0ad40f6d6011eca531f451ed0bfe33dbd2f`.
+The `v0.20.0` release artifact is 9,982,018 bytes with SHA-256
+`16215e726dfb0019ad9721518de813cc54c9b3766314bc99380441b167ed02e6`.
 The tag-triggered release workflow rebuilds and verifies those exact bytes before
-publishing the manifest's `v0.19.0` release URL. Ori's reviewed floor update is a
+publishing the manifest's `v0.20.0` release URL. Ori's reviewed floor update is a
 separate host release step; existing installed plugins and reviewed pins are not
 rewritten merely because this release exists.
 Build and verify the artifact reproducibly with:
@@ -415,10 +432,10 @@ Build and verify the artifact reproducibly with:
 make artifact-local
 make test
 make test-ui
-make release-package VERSION=v0.19.0
+make release-package VERSION=v0.20.0
 ```
 
-Packaging is local and does not publish. Pushing the approved `v0.19.0` tag
+Packaging is local and does not publish. Pushing the approved `v0.20.0` tag
 triggers the release workflow and uploads the verified binary plus its checksum.
 See [quest migration](docs/setup-quest-migration.md) for the ownership/resume
 test, validation boundaries, and remaining rollout steps.

@@ -440,7 +440,7 @@ func TestTidyPreviewFollowsRulesThatAreNotSaved(t *testing.T) {
 	for index := range 700 {
 		state.Tracks = append(state.Tracks, TidyInspectedTrack{Index: index + 1, Name: strings.Repeat("kick ", 60), GUID: fmt.Sprintf("{%08X-0000-4000-8000-000000000001}", index)})
 	}
-	if err := store.WriteTracks(state); err != nil {
+	if _, err := store.WriteTracks(state); err != nil {
 		t.Fatal(err)
 	}
 	preview, err = service.PreviewTidyRules(host, TidyRulesPreviewInput{Rules: view.Rules})
@@ -510,7 +510,7 @@ func TestTidyPlacesByTheLongestWordAndTheNameOfAKind(t *testing.T) {
 	for name, want := range map[string]int{
 		"lead vox 2": 2, "vox": 1, "vocal double": 1, "Vocal throws": 3, "throw 1": 3, "vox throw": 0, "LEAD VOCALS": 2,
 	} {
-		if got := placeTidyTracks([]TidyInspectedTrack{{Name: name}}, roles)[0].kindOrder; got != want {
+		if got := placeTidyTracks([]TidyInspectedTrack{{Name: name}}, roles, nil)[0].kindOrder; got != want {
 			t.Errorf("%q is kind %d, not %d", name, got, want)
 		}
 	}

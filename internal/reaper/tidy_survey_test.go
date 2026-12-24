@@ -113,7 +113,8 @@ func TestGenerateTidySurveyAlreadyTidyAndUnknownRolesAreValidNoChangeOutcomes(t 
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !proposal.AlreadyTidy || proposal.Plan != nil || len(proposal.Rows) != 0 {
+	// The track that nothing places keeps its row, so that the owner can place it.
+	if !proposal.AlreadyTidy || proposal.Plan != nil || len(proposal.Rows) != 1 || proposal.Rows[0].Name != "Mystery" || proposal.Rows[0].ItemID != "" {
 		t.Fatalf("already-tidy proposal = %+v", proposal)
 	}
 

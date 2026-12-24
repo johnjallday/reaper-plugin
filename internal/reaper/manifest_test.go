@@ -266,7 +266,7 @@ func TestContributionDeclaresGrantGatedAgentOperationsWithoutPortableMCP(t *test
 	if err := json.Unmarshal(data, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	if manifest.Name != "reaper-plugin" || manifest.Version != "0.19.0" || len(manifest.Capabilities) != 1 {
+	if manifest.Name != "reaper-plugin" || manifest.Version != "0.20.0" || len(manifest.Capabilities) != 1 {
 		t.Fatalf("manifest = %+v", manifest)
 	}
 	operations := map[string]bool{}
@@ -276,6 +276,12 @@ func TestContributionDeclaresGrantGatedAgentOperationsWithoutPortableMCP(t *test
 	for _, required := range []string{"state.read", "actions.list", "actions.run_safe", "actions.run_confirmed", "scripts.list", "draft.validate", "draft.run", "tidy.survey", "tidy.apply_selection"} {
 		if !operations[required] {
 			t.Errorf("agent operation %q is not declared", required)
+		}
+	}
+	// Changing a proposal and saving a rule are the owner's alone.
+	for _, own := range []string{"tidy.proposal.fix", "tidy.proposal.save_rule", "tidy.rules.save", "tidy.type.choose"} {
+		if operations[own] {
+			t.Errorf("the assistant can call %q", own)
 		}
 	}
 	if _, err := os.Stat(filepath.Join(root, ".mcp.json")); !os.IsNotExist(err) {

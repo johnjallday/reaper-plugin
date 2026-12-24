@@ -98,7 +98,7 @@ func TestTidyArtifactStorePersistsAlreadyTidyAndDismissedLifecycle(t *testing.T)
 		!strings.Contains(stored.Summary, "Project already tidy") {
 		t.Fatalf("already tidy = %+v", stored)
 	}
-	if _, err := os.Stat(filepath.Join(root, "tidy", tidyPlanFileName("survey-tidy"))); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(root, "tidy", tidyPlanFileName("survey-tidy", 0))); !os.IsNotExist(err) {
 		t.Fatalf("already-tidy outcome wrote an edit plan: %v", err)
 	}
 }
@@ -132,7 +132,7 @@ func TestTidyArtifactStoreRejectsNonMonotonicAndTamperedArtifacts(t *testing.T) 
 		t.Fatalf("non-monotonic proposal identity was accepted")
 	}
 
-	planPath := filepath.Join(root, "tidy", tidyPlanFileName("survey-z"))
+	planPath := filepath.Join(root, "tidy", tidyPlanFileName("survey-z", 0))
 	if err := os.Remove(planPath); err != nil {
 		t.Fatal(err)
 	}

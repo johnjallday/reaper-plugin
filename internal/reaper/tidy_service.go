@@ -42,6 +42,7 @@ type TidySurfaceStatus struct {
 	ProposalID        string `json:"proposal_id,omitempty"`
 	HasOpenProposal   bool   `json:"has_open_proposal"`
 	ItemCount         int    `json:"item_count"`
+	Revision          int    `json:"revision"`
 	AlreadyTidy       bool   `json:"already_tidy"`
 	UpdatedAt         string `json:"updated_at,omitempty"`
 	LastReportOutcome string `json:"last_report_outcome,omitempty"`
@@ -64,6 +65,27 @@ type TidyProposalView struct {
 	Offset          int                  `json:"offset"`
 	Rows            []TidyRowView        `json:"rows"`
 	LastReport      *TidyApplyReportView `json:"last_report,omitempty"`
+	// Revision changes with every fix. The rest is on the first page of a proposal
+	// that can be reviewed. Fixable is false when the tracks it was made from are not
+	// kept any more, and then there are no Kinds to choose.
+	Revision int            `json:"revision"`
+	Fixable  bool           `json:"fixable"`
+	Kinds    []TidyKindView `json:"kinds,omitempty"`
+	Moves    []TidyMoveView `json:"moves,omitempty"`
+}
+
+// TidyKindView is a kind to choose, with the color it has on this proposal.
+type TidyKindView struct {
+	ID    string  `json:"id"`
+	Name  string  `json:"name"`
+	Color TidyRGB `json:"color"`
+}
+
+// TidyMoveView is one move of the owner's. Place names the track, from 1, as the
+// survey read it.
+type TidyMoveView struct {
+	Place int `json:"place"`
+	By    int `json:"by"`
 }
 
 // TidyRowView is one proposal row as the panel gets it. It has no track
@@ -87,6 +109,13 @@ type TidyRowView struct {
 	// is absent for a new group.
 	GroupPlace int    `json:"group_place,omitempty"`
 	Reason     string `json:"reason"`
+	// Place is a track's place now, from 1, and names it for a fix.
+	Place  int      `json:"place,omitempty"`
+	KindID string   `json:"kind_id,omitempty"`
+	Fixed  []string `json:"fixed,omitempty"`
+	// RuleFrom is the name of the kind that would lose RuleWord.
+	RuleWord string `json:"rule_word,omitempty"`
+	RuleFrom string `json:"rule_from,omitempty"`
 }
 
 // TidyApplyReportView counts every row and lists the ones that were not
@@ -158,6 +187,8 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	if err != nil {
 		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
 	}
+	s.tidyProposalMu.Lock()
+	defer s.tidyProposalMu.Unlock()
 	latest, found, err := store.LatestProposal()
 	if err != nil {
 		return TidySurfaceStatus{}, errors.New("tidy status is unavailable")
@@ -177,6 +208,7 @@ func (s *Service) TidyStatus(host HostContext) (TidySurfaceStatus, error) {
 	}
 	status.State, status.OutdatedBy = tidySurfaceState(latest.Record, rules.id)
 	status.ProposalID, status.ItemCount = latest.Record.ProposalID, latest.Record.itemCount()
+	status.Revision = latest.Record.Revision
 	status.HasOpenProposal = status.State == TidyProposalStatusOpen
 	status.AlreadyTidy = status.State == TidyProposalStatusAlreadyTidy
 	status.UpdatedAt = latest.Record.CreatedAt.UTC().Format(time.RFC3339Nano)
@@ -206,6 +238,8 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 	if err != nil {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
 	}
+	s.tidyProposalMu.Lock()
+	defer s.tidyProposalMu.Unlock()
 	var stored TidyStoredProposal
 	if strings.TrimSpace(input.ProposalID) == "" {
 		var found bool
@@ -240,11 +274,15 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 		ConventionsNote: stored.Record.ConventionsNote,
 		UnplacedCount:   stored.Record.UnplacedCount,
 		TotalRows:       len(rows), Offset: input.Offset,
-		Rows: tidyRowPage(rows, stored.Record.KindNames, input.Offset),
+		Rows:     tidyRowPage(rows, stored.Record.KindNames, input.Offset),
+		Revision: stored.Record.Revision,
 	}
 	if input.Offset > 0 {
-		// The first page already carried the report.
+		// The first page already carried the report and what a fix needs.
 		return view, nil
+	}
+	if view.HasOpenProposal || view.AlreadyTidy {
+		view.forFixes(store, stored.Record, rules.conventions)
 	}
 	if report, reportFound, reportErr := store.LatestApplyReport(); reportErr != nil {
 		return TidyProposalView{}, errors.New("tidy proposal is unavailable")
@@ -259,6 +297,27 @@ func (s *Service) ReadTidyProposal(host HostContext, input TidyProposalReadInput
 	return view, nil
 }
 
+func (v *TidyProposalView) forFixes(store *TidyArtifactStore, record TidyProposalRecord, conventions TidyConventions) {
+	// An apply carries out the moves whether or not a row can still be changed.
+	fixes := record.fixes()
+	at := make(map[string]int, len(record.Rows))
+	for _, row := range record.Rows {
+		if row.Type == TidyRowTrack {
+			at[row.TrackGUID] = row.Place - 1
+		}
+	}
+	for _, step := range tidySteps(fixes.Moves, at) {
+		v.Moves = append(v.Moves, TidyMoveView{Place: step.At + 1, By: step.By})
+	}
+	if _, found := store.TracksOf(record); !found {
+		return
+	}
+	v.Fixable = true
+	for _, role := range fixes.colored(conventions.Roles) {
+		v.Kinds = append(v.Kinds, TidyKindView{ID: role.Name, Name: role.Label, Color: role.Color})
+	}
+}
+
 func tidyRowPage(rows []TidyProposalRow, kindNames map[string]string, offset int) []TidyRowView {
 	page := []TidyRowView{}
 	size := 0
@@ -267,9 +326,12 @@ func tidyRowPage(rows []TidyProposalRow, kindNames map[string]string, offset int
 			Selectable: row.ItemID != "", Type: row.Type, Label: row.Label, Name: row.Name, NewName: row.NewName,
 			Removed: row.Removed, Color: row.Color, NewColor: row.NewColor, Depth: row.Depth,
 			Kind: kindNames[row.Kind], KindOrder: row.KindOrder, Joins: row.Joins, GroupOnly: row.GroupOnly, Ticked: row.Ticked, Reason: row.Reason,
+			KindID: row.Kind, Fixed: row.Fixed, RuleWord: row.RuleWord, RuleFrom: kindNames[row.RuleFrom],
 		}
 		if row.Type == TidyRowGroup {
 			view.GroupPlace = row.Place
+		} else {
+			view.Place = row.Place
 		}
 		size += tidyEncodedSize(view)
 		if len(page) == maxTidyPageRows || len(page) > 0 && size > maxTidyPageBytes {
@@ -344,6 +406,8 @@ func (s *Service) DismissTidyProposal(host HostContext, input TidyProposalAction
 		return OperationResult{}, errors.New("tidy proposal is unavailable")
 	}
 	store, err := tidyStoreForHost(host)
+	s.tidyProposalMu.Lock()
+	defer s.tidyProposalMu.Unlock()
 	if err != nil || store.DismissProposal(input.ProposalID) != nil {
 		return OperationResult{}, errors.New("tidy proposal is unavailable")
 	}

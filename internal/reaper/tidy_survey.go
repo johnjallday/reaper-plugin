@@ -65,6 +65,10 @@ type TidySurveyProposal struct {
 	RulesID   string
 	KindNames map[string]string
 	TypeName  string
+	// Fixes are what the owner changed, and TracksID names the kept tracks that
+	// the proposal can be made again from.
+	Fixes    TidyFixes
+	TracksID string
 }
 
 func DefaultTidyConventions() []byte {
@@ -255,14 +259,19 @@ func validTidyMarkerCase(value string) bool {
 // GenerateTidySurvey makes the proposal for one project. When the group rows would
 // make it longer than a plan can be, it goes without groups and says so.
 func GenerateTidySurvey(state TidyInspectedState, conventions TidyConventions, planID, conventionsNote string) (TidySurveyProposal, error) {
-	proposal, err := generateTidySurvey(state, conventions, planID, conventionsNote, true)
+	return GenerateFixedTidySurvey(state, conventions, planID, conventionsNote, TidyFixes{})
+}
+
+// GenerateFixedTidySurvey makes the same proposal with the owner's fixes in force.
+func GenerateFixedTidySurvey(state TidyInspectedState, conventions TidyConventions, planID, conventionsNote string, fixes TidyFixes) (TidySurveyProposal, error) {
+	proposal, err := generateTidySurvey(state, conventions, planID, conventionsNote, fixes, true)
 	if errors.Is(err, ErrTidyProjectTooLarge) {
-		return generateTidySurvey(state, conventions, planID, conventionsNote, false)
+		return generateTidySurvey(state, conventions, planID, conventionsNote, fixes, false)
 	}
 	return proposal, err
 }
 
-func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, planID, conventionsNote string, withGroups bool) (TidySurveyProposal, error) {
+func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, planID, conventionsNote string, fixes TidyFixes, withGroups bool) (TidySurveyProposal, error) {
 	if state.Validate() != nil || !validTidyID(planID) || !validTidyMarkerCase(conventions.MarkerCase) {
 		return TidySurveyProposal{}, ErrInvalidTidyPlan
 	}
@@ -273,12 +282,13 @@ func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 			Name: state.Project.Name, Path: state.Project.Path, ProjectChangeCount: state.Project.ProjectChangeCount,
 		},
 	}
-	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote, GroupsLeftOut: !withGroups, KindNames: map[string]string{}}
+	proposal := TidySurveyProposal{ProposalID: planID, ConventionsNote: conventionsNote, GroupsLeftOut: !withGroups, KindNames: map[string]string{}, Fixes: fixes}
+	conventions.Roles = fixes.colored(conventions.Roles)
 	for _, role := range conventions.Roles {
 		proposal.KindNames[role.Name] = role.Label
 	}
 
-	proposal.Rows, plan.Items, proposal.LeftAloneCount = tidyTrackRows(state, conventions, withGroups)
+	proposal.Rows, plan.Items, proposal.LeftAloneCount = tidyTrackRows(state, conventions, fixes, withGroups)
 	ticked := make(map[string]bool, len(plan.Items))
 	for _, item := range plan.Items {
 		ticked[item.ID] = true
@@ -293,7 +303,7 @@ func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 			proposal.TickedGroupCount++
 		}
 	}
-	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked, nil)
+	plan.TrackOrder = tidyOrderForRows(proposal.Rows, ticked, nil, fixes.Moves...)
 	proposal.OrderKept = !newTidyGroupReader(state).closed
 	proposal.Soloed = state.Project.Soloed
 	proposal.ConventionsNote = strings.TrimSpace(conventionsNote + proposal.groupNotes())
@@ -347,9 +357,12 @@ func generateTidySurvey(state TidyInspectedState, conventions TidyConventions, p
 	}
 
 	if len(plan.Items) == 0 {
-		// What stays out of a group still says why, as many as a record can hold.
+		// What is left alone still says why, so that the owner can fix it, and so
+		// does what they fixed, as many as a record can hold.
 		proposal.AlreadyTidy = true
-		proposal.Rows = slices.DeleteFunc(proposal.Rows, func(row TidyProposalRow) bool { return !row.Stays })
+		proposal.Rows = slices.DeleteFunc(proposal.Rows, func(row TidyProposalRow) bool {
+			return !row.Stays && row.KindOrder > 0 && len(row.Fixed) == 0
+		})
 		proposal.Rows = proposal.Rows[:min(len(proposal.Rows), maxTidyPlanItems)]
 		return proposal, nil
 	}

@@ -1,5 +1,34 @@
 # Release notes
 
+## 0.20.0 — Change the proposal, and keep the change as a rule
+
+- In "Tidy up project" every track's row has **Change**: give the track another
+  kind, type another new name, or move it up or down among the tracks beside it.
+  On any row of a kind you can change that kind's color. The proposal follows at
+  once, with the color, the place and the group of every other row, and your ticks
+  stay. A track that no word places can be given a kind this way.
+- A changed row says so and has a way back. Changes belong to the open proposal:
+  they are there when you open the pop-up again, and the next survey starts
+  without them. A change never moves a track where the sound would change.
+- **Save as a rule** keeps a kind for a word, or a color, for the whole studio. You
+  see the word first and can change it. It is saved only when it really puts that
+  track under that kind; otherwise Tidy says which word would. The rule shows on
+  the page of session rules as yours, and the proposal stays open under it. Names
+  and places do not become rules.
+- A longer word now wins over the shorter ones inside it also when one of those is
+  a word of buses and effects. With the standard's own words nothing is placed
+  differently.
+- Apply carries out the rows as they stood when you pressed it. If you changed the
+  proposal after the press, it applies nothing and says so.
+- A proposal that 0.19.0 left open can still be reviewed and applied. Changing its
+  rows needs a fresh survey.
+- No new host feature or permission. The assistant can neither change a proposal
+  nor save a rule, and still gets counts only. The runner stays at version 4; the
+  rules file, the Surface protocol, the REAPER Studio blueprint **v2** and the
+  Reaper Song blueprint **v12** are unchanged. Saved proposals are schema 4.
+- The macOS arm64 service reports `0.20.0`: 9,982,018 bytes, SHA-256
+  `16215e726dfb0019ad9721518de813cc54c9b3766314bc99380441b167ed02e6`.
+
 ## 0.19.0 — Session rules from REAPER Studio
 
 - REAPER Studio's page has a **Session rules** button. It opens the page that

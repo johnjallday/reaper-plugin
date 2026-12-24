@@ -11,6 +11,12 @@ import (
 	"time"
 )
 
+// TidyProposalSchemaVersion is the version of a proposal's own record. Version 4
+// (0.20.0) keeps the owner's fixes. The plan beside it, and what REAPER reads and
+// writes, stay at TidySchemaVersion, and an open record of that version is still
+// reviewed and applied.
+const TidyProposalSchemaVersion = 4
+
 const (
 	tidyArtifactDirectory       = "tidy"
 	tidyTracksFileName          = "last-tracks.json"
@@ -42,6 +48,12 @@ type TidyProposalRecord struct {
 	// they called their kinds. A proposal that 0.17.0 saved has neither.
 	RulesID   string            `json:"rules_id,omitempty"`
 	KindNames map[string]string `json:"kind_names,omitempty"`
+	// Revision counts how often the proposal was made again with other fixes. An
+	// apply names the one it was pressed on. TracksID names the kept tracks that it
+	// can be made again from; without them a fix needs a fresh survey.
+	Revision int        `json:"revision,omitempty"`
+	TracksID string     `json:"tracks_id,omitempty"`
+	Fixes    *TidyFixes `json:"fixes,omitempty"`
 	// LegacyItems are the lines of a proposal that 0.15.0 saved. They are kept
 	// when its status changes and never shown or applied.
 	LegacyItems []tidyLegacyLine `json:"items,omitempty"`
@@ -57,7 +69,19 @@ type tidyLegacyLine struct {
 // it did not look at the sound, and before 0.18.0 it followed the song's own
 // conventions.md. The person is asked for a fresh survey instead.
 func (r TidyProposalRecord) Outdated() bool {
-	return (r.SchemaVersion != TidySchemaVersion || r.RulesID == "") && r.Status == TidyProposalStatusOpen
+	return (!r.hasPlan() || r.RulesID == "") && r.Status == TidyProposalStatusOpen
+}
+
+// hasPlan reports a record whose plan this version can still carry out.
+func (r TidyProposalRecord) hasPlan() bool {
+	return r.SchemaVersion == TidyProposalSchemaVersion || r.SchemaVersion == TidySchemaVersion
+}
+
+func (r TidyProposalRecord) fixes() TidyFixes {
+	if r.Fixes == nil {
+		return TidyFixes{}
+	}
+	return *r.Fixes
 }
 
 // followsOtherRules reports a proposal, or a survey with nothing to change, from
@@ -119,26 +143,68 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 	for _, path := range []string{
 		s.statePath(proposal.ProposalID),
 		filepath.Join(s.tidyRoot, tidySummaryFileName(proposal.ProposalID)),
-		filepath.Join(s.tidyRoot, tidyPlanFileName(proposal.ProposalID)),
+		filepath.Join(s.tidyRoot, tidyPlanFileName(proposal.ProposalID, 0)),
 	} {
 		if _, err := os.Lstat(path); !errors.Is(err, os.ErrNotExist) { // #nosec G304 -- fixed proposal artifact path
 			return TidyStoredProposal{}, errors.New("tidy proposal already exists")
 		}
 	}
 
+	stored, err := s.commit(proposal, createdAt.UTC(), 0)
+	if err != nil {
+		return TidyStoredProposal{}, err
+	}
+
+	for _, previous := range records {
+		if previous.ProposalID == proposal.ProposalID || previous.Status != TidyProposalStatusOpen {
+			continue
+		}
+		previous.Status = TidyProposalStatusSuperseded
+		previous.SupersededBy = proposal.ProposalID
+		if err := s.writeRecord(previous); err != nil {
+			return TidyStoredProposal{}, err
+		}
+	}
+	return stored, nil
+}
+
+// RemakeProposal puts a proposal that was made again in the place of the one it was
+// made from. Each revision has a plan file of its own, so the record names a whole
+// plan at every moment, also after a crash.
+func (s *TidyArtifactStore) RemakeProposal(previous TidyProposalRecord, proposal TidySurveyProposal) (TidyStoredProposal, error) {
+	if s == nil || proposal.ProposalID != previous.ProposalID || !previous.hasPlan() || validateTidySurveyProposal(proposal) != nil ||
+		previous.Status != TidyProposalStatusOpen && previous.Status != TidyProposalStatusAlreadyTidy {
+		return TidyStoredProposal{}, errors.New("tidy proposal cannot be made again")
+	}
+	stored, err := s.commit(proposal, previous.CreatedAt, previous.Revision+1)
+	if err != nil {
+		return TidyStoredProposal{}, err
+	}
+	if previous.PlanFile != "" {
+		// A plan file that no record names is never read.
+		_ = os.Remove(filepath.Join(s.tidyRoot, tidyPlanFileName(previous.ProposalID, previous.Revision))) // #nosec G304 -- fixed proposal artifact path
+	}
+	return stored, nil
+}
+
+func (s *TidyArtifactStore) commit(proposal TidySurveyProposal, createdAt time.Time, revision int) (TidyStoredProposal, error) {
 	record := TidyProposalRecord{
-		SchemaVersion: TidySchemaVersion,
-		ProposalID:    proposal.ProposalID, CreatedAt: createdAt.UTC(),
+		SchemaVersion: TidyProposalSchemaVersion,
+		ProposalID:    proposal.ProposalID, CreatedAt: createdAt,
 		Status: TidyProposalStatusOpen, SummaryFile: tidySummaryFileName(proposal.ProposalID),
 		Rows:          append([]TidyProposalRow(nil), proposal.Rows...),
 		UnplacedCount: proposal.UnplacedCount, ConventionsNote: proposal.ConventionsNote,
-		RulesID: proposal.RulesID, KindNames: proposal.KindNames,
+		RulesID: proposal.RulesID, KindNames: proposal.KindNames, Revision: revision, TracksID: proposal.TracksID,
+	}
+	if !proposal.Fixes.isEmpty() {
+		fixes := proposal.Fixes.clone()
+		record.Fixes = &fixes
 	}
 	if proposal.AlreadyTidy {
 		record.Status = TidyProposalStatusAlreadyTidy
 		record.AlreadyTidy = true
 	} else {
-		record.PlanFile = tidyPlanFileName(proposal.ProposalID)
+		record.PlanFile = tidyPlanFileName(proposal.ProposalID, revision)
 		planData, err := json.MarshalIndent(proposal.Plan, "", "  ")
 		if err != nil || len(planData)+1 > maxTidyPlanBytes {
 			return TidyStoredProposal{}, errors.New("tidy plan artifact is invalid")
@@ -148,7 +214,7 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 		}
 	}
 
-	summary := renderTidyProposalSummary(proposal, createdAt.UTC())
+	summary := renderTidyProposalSummary(proposal, createdAt)
 	if len(summary) > maxTidyArtifactSummaryBytes {
 		return TidyStoredProposal{}, errors.New("tidy summary artifact is too large")
 	}
@@ -158,41 +224,45 @@ func (s *TidyArtifactStore) WriteProposal(proposal TidySurveyProposal, createdAt
 	if err := s.writeRecord(record); err != nil {
 		return TidyStoredProposal{}, err
 	}
-
-	for _, previous := range records {
-		if previous.ProposalID == record.ProposalID || previous.Status != TidyProposalStatusOpen {
-			continue
-		}
-		previous.Status = TidyProposalStatusSuperseded
-		previous.SupersededBy = record.ProposalID
-		if err := s.writeRecord(previous); err != nil {
-			return TidyStoredProposal{}, err
-		}
-	}
 	return TidyStoredProposal{Record: record, Plan: proposal.Plan, Summary: summary}, nil
 }
 
 // WriteTracks keeps what the last survey read, for the preview on the page of
-// session rules. The next survey writes over it.
-func (s *TidyArtifactStore) WriteTracks(state TidyInspectedState) error {
+// session rules and for the owner's fixes. The next survey writes over it. The ID
+// ties a proposal to the tracks it was made from.
+func (s *TidyArtifactStore) WriteTracks(state TidyInspectedState) (id string, err error) {
 	if err := s.ensureDirectory(); err != nil {
-		return err
+		return "", err
 	}
 	data, err := json.Marshal(state)
 	if err != nil || len(data) > maxTidyStateBytes {
-		return errors.New("tidy track list is too large")
+		return "", errors.New("tidy track list is too large")
 	}
-	return atomicWriteTidyFile(s.tidyRoot, filepath.Join(s.tidyRoot, tidyTracksFileName), data)
+	return tidyRulesRevision(data), atomicWriteTidyFile(s.tidyRoot, filepath.Join(s.tidyRoot, tidyTracksFileName), data)
 }
 
 // ReadTracks finds nothing in a song that no survey has read since 0.18.0.
 func (s *TidyArtifactStore) ReadTracks() (TidyInspectedState, bool) {
+	state, _, found := s.readTracks()
+	return state, found
+}
+
+func (s *TidyArtifactStore) readTracks() (state TidyInspectedState, id string, found bool) {
 	data, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, tidyTracksFileName), s.tidyRoot, maxTidyStateBytes)
 	if err != nil {
+		return TidyInspectedState{}, "", false
+	}
+	state, err = DecodeTidyInspectedState(data)
+	return state, tidyRulesRevision(data), err == nil && len(state.Tracks) > 0
+}
+
+// TracksOf returns the tracks that a proposal was made from, if they are still kept.
+func (s *TidyArtifactStore) TracksOf(record TidyProposalRecord) (TidyInspectedState, bool) {
+	if record.TracksID == "" {
 		return TidyInspectedState{}, false
 	}
-	state, err := DecodeTidyInspectedState(data)
-	return state, err == nil && len(state.Tracks) > 0
+	state, id, found := s.readTracks()
+	return state, found && id == record.TracksID
 }
 
 func validateTidySurveyProposal(proposal TidySurveyProposal) error {
@@ -333,8 +403,15 @@ func (r TidyProposalRecord) Validate() error {
 		r.RulesID != "" && !validTidyID(r.RulesID) || len(r.KindNames) > maxTidyKinds {
 		return errors.New("tidy proposal record is invalid")
 	}
+	if r.SchemaVersion == TidyProposalSchemaVersion {
+		if r.Revision < 0 || r.TracksID != "" && !validTidyID(r.TracksID) || r.fixes().validate() != nil {
+			return errors.New("tidy proposal record is invalid")
+		}
+	} else if r.Revision != 0 || r.TracksID != "" || r.Fixes != nil {
+		return errors.New("tidy proposal record is invalid")
+	}
 	switch r.SchemaVersion {
-	case TidySchemaVersion, tidyRowsSchemaVersion:
+	case TidyProposalSchemaVersion, TidySchemaVersion, tidyRowsSchemaVersion:
 		if len(r.LegacyItems) != 0 {
 			return errors.New("tidy proposal record is invalid")
 		}
@@ -348,11 +425,11 @@ func (r TidyProposalRecord) Validate() error {
 	switch r.Status {
 	case TidyProposalStatusOpen, TidyProposalStatusDismissed, TidyProposalStatusApplied,
 		TidyProposalStatusApplySkipped, TidyProposalStatusApplyFailed:
-		if r.AlreadyTidy || !validTidyArtifactName(r.PlanFile, tidyPlanFileName(r.ProposalID)) || r.SupersededBy != "" {
+		if r.AlreadyTidy || !validTidyArtifactName(r.PlanFile, tidyPlanFileName(r.ProposalID, r.Revision)) || r.SupersededBy != "" {
 			return errors.New("tidy proposal record status is invalid")
 		}
 	case TidyProposalStatusSuperseded:
-		if r.AlreadyTidy || !validTidyArtifactName(r.PlanFile, tidyPlanFileName(r.ProposalID)) || !validTidyID(r.SupersededBy) || r.SupersededBy == r.ProposalID {
+		if r.AlreadyTidy || !validTidyArtifactName(r.PlanFile, tidyPlanFileName(r.ProposalID, r.Revision)) || !validTidyID(r.SupersededBy) || r.SupersededBy == r.ProposalID {
 			return errors.New("tidy supersession is invalid")
 		}
 	case TidyProposalStatusAlreadyTidy:
@@ -380,7 +457,7 @@ func (s *TidyArtifactStore) loadRecordArtifacts(record TidyProposalRecord) (Tidy
 		return TidyStoredProposal{}, err
 	}
 	stored := TidyStoredProposal{Record: record, Summary: string(summaryData)}
-	if record.PlanFile == "" || record.SchemaVersion != TidySchemaVersion {
+	if record.PlanFile == "" || !record.hasPlan() {
 		return stored, nil
 	}
 	planData, err := readBoundedRegularTidyFile(filepath.Join(s.tidyRoot, record.PlanFile), s.tidyRoot, maxTidyPlanBytes)
@@ -425,8 +502,11 @@ func (s *TidyArtifactStore) statePath(proposalID string) string {
 	return filepath.Join(s.tidyRoot, "proposal-"+proposalID+".state.json")
 }
 
-func tidyPlanFileName(proposalID string) string {
-	return "plan-" + proposalID + ".json"
+func tidyPlanFileName(proposalID string, revision int) string {
+	if revision == 0 {
+		return "plan-" + proposalID + ".json"
+	}
+	return fmt.Sprintf("plan-%s.r%d.json", proposalID, revision)
 }
 
 func tidySummaryFileName(proposalID string) string {
@@ -458,7 +538,7 @@ func renderTidyProposalSummary(proposal TidySurveyProposal, createdAt time.Time)
 		}
 		for index, row := range proposal.Rows {
 			if index == 0 {
-				summary.WriteString("\nTracks that stay out of a group:\n\n")
+				summary.WriteString("\nTracks left alone or changed by you:\n\n")
 			}
 			summary.WriteString("- " + row.line("") + ". " + row.Reason + "\n")
 		}

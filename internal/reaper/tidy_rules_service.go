@@ -20,6 +20,9 @@ const (
 	TidyTypeChosen            = "chosen"
 	TidyTypeUnknown           = "unknown_type"
 
+	tidyRulesUnreadableRefusal = "Nothing was saved: the rules file could not be read, and it was left as it is."
+	tidyRulesChangedRefusal    = "Nothing was saved: the rules were changed in another window since you opened this page."
+
 	tidyRulesUnreadableNote = "The session rules could not be read, so this follows the standard. The rules file was left as it is."
 	tidyTypesUnreadableNote = "The types of your projects could not be read, so this follows the rules for every session, with the standard's order and names."
 	tidyNoTypeNote          = "No type of project is chosen, so this follows the rules for every session, with the standard's order and names."
@@ -59,15 +62,26 @@ func tidyStudioRules(host HostContext) (tidyRulesInForce, error) {
 }
 
 func tidyRulesFor(host HostContext) (tidyRulesInForce, error) {
+	rules, err := tidyStudioRules(host)
+	if err != nil {
+		return tidyRulesInForce{}, err
+	}
+	return rules.forProject(host)
+}
+
+// with answers what would be in force once wanted is saved.
+func (r tidyRulesInForce) with(wanted TidyRuleSet, host HostContext) (tidyRulesInForce, error) {
+	rules := tidyRulesInForce{standard: r.standard, tidyLoadedRules: r.tidyLoadedRules}
+	rules.Rules = tidyRulesFileFrom(wanted.cleaned(), r.standard).resolve(r.standard)
+	return rules.forProject(host)
+}
+
+func (rules tidyRulesInForce) forProject(host HostContext) (tidyRulesInForce, error) {
 	embedded, err := embeddedTidyConventions()
 	if err != nil {
 		return tidyRulesInForce{}, err
 	}
 	project, err := tidyProjectKey(host)
-	if err != nil {
-		return tidyRulesInForce{}, err
-	}
-	rules, err := tidyStudioRules(host)
 	if err != nil {
 		return tidyRulesInForce{}, err
 	}
@@ -182,26 +196,32 @@ func (s *Service) saveRules(host HostContext, input TidyRulesSaveInput, inForce 
 	if err != nil {
 		return TidyRulesSaveResult{}, errors.New("tidy session rules are unavailable")
 	}
-	wanted := input.Rules.cleaned()
+	return newTidyDataStore(host).saveChecked(rules, input.Revision, input.Rules), nil
+}
+
+// saveChecked is the one check that every save goes through, from the page and from
+// a proposal. The caller holds tidyDataMu since it read rules.
+func (s tidyDataStore) saveChecked(rules tidyRulesInForce, revision string, wanted TidyRuleSet) TidyRulesSaveResult {
+	wanted = wanted.cleaned()
 	if err := wanted.checkShape(rules.standard); err != nil {
-		return TidyRulesSaveResult{Outcome: TidyRulesInvalid, Summary: "Nothing was saved: these are more rules than Tidy keeps, or they are not rules."}, nil
+		return TidyRulesSaveResult{Outcome: TidyRulesInvalid, Summary: "Nothing was saved: these are more rules than Tidy keeps, or they are not rules."}
 	}
 	switch problem := wanted.problem(); {
 	case rules.Unreadable:
-		return TidyRulesSaveResult{Outcome: TidyRulesUnreadable, Summary: "Nothing was saved: the rules file could not be read, and it was left as it is."}, nil
-	case input.Revision != rules.Revision:
-		return TidyRulesSaveResult{Outcome: TidyRulesChangedElsewhere, Summary: "Nothing was saved: the rules were changed in another window since you opened this page."}, nil
+		return TidyRulesSaveResult{Outcome: TidyRulesUnreadable, Summary: tidyRulesUnreadableRefusal}
+	case revision != rules.Revision:
+		return TidyRulesSaveResult{Outcome: TidyRulesChangedElsewhere, Summary: tidyRulesChangedRefusal}
 	case problem != "":
-		return TidyRulesSaveResult{Outcome: TidyRulesInvalid, Summary: "Nothing was saved. " + problem}, nil
+		return TidyRulesSaveResult{Outcome: TidyRulesInvalid, Summary: "Nothing was saved. " + problem}
 	}
-	saved, err := newTidyDataStore(host).saveRules(wanted, rules.standard)
+	saved, err := s.saveRules(wanted, rules.standard)
 	if err != nil {
-		return TidyRulesSaveResult{Outcome: TidyRulesNotWritten, Summary: "Nothing was saved: the rules file could not be written."}, nil
+		return TidyRulesSaveResult{Outcome: TidyRulesNotWritten, Summary: "Nothing was saved: the rules file could not be written."}
 	}
 	return TidyRulesSaveResult{
 		Outcome: TidyRulesSaved, Summary: "Rules saved. Tidy follows them in every session from its next survey on.",
 		Revision: saved.Revision, Rules: &saved.Rules,
-	}, nil
+	}
 }
 
 // ChooseTidyType keeps the type of the project file. It needs one of the types
@@ -315,7 +335,7 @@ func previewTidyState(state TidyInspectedState, sample bool, input TidyRulesPrev
 // applied. It places them itself, because a project that is already tidy has no
 // rows.
 func (p TidySurveyProposal) tracksAfter(state TidyInspectedState, roles []TidyTrackRoleConvention) []TidyPreviewTrack {
-	placements := placeTidyTracks(state.Tracks, roles)
+	placements := placeTidyTracks(state.Tracks, roles, nil)
 	rows, groups := make(map[string]TidyProposalRow), make(map[string]TidyProposalRow)
 	for _, row := range p.Rows {
 		if row.Type == TidyRowTrack {

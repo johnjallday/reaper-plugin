@@ -30,6 +30,11 @@ type Service struct {
 	proposals map[string]ScriptProposal
 	// tidyDataMu covers Tidy's files in the plugin's data folder.
 	tidyDataMu sync.Mutex
+	// tidyApplyMu is held while an apply runs, so that no fix changes the proposal
+	// under it, and tidyProposalMu while a proposal's record is read and written.
+	// They are taken in this order, and before tidyDataMu.
+	tidyApplyMu    sync.Mutex
+	tidyProposalMu sync.Mutex
 }
 
 func NewService(manager *Manager, probes ProbeSet, roots RunnerRootResolver) *Service {
@@ -168,7 +173,7 @@ func (s *Service) Runtime() *RuntimeProvider {
 }
 
 func (s *Service) Info() ServiceInfo {
-	return ServiceInfo{Name: "reaper-plugin", Version: "0.19.0", ProtocolVersion: ServiceProtocolVersion, Healthy: s != nil}
+	return ServiceInfo{Name: "reaper-plugin", Version: "0.20.0", ProtocolVersion: ServiceProtocolVersion, Healthy: s != nil}
 }
 
 func (s *Service) Station(ctx context.Context, host HostContext) StationResult {

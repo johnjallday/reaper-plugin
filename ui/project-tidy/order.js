@@ -34,9 +34,24 @@ function sortByKind(node, rows) {
   });
 }
 
+// Carries out the person's moves. A move past either end stops there.
+function shift(root, rows, moves) {
+  if (!moves.length) return;
+  const nodes = [];
+  walk(root, (node, parent) => (nodes[node.index] = { node, parent }));
+  for (const { at, by } of moves) {
+    if (!rows[at]?.ticked) continue;
+    const { node, parent } = nodes[at];
+    const slot = parent.children.indexOf(node);
+    parent.children.splice(slot, 1);
+    const last = parent.children.length;
+    parent.children.splice(Math.max(0, Math.min(slot + by, last)), 0, node);
+  }
+}
+
 function walk(node, visit) {
   for (const child of node.children) {
-    visit(child);
+    visit(child, node);
     walk(child, visit);
   }
 }
@@ -78,9 +93,9 @@ function joinGroups(root, rows, groups) {
 }
 
 // Rows are { depth, kind, ticked, idle, joins }, groups { kind, at } with -1 for
-// a new one. The result is the current index of the track that belongs at each
+// a new one, moves { at, by } in the order they were made. The result is the current index of the track that belongs at each
 // place; a new group counts on after the tracks, by its position in groups.
-export function trackOrder(rows, groups = []) {
+export function trackOrder(rows, groups = [], moves = []) {
   const { root, closed } = trackTree(rows);
   if (closed) {
     const made = joinGroups(root, rows, groups);
@@ -91,6 +106,7 @@ export function trackOrder(rows, groups = []) {
       })),
       ...groups.map((group) => ({ kind: group.kind, ticked: true })),
     ]);
+    shift(root, rows, moves);
   }
   const order = [];
   walk(root, (node) => order.push(node.index));
